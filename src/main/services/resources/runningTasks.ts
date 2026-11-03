@@ -9,7 +9,10 @@ export async function readRunningTasks(): Promise<RunningTask[]> {
     return []
   }
 
-  const table = await readProcessTable()
+  const table = await readProcessTable().catch(() => null)
+  if (table === null) {
+    return terminals.map(({ id }) => ({ paneId: id, program: null, helpers: [] }))
+  }
   const tasks: RunningTask[] = []
   for (const { id, pid } of terminals) {
     const background = listBackgroundProcesses(collectProcessTree(table, pid), pid)

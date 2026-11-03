@@ -25,10 +25,7 @@ function failPending(error: Error): void {
 }
 
 export function closeWarmPowerShell(): void {
-  if (idleTimer !== null) {
-    clearTimeout(idleTimer)
-    idleTimer = null
-  }
+  stopIdleTimer()
   const closing = shell
   shell = null
   output = ''
@@ -52,6 +49,9 @@ function startShell(): ChildProcessWithoutNullStreams {
   const started = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-NoLogo', '-Command', '-'], { windowsHide: true })
   started.stdout.setEncoding('utf8')
   started.stdout.on('data', (chunk: string) => {
+    if (shell !== started) {
+      return
+    }
     output += chunk
     finishFromOutput()
   })
@@ -68,14 +68,20 @@ function startShell(): ChildProcessWithoutNullStreams {
   return started
 }
 
-function closeWhenIdle(): void {
+function stopIdleTimer(): void {
   if (idleTimer !== null) {
     clearTimeout(idleTimer)
+    idleTimer = null
   }
+}
+
+function closeWhenIdle(): void {
+  stopIdleTimer()
   idleTimer = setTimeout(closeWarmPowerShell, IDLE_CLOSE_MS)
 }
 
 function runOne(script: string, timeoutMs: number): Promise<string> {
+  stopIdleTimer()
   shell ??= startShell()
   const target = shell
   return new Promise<string>((resolve, reject) => {
