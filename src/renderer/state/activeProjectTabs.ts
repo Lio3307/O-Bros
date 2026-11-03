@@ -10,5 +10,6 @@ export function tabsInActiveProject(): WorkspaceTab[] {
 export function useActiveProjectTabs(): WorkspaceTab[] {
   const tabs = useWorkspaceStore((state) => state.tabs)
   const activeProjectPath = useProjectsStore((state) => state.activeProjectPath)
-  return useMemo(() => tabsOfProject(tabs, activeProjectPath), [tabs, activeProjectPath])
+  const roots = useProjectsStore((state) => state.roots)
+  return useMemo(() => tabsOfProject(tabs, activeProjectPath), [tabs, activeProjectPath, roots])
 }

@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { useProjectsStore } from '../../state/projectsStore'
 import type { FileTab, TerminalTab, WorkspaceTab } from '../../state/workspaceStore'
 import { belongsToProject, neighbourTabId, settledActiveTabId, tabsOfProject } from './projectTabs'
 
+const ROOT = 'E:\\Repo'
 const FOLDER_A = 'E:\\Repo\\a'
 const FOLDER_B = 'E:\\Repo\\b'
 
@@ -31,6 +33,8 @@ const tabs: WorkspaceTab[] = [
   terminalTab('loose', null)
 ]
 
+afterEach(() => useProjectsStore.setState({ roots: [] }))
+
 describe('belongsToProject', () => {
   it('matches terminals and files by the folder they live in', () => {
     expect(belongsToProject(tabs[0], FOLDER_A)).toBe(true)
@@ -46,6 +50,15 @@ describe('belongsToProject', () => {
   it('keeps terminals without a folder visible in every project', () => {
     expect(belongsToProject(tabs[4], FOLDER_A)).toBe(true)
     expect(belongsToProject(tabs[4], FOLDER_B)).toBe(true)
+  })
+
+  it('leaves a terminal of a listed subfolder out of its parent folder', () => {
+    useProjectsStore.setState({
+      roots: [{ name: 'Repo', path: ROOT, branch: null, isMissing: false, folders: [{ name: 'a', path: FOLDER_A, branch: null }] }]
+    })
+    expect(belongsToProject(tabs[0], ROOT)).toBe(false)
+    expect(belongsToProject(tabs[0], FOLDER_A)).toBe(true)
+    expect(belongsToProject(tabs[1], ROOT)).toBe(true)
   })
 
   it('does not treat a sibling with the same name prefix as inside', () => {

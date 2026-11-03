@@ -1,4 +1,6 @@
+import { closestProject } from '../../../shared/closestProject'
 import { isPathInside } from '../../../shared/paths'
+import { useProjectsStore } from '../../state/projectsStore'
 import type { WorkspaceTab } from '../../state/workspaceStore'
 
 export function tabLocation(tab: WorkspaceTab): string | null {
@@ -10,7 +12,11 @@ export function belongsToProject(tab: WorkspaceTab, projectPath: string | null):
   if (projectPath === null || location === null) {
     return true
   }
-  return isPathInside(location, projectPath)
+  if (!isPathInside(location, projectPath)) {
+    return false
+  }
+  const closest = closestProject(location, useProjectsStore.getState().roots)
+  return closest === null || closest.path.length <= projectPath.length
 }
 
 export function tabsOfProject(tabs: WorkspaceTab[], projectPath: string | null): WorkspaceTab[] {
