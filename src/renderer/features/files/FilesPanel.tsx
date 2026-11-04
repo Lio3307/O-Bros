@@ -27,7 +27,7 @@ interface OpenMenu {
 
 function changeCountText(status: GitStatus): string {
   const count = new Set(status.changes.map((change) => change.path)).size
-  return count === 0 ? 'no changes' : pluralize(count, 'change', 'changes')
+  return count === 0 ? 'nothing to commit' : pluralize(count, 'uncommitted change', 'uncommitted changes')
 }
 
 function GitSummary({ status }: { status: GitStatus | null | undefined }) {
@@ -42,7 +42,7 @@ function GitSummary({ status }: { status: GitStatus | null | undefined }) {
     )
   }
   return (
-    <span className="files-git" title={`Git repository at ${status.root}. Colored names show what changed since the last commit.`}>
+    <span className="files-git" title={`Git repository at ${status.root}. Uncommitted changes are files or folders that were added, edited or deleted since the last commit; colored names in the tree show which.`}>
       <GitBranch size={12} />
       <span className="files-git-branch">{status.branch === '' ? 'no branch' : status.branch}</span>
       <span className="files-git-count">· {changeCountText(status)}</span>

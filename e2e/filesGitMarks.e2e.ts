@@ -40,7 +40,7 @@ test('the Files panel says whether the folder is in git and marks new, changed a
   await app.window.getByTitle('Toggle files panel').click()
   const panel = app.window.locator('.files-panel')
   await expect(panel.locator('.files-git')).toContainText('main', { timeout: 15_000 })
-  await expect(panel.locator('.files-git')).toContainText('4 changes')
+  await expect(panel.locator('.files-git')).toContainText('4 uncommitted changes')
 
   const sourceFolder = panel.locator('.row', { hasText: 'src' })
   await expect(sourceFolder.locator('.git-dot')).toHaveClass(/git-deleted/)
@@ -61,7 +61,7 @@ test('the Files panel says whether the folder is in git and marks new, changed a
 
   git(repo, 'add', '-A')
   git(repo, 'commit', '-m', 'Second')
-  await expect(panel.locator('.files-git')).toContainText('no changes', { timeout: 20_000 })
+  await expect(panel.locator('.files-git')).toContainText('nothing to commit', { timeout: 20_000 })
   await expect(panel.locator('.git-letter')).toHaveCount(0)
   await expect(panel.locator('.row-deleted')).toHaveCount(0)
 
@@ -79,8 +79,6 @@ test('the Files panel shows the folder of the terminal in use, not only the proj
 
   await app.window.getByTitle(subfolder, { exact: true }).click()
   await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.locator('.tab', { hasText: 'app' }).click()
   await app.window.getByTitle('Toggle files panel').click()
   const panel = app.window.locator('.files-panel')
   await expect(panel.locator('.panel-title')).toHaveText('app')
