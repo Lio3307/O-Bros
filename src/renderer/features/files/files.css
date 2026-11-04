@@ -10,8 +10,9 @@
 
 .files-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  height: 28px;
+  min-height: 28px;
 }
 
 .find-field {
@@ -78,7 +79,7 @@
 }
 
 .files-header {
-  gap: 8px;
+  gap: 4px 8px;
   min-width: 0;
 }
 
@@ -91,10 +92,10 @@
 
 .files-git {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   gap: 5px;
-  max-width: 60%;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
   padding: 1px 7px;
   font-size: 11px;
@@ -105,6 +106,7 @@
 }
 
 .files-git-branch {
+  min-width: 24px;
   overflow: hidden;
   font-family: var(--font-mono);
   color: var(--color-text);

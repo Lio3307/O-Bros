@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { gitMarksOf, type GitMarks } from '../../shared/gitMarks'
 import { comparablePath } from '../../shared/paths'
+import { isSameData } from '../../shared/sameData'
 import type { GitStatus } from '../../shared/types'
 
 const WINDOWS_SEPARATOR = '\\'
@@ -26,7 +27,7 @@ export const useGitMarksStore = create<GitMarksState>()((set, get) => ({
       set({ projectPath, status: undefined, marks: null })
     }
     const status = await window.api.git.status(projectPath).catch(() => null)
-    if (get().projectPath !== projectPath) {
+    if (get().projectPath !== projectPath || isSameData(status, get().status)) {
       return
     }
     const marks = status === null ? null : gitMarksOf(status.changes, status.root, status.root.includes(WINDOWS_SEPARATOR))
