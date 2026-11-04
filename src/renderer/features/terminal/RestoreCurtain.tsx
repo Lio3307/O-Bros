@@ -1,10 +1,10 @@
 import { History, Play, SquareTerminal } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { agentLabelOf } from '../../../shared/agentLaunchers'
-import { resumeCommandFor } from '../../../shared/resumeCommand'
 import { formatAge } from '../../../shared/time'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
-import { useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
+import { launchWithChosenId } from '../../state/openTerminal'
+import { rememberConversation, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
 import { AgentIcon } from '../../ui/AgentIcon'
 import { Button } from '../../ui/Button'
 import { LoadingText } from '../../ui/LoadingText'
@@ -13,15 +13,13 @@ import './restoreCurtain.css'
 const LEAVE_MS = 260
 const ICON_SIZE = 14
 
-function resumeCommandOf(offer: RestoreOffer): string | null {
-  return offer.provider === null || offer.conversation === null ? null : resumeCommandFor(offer.provider, offer.conversation.sessionId)
-}
+type Choice = 'resume' | 'new' | 'plain'
 
 function CurtainText({ offer, agentName }: { offer: RestoreOffer; agentName: string }) {
   if (offer.isLooking) {
     return <LoadingText text="Looking for the last conversation…" size={12} />
   }
-  if (offer.conversation !== null) {
+  if (offer.kind === 'exact' && offer.conversation !== null) {
     return (
       <span className="restore-curtain-conversation" title={offer.conversation.title}>
         <span className="restore-curtain-quote">“{offer.conversation.title}”</span>
@@ -29,11 +27,29 @@ function CurtainText({ offer, agentName }: { offer: RestoreOffer; agentName: str
       </span>
     )
   }
-  const reason =
-    offer.provider === null
-      ? `${agentName} keeps its own conversations. Start it again and use its own resume command.`
-      : `O-BROS did not find a saved ${agentName} conversation for this terminal.`
-  return <span className="muted restore-curtain-detail">{reason}</span>
+  const texts: Record<RestoreOffer['kind'], string> = {
+    exact: `Continues the conversation this terminal had.`,
+    latest: `${agentName} continues its latest conversation in this folder.`,
+    none: `O-BROS did not find a ${agentName} conversation to come back to.`
+  }
+  return <span className="muted restore-curtain-detail">{texts[offer.kind]}</span>
+}
+
+async function commandFor(choice: Choice, offer: RestoreOffer, paneId: string): Promise<string | null> {
+  if (choice === 'plain') {
+    return null
+  }
+  if (choice === 'resume') {
+    if (offer.kind === 'exact' && offer.conversation !== null) {
+      rememberConversation(paneId, offer.conversation.sessionId)
+    }
+    return offer.resumeCommand
+  }
+  const launch = await launchWithChosenId(offer.agentCommand)
+  if (launch.conversationId !== undefined) {
+    rememberConversation(paneId, launch.conversationId)
+  }
+  return launch.startCommand
 }
 
 export function RestoreCurtain({ paneId, isStarting, isVisible }: { paneId: string; isStarting: boolean; isVisible: boolean }) {
@@ -42,34 +58,48 @@ export function RestoreCurtain({ paneId, isStarting, isVisible }: { paneId: stri
   const launchers = useAgentLaunchersStore((state) => state.launchers)
   const [isLeaving, setIsLeaving] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
+  const canResume = offer !== undefined && offer.resumeCommand !== null
+  const isReady = offer !== undefined && !isStarting && !offer.isLooking
+
+  function choose(choice: Choice): void {
+    if (offer === undefined || isLeaving) {
+      return
+    }
+    setIsLeaving(true)
+    const command = commandFor(choice, offer, paneId)
+    window.setTimeout(() => {
+      void command.then((text) => {
+        if (text !== null) {
+          window.api.pty.input(paneId, `${text}\r`)
+        }
+        dismiss(paneId)
+      })
+    }, LEAVE_MS)
+  }
 
   useEffect(() => {
-    if (isVisible && !isStarting) {
+    if (isReady && offer.isAutomatic && canResume) {
+      choose('resume')
+    }
+  })
+
+  useEffect(() => {
+    if (isVisible && isReady) {
       boxRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
     }
-  }, [isVisible, isStarting, offer?.isLooking])
+  }, [isVisible, isReady])
 
   if (offer === undefined) {
     return null
   }
   const agentName = agentLabelOf(offer.agentCommand, launchers)
-  const resumeCommand = resumeCommandOf(offer)
-  const isBusy = isStarting || offer.isLooking || isLeaving
-
-  function leave(command: string | null): void {
-    setIsLeaving(true)
-    window.setTimeout(() => {
-      if (command !== null) {
-        window.api.pty.input(paneId, `${command}\r`)
-      }
-      dismiss(paneId)
-    }, LEAVE_MS)
-  }
+  const isBusy = !isReady || isLeaving
+  const isResumingByItself = offer.isAutomatic && (offer.isLooking || canResume)
 
   function handleKeyDown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !isLeaving) {
+    if (event.key === 'Escape') {
       event.stopPropagation()
-      leave(null)
+      choose('plain')
     }
   }
 
@@ -78,27 +108,24 @@ export function RestoreCurtain({ paneId, isStarting, isVisible }: { paneId: stri
       <div className="restore-curtain-box" ref={boxRef}>
         <span className="restore-curtain-agent">
           <AgentIcon command={offer.agentCommand} size={18} />
-          <span className="restore-curtain-title">{agentName} was open here</span>
+          <span className="restore-curtain-title">{isResumingByItself ? `Bringing ${agentName} back` : `${agentName} was open here`}</span>
         </span>
         <CurtainText offer={offer} agentName={agentName} />
-        <div className="restore-curtain-actions">
-          {resumeCommand !== null ? (
-            <Button variant="primary" disabled={isBusy} title={resumeCommand} onClick={() => leave(resumeCommand)}>
-              <History size={ICON_SIZE} /> Resume conversation
+        {!isResumingByItself && (
+          <div className="restore-curtain-actions">
+            {canResume && (
+              <Button variant="primary" disabled={isBusy} title={offer.resumeCommand ?? undefined} onClick={() => choose('resume')}>
+                <History size={ICON_SIZE} /> {offer.kind === 'latest' ? 'Continue latest' : 'Resume conversation'}
+              </Button>
+            )}
+            <Button variant={canResume ? 'outline' : 'primary'} disabled={isBusy} title={offer.agentCommand} onClick={() => choose('new')}>
+              <Play size={ICON_SIZE} /> {canResume ? 'Start new' : `Start ${agentName}`}
             </Button>
-          ) : null}
-          <Button
-            variant={resumeCommand === null ? 'primary' : 'outline'}
-            disabled={isBusy}
-            title={offer.agentCommand}
-            onClick={() => leave(offer.agentCommand)}
-          >
-            <Play size={ICON_SIZE} /> {resumeCommand === null ? `Start ${agentName}` : 'Start new'}
-          </Button>
-          <Button variant="outline" disabled={isLeaving} title="Keep a plain terminal (Esc)" onClick={() => leave(null)}>
-            <SquareTerminal size={ICON_SIZE} /> Just the terminal
-          </Button>
-        </div>
+            <Button variant="outline" disabled={isLeaving} title="Keep a plain terminal (Esc)" onClick={() => choose('plain')}>
+              <SquareTerminal size={ICON_SIZE} /> Just the terminal
+            </Button>
+          </div>
+        )}
         {isStarting && <span className="muted restore-curtain-detail">Starting the terminal…</span>}
       </div>
     </div>

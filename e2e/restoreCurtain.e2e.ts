@@ -1,36 +1,62 @@
 import { expect, test } from '@playwright/test'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
 
-const SESSION_ID = 'restore-test-session'
-const WRAPPERS: Record<string, string> = { 'claude.cmd': '@echo %*> claude-args.txt\r\n' }
-
-function pane(id: string, cwd: string, agentCommand: string | null): Record<string, unknown> {
-  return { id, title: agentCommand ?? 'shell', cwd, account: null, startCommand: null, agentCommand, isAgentRunning: agentCommand !== null }
+const WRAPPERS: Record<string, string> = {
+  'claude.cmd': '@echo %*> claude-args.txt\r\n',
+  'opencode.cmd': '@echo %*> opencode-args.txt\r\n'
 }
 
-function savedSession(cwd: string): string {
-  const createdAt = Date.now() - 60_000
+interface SavedPane {
+  id: string
+  agentCommand: string | null
+  conversationId?: string
+}
+
+function savedSession(cwd: string, panes: SavedPane[]): string {
+  const [first, second] = panes
+  const layout =
+    second === undefined
+      ? { kind: 'pane', paneId: first.id }
+      : { kind: 'split', direction: 'horizontal', first: { kind: 'pane', paneId: first.id }, second: { kind: 'pane', paneId: second.id } }
+  const paneRecords = Object.fromEntries(
+    panes.map((pane) => [
+      pane.id,
+      { id: pane.id, title: pane.agentCommand ?? 'shell', cwd, account: null, startCommand: null, agentCommand: pane.agentCommand, isAgentRunning: true, conversationId: pane.conversationId }
+    ])
+  )
   return JSON.stringify({
     activeTabId: 'agents',
     split: null,
-    tabs: [
-      {
-        kind: 'terminal',
-        id: 'agents',
-        title: 'claude',
-        isTitleFromAgent: true,
-        cwd,
-        createdAt,
-        layout: { kind: 'split', direction: 'horizontal', first: { kind: 'pane', paneId: 'claude-pane' }, second: { kind: 'pane', paneId: 'other-pane' } },
-        panes: { 'claude-pane': pane('claude-pane', cwd, 'claude'), 'other-pane': pane('other-pane', cwd, 'someagent') },
-        focusedPaneId: 'claude-pane'
-      }
-    ]
+    tabs: [{ kind: 'terminal', id: 'agents', title: 'agents', isTitleFromAgent: false, cwd, createdAt: Date.now() - 600_000, layout, panes: paneRecords, focusedPaneId: first.id }]
   })
+}
+
+async function writeClaudeConversation(sessionId: string, text: string, ageMs: number): Promise<void> {
+  const folder = join(app.homeFolder ?? '', '.claude', 'projects', 'restore-test')
+  await mkdir(folder, { recursive: true })
+  const filePath = join(folder, `${sessionId}.jsonl`)
+  await writeFile(filePath, `${JSON.stringify({ type: 'user', cwd: app.projectFolder, message: { content: text } })}\n`, 'utf8')
+  const modified = new Date(Date.now() - ageMs)
+  await utimes(filePath, modified, modified)
+}
+
+async function restartWith(panes: SavedPane[], afterRestart = 'ask'): Promise<void> {
+  await app.window.evaluate(
+    ({ session, choice }) => {
+      localStorage.setItem('o-bros.session', session)
+      localStorage.setItem('o-bros.agentsAfterRestart', choice)
+    },
+    { session: savedSession(app.projectFolder, panes), choice: afterRestart }
+  )
+  await app.window.reload()
+}
+
+function argsOf(name: string): Promise<string> {
+  return readFile(join(app.projectFolder, name), 'utf8').catch(() => '')
 }
 
 test.beforeEach(async () => {
@@ -43,13 +69,11 @@ test.afterEach(async () => {
 
 test('a terminal that ran an agent offers to resume its conversation after a restart', async () => {
   test.setTimeout(90_000)
-  const transcriptFolder = join(app.homeFolder ?? '', '.claude', 'projects', 'restore-test')
-  await mkdir(transcriptFolder, { recursive: true })
-  const line = { type: 'user', cwd: app.projectFolder, message: { content: 'Fix the login bug on the settings page' } }
-  await writeFile(join(transcriptFolder, `${SESSION_ID}.jsonl`), `${JSON.stringify(line)}\n`, 'utf8')
-
-  await app.window.evaluate((session) => localStorage.setItem('o-bros.session', session), savedSession(app.projectFolder))
-  await app.window.reload()
+  await writeClaudeConversation('found-by-folder', 'Fix the login bug on the settings page', 60_000)
+  await restartWith([
+    { id: 'claude-pane', agentCommand: 'claude' },
+    { id: 'other-pane', agentCommand: 'someagent' }
+  ])
 
   const curtains = app.window.locator('.restore-curtain')
   await expect(curtains).toHaveCount(2, { timeout: 20_000 })
@@ -58,12 +82,55 @@ test('a terminal that ran an agent offers to resume its conversation after a res
   await expect(claudeCurtain.getByRole('button', { name: 'Resume conversation' })).toBeEnabled({ timeout: 20_000 })
 
   const otherCurtain = curtains.filter({ hasNotText: 'Fix the login bug' })
-  await expect(otherCurtain).toContainText('keeps its own conversations')
+  await expect(otherCurtain).toContainText('did not find')
   await expect(otherCurtain.getByRole('button', { name: 'Resume conversation' })).toHaveCount(0)
   await otherCurtain.getByRole('button', { name: 'Just the terminal' }).click()
   await expect(curtains).toHaveCount(1)
 
   await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
   await expect(curtains).toHaveCount(0)
-  await expect.poll(() => readFile(join(app.projectFolder, 'claude-args.txt'), 'utf8').catch(() => ''), { timeout: 30_000 }).toContain(`--resume ${SESSION_ID}`)
+  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume found-by-folder')
+})
+
+test('the conversation saved with a terminal wins over a newer one, and an agent that only continues its latest gets Continue latest', async () => {
+  test.setTimeout(90_000)
+  await writeClaudeConversation('saved-with-pane', 'The task this pane had', 300_000)
+  await writeClaudeConversation('newer-elsewhere', 'Another terminal did this', 10_000)
+  await restartWith([
+    { id: 'claude-pane', agentCommand: 'claude', conversationId: 'saved-with-pane' },
+    { id: 'opencode-pane', agentCommand: 'opencode' }
+  ])
+
+  const claudeCurtain = app.window.locator('.restore-curtain', { hasText: 'The task this pane had' })
+  await expect(claudeCurtain.getByRole('button', { name: 'Resume conversation' })).toBeEnabled({ timeout: 20_000 })
+  const opencodeCurtain = app.window.locator('.restore-curtain', { hasText: 'latest conversation' })
+  await opencodeCurtain.getByRole('button', { name: 'Continue latest' }).click()
+  await expect.poll(() => argsOf('opencode-args.txt'), { timeout: 30_000 }).toContain('--continue')
+
+  await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
+  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume saved-with-pane')
+})
+
+test('Resume automatically brings the conversation back without asking', async () => {
+  test.setTimeout(90_000)
+  await writeClaudeConversation('auto-session', 'Keep going on the parser', 60_000)
+  await restartWith([{ id: 'claude-pane', agentCommand: 'claude' }], 'resume')
+  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume auto-session')
+  await expect(app.window.locator('.restore-curtain')).toHaveCount(0)
+})
+
+test('an agent started from O-BROS gets a conversation id that O-BROS keeps with the terminal', async () => {
+  test.setTimeout(90_000)
+  await app.window.evaluate(() => {
+    localStorage.setItem('o-bros.agentLaunchers', JSON.stringify([{ id: 'claude', name: 'Claude Code', command: 'claude' }]))
+    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['claude']))
+  })
+  await app.window.reload()
+  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await app.window.getByRole('button', { name: 'Claude' }).first().click()
+  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--session-id ')
+  const chosenId = (await argsOf('claude-args.txt')).split('--session-id ')[1].trim()
+  await expect
+    .poll(() => app.window.evaluate(() => localStorage.getItem('o-bros.session') ?? ''), { timeout: 10_000 })
+    .toContain(`"conversationId":"${chosenId}"`)
 })

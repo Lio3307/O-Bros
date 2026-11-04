@@ -162,6 +162,20 @@ async function findLatestConversation(provider: unknown, cwd: unknown, since: un
   return null
 }
 
+export async function describeConversation(provider: unknown, sessionId: unknown): Promise<LastConversation | null> {
+  if ((provider !== 'claude' && provider !== 'codex') || typeof sessionId !== 'string' || sessionId === '') {
+    return null
+  }
+  const candidates = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.filePath.includes(sessionId))
+  for (const file of candidates) {
+    const header = await file.source.format.readHeader(file.filePath)
+    if (header.sessionId === sessionId) {
+      return { sessionId, title: header.title, lastActiveAt: file.modifiedAt }
+    }
+  }
+  return null
+}
+
 export async function latestSessionFile(provider: unknown, cwd: unknown, since: unknown): Promise<string | null> {
   return (await findLatestConversation(provider, cwd, since, []))?.filePath ?? null
 }

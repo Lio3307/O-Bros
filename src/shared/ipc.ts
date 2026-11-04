@@ -1,3 +1,4 @@
+import type { AgentSessionRule } from './agentSessions'
 import type { ActivityEntry, LiveAgent } from './activity'
 import type { AgentLogin } from './agentLogins'
 import type { AgentLogo } from './agentLogos'
@@ -190,6 +191,8 @@ export const IpcChannel = {
   toolsFormat: 'tools:format',
   agentsCommands: 'agents:commands',
   agentsRegistry: 'agents:registry',
+  agentsSessionRules: 'agents:sessionRules',
+  historyDescribeConversation: 'history:describeConversation',
   agentsLogo: 'agents:logo',
   shellReveal: 'shell:reveal',
   trustCheck: 'trust:check',
@@ -398,6 +401,7 @@ export interface DesktopApi {
     continueWith(request: ContinueRequest): Promise<ContinuePlan>
     latestSessionFile(provider: ProviderId, cwd: string, since: number): Promise<string | null>
     lastConversation(provider: ProviderId, cwd: string, since: number, skippedIds: string[]): Promise<LastConversation | null>
+    describeConversation(provider: ProviderId, sessionId: string): Promise<LastConversation | null>
     threads(): Promise<ThreadSummary[]>
   }
   resources: {
@@ -411,6 +415,7 @@ export interface DesktopApi {
   agents: {
     listCommands(): Promise<string[]>
     registry(): Promise<AcpAgent[]>
+    sessionRules(): Promise<AgentSessionRule[]>
     logo(command: string): Promise<AgentLogo | null>
   }
   shell: {

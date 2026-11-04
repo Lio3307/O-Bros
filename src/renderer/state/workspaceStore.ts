@@ -28,6 +28,7 @@ export interface TerminalPaneInfo {
   startCommand: string | null
   agentCommand: string | null
   isAgentRunning: boolean
+  conversationId?: string
 }
 
 export interface PaneAgent {
@@ -61,6 +62,8 @@ export interface NewTerminalOptions {
   cwd: string | null
   account: AccountRef | null
   startCommand?: string
+  agentCommand?: string
+  conversationId?: string
   title?: string
 }
 
@@ -93,6 +96,7 @@ interface WorkspaceState {
   renamePane: (tabId: string, paneId: string, title: string) => void
   focusPane: (tabId: string, paneId: string) => void
   setPaneAgent: (paneId: string, agent: PaneAgent | null) => void
+  setPaneConversation: (paneId: string, conversationId: string) => void
   setFileModified: (tabId: string, isModified: boolean) => void
 }
 
@@ -126,8 +130,9 @@ function buildTerminalTab(options: NewTerminalOptions, existingTerminalCount: nu
         cwd: options.cwd,
         account: options.account,
         startCommand: options.startCommand ?? null,
-        agentCommand: options.startCommand ?? null,
-        isAgentRunning: options.startCommand !== undefined
+        agentCommand: options.agentCommand ?? options.startCommand ?? null,
+        isAgentRunning: options.startCommand !== undefined,
+        ...(options.conversationId === undefined ? {} : { conversationId: options.conversationId })
       }
     },
     focusedPaneId: paneId
@@ -375,6 +380,14 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
         panes: { ...current.panes, [paneId]: { ...current.panes[paneId], agentCommand, isAgentRunning: isRunning } }
       }))
     })
+  },
+
+  setPaneConversation: (paneId, conversationId) => {
+    const tab = get().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
+    if (tab === undefined || tab.panes[paneId].conversationId === conversationId) {
+      return
+    }
+    set({ tabs: mapTerminalTab(get().tabs, tab.id, (current) => ({ ...current, panes: { ...current.panes, [paneId]: { ...current.panes[paneId], conversationId } } })) })
   },
 
   focusPane: (tabId, paneId) => {

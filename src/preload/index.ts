@@ -125,6 +125,7 @@ const api: DesktopApi = {
     removeTeamChats: (permanently) => ipcRenderer.invoke(IpcChannel.historyRemoveTeamChats, permanently),
     continueWith: (request) => ipcRenderer.invoke(IpcChannel.historyContinueWith, request),
     latestSessionFile: (provider, cwd, since) => ipcRenderer.invoke(IpcChannel.historyLatestSessionFile, provider, cwd, since),
+    describeConversation: (provider, sessionId) => ipcRenderer.invoke(IpcChannel.historyDescribeConversation, provider, sessionId),
     lastConversation: (provider, cwd, since, skippedIds) => ipcRenderer.invoke(IpcChannel.historyLastConversation, provider, cwd, since, skippedIds),
     threads: () => ipcRenderer.invoke(IpcChannel.historyThreads)
   },
@@ -139,6 +140,7 @@ const api: DesktopApi = {
   agents: {
     listCommands: () => ipcRenderer.invoke(IpcChannel.agentsCommands),
     registry: () => ipcRenderer.invoke(IpcChannel.agentsRegistry),
+    sessionRules: () => ipcRenderer.invoke(IpcChannel.agentsSessionRules),
     logo: (command) => ipcRenderer.invoke(IpcChannel.agentsLogo, command)
   },
   shell: {

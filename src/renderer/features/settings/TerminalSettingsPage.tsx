@@ -1,4 +1,4 @@
-import { SCROLLBACK_CHOICES, useTerminalSettingsStore } from '../../state/terminalSettingsStore'
+import { SCROLLBACK_CHOICES, useTerminalSettingsStore, type AfterRestart } from '../../state/terminalSettingsStore'
 import './settings.css'
 import './settingsControls.css'
 import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
@@ -7,6 +7,18 @@ import { SegmentedControl } from '../../ui/SegmentedControl'
 import { AgentCommitSetting } from './AgentCommitSetting'
 import { AGENT_POLICY_NOTES, AGENT_POLICY_OPTIONS } from './agentPolicyOptions'
 import { ColorThemeSetting } from './ColorThemeSetting'
+
+const AFTER_RESTART_OPTIONS: { value: AfterRestart; label: string }[] = [
+  { value: 'ask', label: 'Ask' },
+  { value: 'resume', label: 'Resume automatically' },
+  { value: 'plain', label: 'Plain terminal' }
+]
+
+const AFTER_RESTART_NOTES: Record<AfterRestart, string> = {
+  ask: 'Each terminal that ran an agent shows a curtain with Resume conversation, Start new and Just the terminal.',
+  resume: 'Each terminal that ran an agent continues its conversation by itself. When O-BROS cannot tell which conversation it was, it asks.',
+  plain: 'Terminals come back as plain terminals in the same folders. Resume a conversation from History when you want it.'
+}
 
 export function TerminalSettingsPage() {
   const scrollback = useTerminalSettingsStore((state) => state.scrollback)
@@ -17,6 +29,8 @@ export function TerminalSettingsPage() {
   const useGpuRendering = useTerminalSettingsStore((state) => state.useGpuRendering)
   const setUseGpuRendering = useTerminalSettingsStore((state) => state.setUseGpuRendering)
   const setAgentGitPolicy = useTerminalSettingsStore((state) => state.setAgentGitPolicy)
+  const afterRestart = useTerminalSettingsStore((state) => state.afterRestart)
+  const setAfterRestart = useTerminalSettingsStore((state) => state.setAfterRestart)
 
   return (
     <SettingsPageLayout
@@ -56,6 +70,21 @@ export function TerminalSettingsPage() {
           <input type="checkbox" role="switch" checked={useGpuRendering} onChange={(event) => setUseGpuRendering(event.target.checked)} />
           <span>Draw terminals with the graphics card (smoother, uses more memory)</span>
         </label>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Agents after a restart"
+        description={
+          <>
+            What a terminal that ran an agent does when O-BROS opens again, after you closed it or installed an update. Agents
+            whose conversations O-BROS can read come back to the exact conversation that terminal had. Agents that can only
+            continue their latest conversation continue that one, and other agents can be started again. Which agent can do
+            what is listed in resources/agents/agent-sessions.json.
+          </>
+        }
+      >
+        <SegmentedControl className="settings-segmented" options={AFTER_RESTART_OPTIONS} value={afterRestart} onChange={setAfterRestart} />
+        <p className="muted">{AFTER_RESTART_NOTES[afterRestart]}</p>
       </SettingsSection>
 
       <SettingsSection

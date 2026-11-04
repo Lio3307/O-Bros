@@ -1,6 +1,8 @@
 import { accountToRef } from '../../shared/accounts'
 import { providerOfCommand, shortAgentName, type AgentLauncher } from '../../shared/agentLaunchers'
+import { commandWith } from '../../shared/agentSessions'
 import { resumeCommandFor } from '../../shared/resumeCommand'
+import { loadSessionRuleFor } from './agentSessionRulesStore'
 import type { ProviderId, SessionSummary } from '../../shared/types'
 import { selectActiveAccount, useAccountsStore } from './accountsStore'
 import { useLayoutStore } from './layoutStore'
@@ -25,24 +27,39 @@ async function folderForAgent(agentName: string): Promise<string | null> {
   return useProjectsStore.getState().addRoot(`Choose a project folder for ${agentName}`)
 }
 
-function openIn(cwd: string | null, startCommand: string | undefined, title?: string): void {
-  const provider = startCommand === undefined ? null : providerOfCommand(startCommand)
+interface AgentLaunch {
+  startCommand: string
+  agentCommand: string
+  conversationId?: string
+}
+
+function openIn(cwd: string | null, launch: AgentLaunch | null, title?: string): void {
+  const provider = launch === null ? null : providerOfCommand(launch.agentCommand)
   const account = provider === null ? null : selectActiveAccount(useAccountsStore.getState(), provider)
 
-  useWorkspaceStore.getState().openTerminalTab({ cwd, account: accountToRef(account), startCommand, title })
+  useWorkspaceStore.getState().openTerminalTab({ cwd, account: accountToRef(account), title, ...launch })
   useLayoutStore.getState().showSection('projects')
+}
+
+export async function launchWithChosenId(agentCommand: string): Promise<AgentLaunch> {
+  const rule = await loadSessionRuleFor(agentCommand)
+  if (rule === null || rule.startWithId === null) {
+    return { startCommand: agentCommand, agentCommand }
+  }
+  const conversationId = crypto.randomUUID()
+  return { startCommand: commandWith(agentCommand, rule.startWithId, conversationId), agentCommand, conversationId }
 }
 
 async function openAgentIn(agentName: string, startCommand: string): Promise<void> {
   const cwd = await folderForAgent(agentName)
   if (cwd !== null) {
-    openIn(cwd, startCommand, agentName)
+    openIn(cwd, await launchWithChosenId(startCommand), agentName)
   }
 }
 
 export async function openTerminal(provider: ProviderId | null): Promise<void> {
   if (provider === null) {
-    openIn(useProjectsStore.getState().activeProjectPath, undefined)
+    openIn(useProjectsStore.getState().activeProjectPath, null)
     return
   }
   await openAgentIn(AGENT_NAME_BY_PROVIDER[provider], startCommandByProvider[provider])
@@ -84,6 +101,8 @@ export function resumeSession(session: SessionSummary): void {
     cwd: session.projectPath,
     account: session.account,
     startCommand: resumeCommandFor(session.provider, session.sessionId),
+    agentCommand: startCommandByProvider[session.provider],
+    conversationId: session.sessionId,
     title: 'Resume ' + session.title.slice(0, 24)
   })
   useLayoutStore.getState().showSection('projects')

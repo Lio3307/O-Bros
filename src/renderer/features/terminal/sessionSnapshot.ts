@@ -52,7 +52,8 @@ function toPane(value: unknown): TerminalPaneInfo | null {
     return null
   }
   const agentCommand = typeof value.agentCommand === 'string' ? value.agentCommand : typeof value.startCommand === 'string' ? value.startCommand : null
-  return { id: value.id, title: value.title, cwd: value.cwd, account: toAccount(value.account), startCommand: null, agentCommand, isAgentRunning: false }
+  const pane: TerminalPaneInfo = { id: value.id, title: value.title, cwd: value.cwd, account: toAccount(value.account), startCommand: null, agentCommand, isAgentRunning: false }
+  return typeof value.conversationId === 'string' && value.conversationId !== '' ? { ...pane, conversationId: value.conversationId } : pane
 }
 
 function isAgentProgramName(title: string, panes: TerminalPaneInfo[]): boolean {

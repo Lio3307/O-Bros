@@ -1,4 +1,5 @@
 import { useMissingFilesStore } from './state/missingFilesStore'
+import { startConversationPinning } from './features/terminal/conversationPinning'
 import { useWorkspaceStore } from './state/workspaceStore'
 import { useLiveRefresh } from './ui/useLiveRefresh'
 import { useEffect } from 'react'
@@ -61,6 +62,7 @@ function useStartupData(): void {
     const stopReviewBaselines = startReviewBaselines()
     const stopTeamBridge = startTeamBridge()
     const stopAgentStatusTracking = startAgentStatusTracking()
+    const stopConversationPinning = startConversationPinning()
     const stopAgentNotifications = startAgentNotifications()
     const stopAutomaticUpdates = startAutomaticUpdates()
     const stopFolderTrustPrompts = startFolderTrustPrompts()
@@ -70,6 +72,7 @@ function useStartupData(): void {
     void offerSkillUpdates()
     return () => {
       stopPersistence()
+      stopConversationPinning()
       stopPaneAgentTracking()
       stopProjectTabSync()
       stopReviewBaselines()

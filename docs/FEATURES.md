@@ -49,7 +49,7 @@ On a Mac, `Cmd` is used instead of `Ctrl`. Change any of them in **Settings → 
 - Agent buttons never start an agent in your home folder. With no folder selected they open a folder picker, add the folder to Projects and start the agent there. Cancel starts nothing.
 - A plain terminal opens right away, in your home folder when no folder is selected. Its tab is called **Home**.
 
-- **After a restart or update**, a terminal that ran an agent shows a curtain over that terminal only. For Claude and Codex, **Resume conversation** continues the conversation it had (O-BROS shows its first message and when it was last active); **Start new** runs the agent fresh; **Just the terminal** (Esc) keeps the shell. Other agents keep their own conversations, so O-BROS offers **Start** again and you use the agent's own resume command. When two terminals in the same folder ran the same agent, each gets a different conversation, newest first.
+- **After a restart or update**, a terminal that ran an agent shows a curtain over that terminal only: **Resume conversation** (with the conversation's first message and when it was last active), **Continue latest** for agents that can only continue their latest conversation, **Start new**, and **Just the terminal** (Esc). O-BROS keeps the conversation each terminal used: agents started from its buttons get an id O-BROS chooses when the agent supports it, and for others O-BROS notes the conversation after each finished reply. Settings → Terminal → **Agents after a restart** chooses Ask, Resume automatically or Plain terminal. What each agent supports is in `resources/agents/agent-sessions.json`.
 
 ## Tabs
 

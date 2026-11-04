@@ -10,6 +10,16 @@ const NOTIFY_KEY = 'o-bros.notifyWhenFinished'
 const AGENT_GIT_KEY = 'o-bros.agentGitPolicy'
 const AGENT_HOST_KEY = 'o-bros.agentHostPolicy'
 const GPU_KEY = 'o-bros.terminalGpuRendering'
+const AFTER_RESTART_KEY = 'o-bros.agentsAfterRestart'
+
+export type AfterRestart = 'ask' | 'resume' | 'plain'
+
+export const AFTER_RESTART_CHOICES: AfterRestart[] = ['ask', 'resume', 'plain']
+
+function loadAfterRestart(): AfterRestart {
+  const saved = readStored(AFTER_RESTART_KEY)
+  return AFTER_RESTART_CHOICES.find((choice) => choice === saved) ?? 'ask'
+}
 
 interface TerminalSettingsState {
   scrollback: number
@@ -17,6 +27,8 @@ interface TerminalSettingsState {
   agentGitPolicy: AgentGitPolicy
   agentHostPolicy: AgentGitPolicy
   useGpuRendering: boolean
+  afterRestart: AfterRestart
+  setAfterRestart: (choice: AfterRestart) => void
   setScrollback: (lines: number) => void
   setNotifyWhenFinished: (isEnabled: boolean) => void
   setAgentGitPolicy: (policy: AgentGitPolicy) => void
@@ -35,6 +47,12 @@ export const useTerminalSettingsStore = create<TerminalSettingsState>()((set) =>
   agentGitPolicy: readAgentGitPolicy(readStored(AGENT_GIT_KEY)),
   agentHostPolicy: readAgentGitPolicy(readStored(AGENT_HOST_KEY), DEFAULT_AGENT_HOST_POLICY),
   useGpuRendering: readStored(GPU_KEY) !== 'false',
+  afterRestart: loadAfterRestart(),
+
+  setAfterRestart: (afterRestart) => {
+    writeStored(AFTER_RESTART_KEY, afterRestart)
+    set({ afterRestart })
+  },
 
   setScrollback: (scrollback) => {
     writeStored(SCROLLBACK_KEY, String(scrollback))
