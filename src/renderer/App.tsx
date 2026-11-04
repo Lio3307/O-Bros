@@ -1,3 +1,6 @@
+import { useMissingFilesStore } from './state/missingFilesStore'
+import { useWorkspaceStore } from './state/workspaceStore'
+import { useLiveRefresh } from './ui/useLiveRefresh'
 import { useEffect } from 'react'
 import { startPaneAgentTracking } from './state/paneAgentTracking'
 import { FilesPanel } from './features/files/FilesPanel'
@@ -105,8 +108,18 @@ function useCloseRequests(): void {
   useEffect(() => window.api.app.onCloseRequested(() => void beginClose()), [beginClose])
 }
 
+function useMissingFileCheck(): void {
+  const check = useMissingFilesStore((state) => state.check)
+  const fileTabPaths = useWorkspaceStore((state) => state.tabs.flatMap((tab) => (tab.kind === 'file' ? [tab.path] : [])).join('|'))
+  useEffect(() => {
+    void check()
+  }, [check, fileTabPaths])
+  useLiveRefresh(check)
+}
+
 export function App() {
   useStartupData()
+  useMissingFileCheck()
   useCloseRequests()
   useTerminalZoomShortcuts()
   useWorkspaceShortcuts()

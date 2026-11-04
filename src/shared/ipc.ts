@@ -126,6 +126,7 @@ export const IpcChannel = {
   fsRename: 'fs:rename',
   fsTrash: 'fs:trash',
   fsMove: 'fs:move',
+  fsMissing: 'fs:missing',
   fsWatch: 'fs:watch',
   fsUnwatch: 'fs:unwatch',
   fsChanged: 'fs:changed',
@@ -324,6 +325,7 @@ export interface DesktopApi {
     rename(request: RenameEntryRequest): Promise<string>
     trash(path: string): Promise<void>
     move(request: MoveEntryRequest): Promise<string>
+    missing(paths: string[]): Promise<string[]>
     pathOf(file: File): string
     watch(filePath: string): Promise<void>
     unwatch(filePath: string): Promise<void>

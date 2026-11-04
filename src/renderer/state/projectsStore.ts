@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { selectionThatStillExists } from '../../shared/selectedProject'
 import { lastPathSegment } from '../../shared/paths'
 import type { AddRootResult, ProjectRoot } from '../../shared/types'
 import { toast } from './toastStore'
@@ -45,7 +46,7 @@ export const useProjectsStore = create<ProjectsState>()((set, get) => {
     load: async () => {
       const found = await window.api.projects.list().finally(() => set({ hasLoaded: true }))
       const roots = isSameData(found, get().roots) ? get().roots : found
-      set({ roots, activeProjectPath: get().activeProjectPath ?? roots[0]?.path ?? null })
+      set({ roots, activeProjectPath: selectionThatStillExists(get().activeProjectPath, roots) })
     },
 
     addRoot: async (dialogTitle) => {

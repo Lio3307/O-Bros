@@ -55,6 +55,7 @@ const api: DesktopApi = {
     rename: (request) => ipcRenderer.invoke(IpcChannel.fsRename, request),
     trash: (path) => ipcRenderer.invoke(IpcChannel.fsTrash, path),
     move: (request) => ipcRenderer.invoke(IpcChannel.fsMove, request),
+    missing: (paths) => ipcRenderer.invoke(IpcChannel.fsMissing, paths),
     pathOf: (file) => webUtils.getPathForFile(file),
     watch: (filePath) => ipcRenderer.invoke(IpcChannel.fsWatch, filePath),
     unwatch: (filePath) => ipcRenderer.invoke(IpcChannel.fsUnwatch, filePath),

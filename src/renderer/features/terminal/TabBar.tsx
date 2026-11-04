@@ -1,3 +1,4 @@
+import { useMissingFilesStore } from '../../state/missingFilesStore'
 import { ChevronDown, Columns2, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
 import { TerminalTabIcon } from './TerminalTabIcon'
@@ -92,6 +93,7 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
   )
 
   const isModified = tab.kind === 'file' && tab.isModified
+  const isMissing = useMissingFilesStore((state) => tab.kind === 'file' && state.paths.includes(tab.path))
 
   function handleMouseDown(event: MouseEvent): void {
     if (event.button === MIDDLE_MOUSE_BUTTON) {
@@ -102,8 +104,9 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
 
   return (
     <div
-      className={cn('tab', isActive && 'tab-active', isBesideActive && 'tab-beside')}
-      title={tab.kind === 'file' ? tab.path : tab.title}
+      className={cn('tab', isActive && 'tab-active', isBesideActive && 'tab-beside', isMissing && 'tab-missing')}
+      title={tab.kind === 'file' ? (isMissing ? `${tab.path}
+Deleted or moved outside O-BROS` : tab.path) : tab.title}
       draggable
       onClick={() => showTab(tab.id)}
       onMouseDown={handleMouseDown}

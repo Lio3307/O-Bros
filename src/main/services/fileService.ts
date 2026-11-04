@@ -4,7 +4,7 @@ import { imageTypeOf } from '../../shared/imageFiles'
 import { decodeEditableText } from '../../shared/textFile'
 import type { DirectoryEntry, ImageFile, SearchHit, SearchRequest } from '../../shared/types'
 import { assertInsideProjectRoots } from '../pathGuard'
-import { hasEntries } from './fileSystem'
+import { hasEntries, pathExists } from './fileSystem'
 
 const MAX_EDITABLE_BYTES = 2 * 1024 * 1024
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024
@@ -57,6 +57,20 @@ export async function readImageFile(filePath: string): Promise<ImageFile> {
   }
   const bytes = await readFile(filePath)
   return { dataUrl: `data:${type};base64,${bytes.toString('base64')}`, size }
+}
+
+async function isMissingProjectFile(filePath: string): Promise<boolean> {
+  try {
+    await assertInsideProjectRoots(filePath)
+  } catch {
+    return false
+  }
+  return !(await pathExists(filePath))
+}
+
+export async function listMissingFiles(filePaths: string[]): Promise<string[]> {
+  const checks = await Promise.all(filePaths.map(async (filePath) => ({ filePath, isMissing: await isMissingProjectFile(filePath) })))
+  return checks.filter((check) => check.isMissing).map((check) => check.filePath)
 }
 
 export async function writeTextFile(filePath: string, content: string): Promise<void> {

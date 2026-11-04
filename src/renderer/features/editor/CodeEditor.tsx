@@ -1,3 +1,5 @@
+import { askToConfirm } from '../../state/confirmStore'
+import { isFileMissing, useMissingFilesStore } from '../../state/missingFilesStore'
 import type { Extension } from '@codemirror/state'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { lastPathSegment } from '../../../shared/paths'
@@ -72,6 +74,16 @@ async function formatWithNotice(view: EditorView, filePath: string, language: La
   }
 }
 
+function askToSaveAgain(filePath: string): Promise<boolean> {
+  return askToConfirm({
+    title: `Save "${lastPathSegment(filePath)}" again?`,
+    message: `It was deleted or moved outside O-BROS. Saving creates it again here:
+${filePath}`,
+    confirmLabel: 'Save again',
+    tone: 'warning'
+  })
+}
+
 async function saveFile(
   view: EditorView,
   tabId: string,
@@ -79,6 +91,11 @@ async function saveFile(
   language: LanguageDefinition | null,
   isAutomatic: boolean
 ): Promise<void> {
+  if (isFileMissing(filePath)) {
+    if (isAutomatic || !(await askToSaveAgain(filePath))) {
+      return
+    }
+  }
   const wantsFormat = useEditorSettingsStore.getState().formatOnSave && language !== null && language.canFormat
   if (wantsFormat && !isAutomatic) {
     await formatWithNotice(view, filePath, language)
@@ -86,6 +103,7 @@ async function saveFile(
   try {
     await window.api.files.write(filePath, view.state.doc.toString())
     useWorkspaceStore.getState().setFileModified(tabId, false)
+    void useMissingFilesStore.getState().check()
     if (!isAutomatic) {
       toast.success('Saved ' + lastPathSegment(filePath) + '.')
     }
@@ -175,12 +193,31 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isOpening, setIsOpening] = useState(true)
   const [diskText, setDiskText] = useState<string | null>(null)
+  const isMissing = useMissingFilesStore((state) => state.paths.includes(filePath))
   const colorTheme = useActiveColorTheme()
   const isVimMode = useEditorSettingsStore((state) => state.vimMode)
   const cursorShape = useEditorSettingsStore((state) => state.cursorShape)
   const cursorColor = useEditorSettingsStore((state) => state.cursorColor)
   const cursorBlinks = useEditorSettingsStore((state) => state.cursorBlinks)
   const cursorGlides = useEditorSettingsStore((state) => state.cursorGlides)
+
+  function saveAgain(): void {
+    if (viewRef.current !== null) {
+      const view = viewRef.current
+      void (async () => {
+        if (await askToSaveAgain(filePath)) {
+          await window.api.files.write(filePath, view.state.doc.toString()).then(
+            () => {
+              useWorkspaceStore.getState().setFileModified(tabId, false)
+              toast.success('Saved ' + lastPathSegment(filePath) + ' again.')
+            },
+            (error: unknown) => toast.error(friendlyErrorMessage(error, 'Could not save it. Its folder may be gone too.'))
+          )
+          await useMissingFilesStore.getState().check()
+        }
+      })()
+    }
+  }
 
   function reloadFromDisk(): void {
     if (viewRef.current !== null && diskText !== null) {
@@ -217,6 +254,9 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
 
     async function checkDisk(mountedView: EditorView): Promise<void> {
       const text = await window.api.files.read(filePath).catch(() => null)
+      if (text === null) {
+        void useMissingFilesStore.getState().check()
+      }
       if (text === null || isCancelled) {
         return
       }
@@ -299,6 +339,24 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
   }
   return (
     <div className="editor-frame">
+      {isMissing && (
+        <Notice
+          tone="warning"
+          title="This file was deleted or moved outside O-BROS."
+          actions={
+            <>
+              <Button variant="outline" onClick={saveAgain}>
+                Save again
+              </Button>
+              <Button variant="outline" onClick={() => useWorkspaceStore.getState().closeTab(tabId)}>
+                Close tab
+              </Button>
+            </>
+          }
+        >
+          Your text is still here. O-BROS will not save it until you choose Save again, so a deleted file or folder does not come back by accident.
+        </Notice>
+      )}
       {diskText !== null && (
         <Notice
           tone="warning"

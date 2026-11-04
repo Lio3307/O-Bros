@@ -185,6 +185,7 @@ The Activity page is one full-width monitor (no side list):
 - Open sessions under their folder, with how long ago each started. They stay listed when another folder is selected.
 - Folders in each project with their git branch. Feature branches are shown in white. New folders and branch switches made in a terminal show up within a few seconds.
 - **Right-click a folder** to rename it (F2), delete it to the Recycle Bin or Trash (Del), open it in a terminal, show it in the file explorer or copy its path. **Drag a folder** onto another folder or a project name to move it there; O-BROS asks first and only moves within the same drive. Close the terminals open in a folder before you rename, move or delete it, because Windows keeps the folder locked while they run. A project itself is removed in Settings, not deleted here.
+- **Changes made outside O-BROS** (in your file explorer or by another program) show up within 4 seconds, or as soon as you switch back to O-BROS. A selected folder that is gone goes back to its project. An open file that is gone gets a crossed-out tab and a notice; O-BROS saves it again only when you choose Save again.
 - **Scripts:** the selected project's `package.json` scripts. Press one to run it in a new terminal. The package manager (npm, pnpm, yarn or bun) is chosen from the lock file.
 
 ## Resource Manager
