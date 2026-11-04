@@ -164,7 +164,6 @@ const api: DesktopApi = {
   },
   activity: {
     list: () => ipcRenderer.invoke(IpcChannel.activityList),
-    clear: () => ipcRenderer.invoke(IpcChannel.activityClear),
     onAdded: (listener) => subscribe<ActivityEntry>(IpcChannel.activityAdded, listener),
     live: () => ipcRenderer.invoke(IpcChannel.activityLive)
   },

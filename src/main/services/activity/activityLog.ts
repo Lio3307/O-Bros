@@ -46,9 +46,3 @@ export async function recordActivity(activity: NewActivity): Promise<void> {
   save()
   sendToInterface(IpcChannel.activityAdded, entry)
 }
-
-export async function clearActivity(): Promise<void> {
-  await ensureLoaded()
-  entries = []
-  save()
-}

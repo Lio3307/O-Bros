@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -115,10 +116,8 @@ test('an agent summons a hidden team member, reads it and stops it', async () =>
   await expect.poll(() => readProof('stop-proof.txt'), { timeout: 30_000 }).toContain('Stopped "helper"')
   await expect(app.window.locator('.rail-badge')).toHaveCount(0)
 
-  await app.window.getByTitle('Activity', { exact: true }).click()
-  const rows = app.window.locator('.activity-row')
-  await expect(rows.filter({ hasText: 'joined the team as "helper"' })).toHaveCount(1)
-  await expect(rows.filter({ hasText: 'left the team ("helper")' })).toHaveCount(1)
+  await expectActivity(app, ['joined the team as "helper"'])
+  await expectActivity(app, ['left the team ("helper")'])
 })
 
 test('tells the agent when the requested agent is unknown', async () => {

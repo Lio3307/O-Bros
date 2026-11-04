@@ -164,13 +164,9 @@ The Activity page is one full-width monitor (no side list):
 - **Running now:** a card for every agent running in O-BROS, including team members, with its state (working pulses blue, idle green, waiting for you red), where it runs, who summoned it, how long it has run, and its CPU and memory. Click a card to open its terminal.
 - **Today:** agent time, sessions started, git actions asked (allowed and denied) and team members summoned.
 - **Activity by hour** (hover a bar for its count) and **Time per agent today**.
-- **Agents you start by typing their name** (for example `claude` in a plain terminal) are recognised by the program running in the terminal, checked a few seconds after you press Enter in a plain terminal and every 20 seconds while such an agent runs, so they appear on the monitor and in the log too.
+- **Agents you start by typing their name** (for example `claude` in a plain terminal) are recognised by the program running in the terminal, checked a few seconds after you press Enter in a plain terminal and every 20 seconds while such an agent runs, so they appear on the monitor too.
 - **Team members** count with the time they ran.
-- **Log:** a timeline of what agents did, newest first, grouped by Today, Yesterday and older days.
-- **Sessions:** when an agent started in O-BROS and how long it ran before it closed.
-- **Git:** every commit, push and branch change an agent asked for, with the command and your answer (Allowed or Denied).
-- **Team:** wot members joining and leaving, and why O-BROS stopped one.
-- Hover a row for the full command and folder. The bin button on the Log clears it. The newest 500 entries are kept.
+- O-BROS keeps the newest 500 agent sessions, git requests and team member changes to count these numbers.
 
 ## Accounts and usage
 

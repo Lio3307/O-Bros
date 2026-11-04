@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { countActivity, expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -76,11 +77,9 @@ test('asks the user before an agent commits, and blocks it when refused', async 
   expect(log).toContain('Commit:     Project Owner <owner@example.com>')
   expect(log).not.toContain('Co-Authored-By')
 
-  await app.window.getByTitle('Activity', { exact: true }).click()
-  const rows = app.window.locator('.activity-row')
-  await expect(rows.filter({ hasText: 'ShellAgent started' })).toHaveCount(1)
-  await expect(rows.filter({ hasText: 'tried to commit' }).filter({ hasText: 'Allowed' })).toHaveCount(1)
-  await expect(rows.filter({ hasText: 'second-commit' }).filter({ hasText: 'Denied' })).toHaveCount(1)
+  await expectActivity(app, ['started'])
+  await expectActivity(app, ['tried to commit', 'allowed'])
+  await expectActivity(app, ['second-commit', 'denied'])
 })
 
 test('asks for the commit name and email the first time an agent commits', async () => {
@@ -155,6 +154,5 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   await expect.poll(() => readProof('mine-proof.txt'), { timeout: 30_000 }).toContain('by-me')
   expect(await readProof('mine-proof.txt')).not.toContain('GIT_BLOCKED')
 
-  await app.window.getByTitle('Activity', { exact: true }).click()
-  await expect(app.window.locator('.activity-row', { hasText: 'tried to commit' }).filter({ hasText: 'Denied' }).first()).toBeVisible()
+  await expect.poll(() => countActivity(app, ['tried to commit', 'denied']), { timeout: 15_000 }).toBeGreaterThan(0)
 })

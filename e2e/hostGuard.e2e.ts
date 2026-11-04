@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
+import { expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 const CSC = 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe'
@@ -89,8 +90,7 @@ test('asks before an agent changes GitHub with gh, removes its credit lines, and
   await run('gh pr merge 2', 'mine-proof.txt')
   await expect.poll(() => readProof('mine-proof.txt'), { timeout: 30_000 }).toContain('FAKE-GH pr|merge|2')
 
-  await app.window.getByTitle('Activity', { exact: true }).click()
-  await expect(app.window.locator('.activity-row', { hasText: 'tried to run gh pr merge' }).filter({ hasText: 'Denied' })).toHaveCount(1)
+  await expectActivity(app, ['tried to run gh pr merge', 'denied'])
 })
 
 test('refuses agent gh changes without asking when set to Never allow on the Integrations page', async () => {

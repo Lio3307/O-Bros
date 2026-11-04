@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { expectActivity } from './activityEntries'
 import { launchApp } from './launchApp'
 
 const WAITING_AGENT_SOURCE = 'setTimeout(() => undefined, 15000)\n'
@@ -27,7 +28,7 @@ test('notices an agent typed into a plain terminal shortly after Enter', async (
     await app.window.keyboard.press('Enter')
 
     await app.window.getByTitle('Activity', { exact: true }).click()
-    await expect(app.window.locator('.activity-row', { hasText: 'claude started' })).toHaveCount(1, { timeout: 10_000 })
+    await expectActivity(app, ['claude', 'started'])
     await expect(app.window.locator('.live-card').first()).toContainText('Claude')
   } finally {
     await app.close()

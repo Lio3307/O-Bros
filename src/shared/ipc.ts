@@ -210,7 +210,6 @@ export const IpcChannel = {
   historyThreads: 'history:threads',
   historyRemoveTeamChats: 'history:removeTeamChats',
   activityList: 'activity:list',
-  activityClear: 'activity:clear',
   activityAdded: 'activity:added',
   activityLive: 'activity:live',
   appListRunningTasks: 'app:listRunningTasks',
@@ -432,7 +431,6 @@ export interface DesktopApi {
   }
   activity: {
     list(): Promise<ActivityEntry[]>
-    clear(): Promise<void>
     onAdded(listener: (entry: ActivityEntry) => void): () => void
     live(): Promise<LiveAgent[]>
   }

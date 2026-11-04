@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -92,8 +93,6 @@ test('keeps agents out of the history, even when started by hand in a plain term
   await app.window.getByRole('button', { name: 'Cancel' }).click()
   await expect.poll(() => readProof('push-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
 
-  await app.window.getByTitle('Activity', { exact: true }).click()
-  const rows = app.window.locator('.activity-row')
-  await expect(rows.filter({ hasText: 'claude tried to commit' }).filter({ hasText: 'Allowed' })).toHaveCount(1)
-  await expect(rows.filter({ hasText: 'claude started' })).toHaveCount(1)
+  await expectActivity(app, ['claude', 'tried to commit', 'allowed'])
+  await expectActivity(app, ['claude', 'started'])
 })

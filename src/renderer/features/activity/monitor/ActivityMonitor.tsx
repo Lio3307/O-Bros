@@ -4,7 +4,6 @@ import { StatusDot } from '../../../ui/StatusDot'
 import { LoadingText } from '../../../ui/LoadingText'
 import { useNow } from '../../../ui/useNow'
 import { useActivityFeed } from '../useActivityFeed'
-import { ActivityLog } from './ActivityLog'
 import { AgentTimeBars } from './AgentTimeBars'
 import { HourlyChart } from './HourlyChart'
 import { LiveAgentCards } from './LiveAgentCards'
@@ -62,7 +61,6 @@ export function ActivityMonitor() {
         <AgentTimeBars agents={timeByAgent(entries, liveAgents, now)} />
       </div>
 
-      <ActivityLog entries={entries} now={now} />
     </div>
   )
 }

@@ -56,17 +56,3 @@
 .status-label-danger {
   color: var(--color-danger);
 }
-
-.outcome-badge {
-  flex-shrink: 0;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.outcome-badge-allowed {
-  color: var(--color-success);
-}
-
-.outcome-badge-denied {
-  color: var(--color-danger);
-}

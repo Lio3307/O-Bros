@@ -319,7 +319,7 @@ Use these before writing new markup, so every screen looks and behaves the same.
 | `SegmentedControl` | A row of choices where one is selected (Unified or Side by side diff, editor and terminal settings, usage view). |
 | `PanelHeader`, `PopupMenu`, `RefreshButton`, `EditableTitle` | Side panel header, right-click and popup menus, refresh buttons, rename in place. |
 | `AgentIcon`, `AgentStatusBadge`, `ProviderMark` | Brand marks and the Connected / Signed in status. |
-| `Card`, `StatTile`, `Chip`, `StatusDot`, `AgentStateBadge`, `OutcomeBadge`, `AgentName`, `Spinner`, `LoadingText`, `Dropdown`, `UsageBar` | Boxes, numbers, small labels, state colours, loading states, select menus and usage bars. |
+| `Card`, `StatTile`, `Chip`, `StatusDot`, `AgentStateBadge`, `AgentName`, `Spinner`, `LoadingText`, `Dropdown`, `UsageBar` | Boxes, numbers, small labels, state colours, loading states, select menus and usage bars. |
 
 A page with more than about 150 lines is split into one component per file in a folder next to it, as `features/settings/agents/` does for the Agents page.
 
