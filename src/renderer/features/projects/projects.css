@@ -280,3 +280,13 @@
 .projects-drop-hint svg {
   color: var(--color-info);
 }
+
+.folder-row > .row.row-menu-open {
+  background: var(--color-hover);
+}
+
+.folder-drop-over {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  outline: 1px dashed var(--color-accent);
+  outline-offset: -1px;
+}

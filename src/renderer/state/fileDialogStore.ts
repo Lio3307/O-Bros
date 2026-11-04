@@ -3,8 +3,9 @@ import type { EntryKind } from '../../shared/types'
 
 export type FileDialog =
   | { kind: 'create'; entryKind: EntryKind; parentPath: string }
-  | { kind: 'rename'; path: string; name: string }
-  | { kind: 'delete'; path: string; name: string }
+  | { kind: 'rename'; path: string; name: string; isFolder: boolean }
+  | { kind: 'delete'; path: string; name: string; isFolder: boolean }
+  | { kind: 'move'; path: string; targetFolder: string }
 
 interface FileDialogState {
   dialog: FileDialog | null

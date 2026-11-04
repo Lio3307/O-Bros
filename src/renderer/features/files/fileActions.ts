@@ -1,11 +1,13 @@
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
-import { isPathInside, lastPathSegment, relativePathFrom } from '../../../shared/paths'
+import { isPathInside, lastPathSegment, parentPath, relativePathFrom } from '../../../shared/paths'
+import { pluralize } from '../../../shared/pluralize'
 import type { EntryKind } from '../../../shared/types'
 import { useFileTreeStore } from '../../state/fileTreeStore'
 import { openTerminalIn } from '../../state/openTerminal'
 import { useProjectsStore } from '../../state/projectsStore'
 import { toast } from '../../state/toastStore'
-import { useWorkspaceStore } from '../../state/workspaceStore'
+import { useTeamStore } from '../../state/teamStore'
+import { isTerminalTab, useWorkspaceStore } from '../../state/workspaceStore'
 
 function unsavedTitlesInside(path: string): string[] {
   return useWorkspaceStore
@@ -21,6 +23,36 @@ function warnAboutUnsavedFiles(path: string, action: string): boolean {
   }
   toast.warning(`Save or close ${titles.join(', ')} before you ${action}.`)
   return true
+}
+
+export function openTerminalCountInside(path: string): number {
+  const panes = useWorkspaceStore.getState().tabs.filter(isTerminalTab).flatMap((tab) => Object.values(tab.panes))
+  const members = useTeamStore.getState().members
+  return [...panes.map((pane) => pane.cwd), ...members.map((member) => member.cwd)].filter((cwd) => cwd !== null && isPathInside(cwd, path)).length
+}
+
+function warnAboutOpenTerminals(path: string, action: string): boolean {
+  const count = openTerminalCountInside(path)
+  if (count === 0) {
+    return false
+  }
+  toast.warning(`Close the ${pluralize(count, 'terminal', 'terminals')} open in "${lastPathSegment(path)}" before you ${action}. Windows keeps a folder locked while a terminal uses it.`)
+  return true
+}
+
+function isBlocked(path: string, action: string): boolean {
+  return warnAboutUnsavedFiles(path, action) || warnAboutOpenTerminals(path, action)
+}
+
+function followMovedFolder(oldPath: string, newPath: string | null): void {
+  const projects = useProjectsStore.getState()
+  const active = projects.activeProjectPath
+  if (active !== null && isPathInside(active, oldPath)) {
+    projects.selectProject(newPath === null ? parentPath(oldPath) : newPath + active.slice(oldPath.length))
+  }
+  useWorkspaceStore.getState().closeFileTabsInside(oldPath)
+  useFileTreeStore.getState().refresh()
+  void projects.load()
 }
 
 export async function createEntry(parentPath: string, name: string, kind: EntryKind): Promise<boolean> {
@@ -39,13 +71,11 @@ export async function createEntry(parentPath: string, name: string, kind: EntryK
 }
 
 export async function renameEntry(path: string, newName: string): Promise<boolean> {
-  if (warnAboutUnsavedFiles(path, 'rename it')) {
+  if (isBlocked(path, 'rename it')) {
     return false
   }
   try {
-    await window.api.files.rename({ path, newName })
-    useWorkspaceStore.getState().closeFileTabsInside(path)
-    useFileTreeStore.getState().refresh()
+    followMovedFolder(path, await window.api.files.rename({ path, newName }))
     toast.success(`Renamed to "${newName}".`)
     return true
   } catch (error) {
@@ -55,17 +85,30 @@ export async function renameEntry(path: string, newName: string): Promise<boolea
 }
 
 export async function deleteEntry(path: string): Promise<boolean> {
-  if (warnAboutUnsavedFiles(path, 'delete it')) {
+  if (isBlocked(path, 'delete it')) {
     return false
   }
   try {
     await window.api.files.trash(path)
-    useWorkspaceStore.getState().closeFileTabsInside(path)
-    useFileTreeStore.getState().refresh()
+    followMovedFolder(path, null)
     toast.success(`Moved "${lastPathSegment(path)}" to the Recycle Bin or Trash.`)
     return true
   } catch (error) {
     toast.error(friendlyErrorMessage(error, 'Could not delete it.'))
+    return false
+  }
+}
+
+export async function moveEntry(path: string, targetFolder: string): Promise<boolean> {
+  if (isBlocked(path, 'move it')) {
+    return false
+  }
+  try {
+    followMovedFolder(path, await window.api.files.move({ path, targetFolder }))
+    toast.success(`Moved "${lastPathSegment(path)}" into "${lastPathSegment(targetFolder)}".`)
+    return true
+  } catch (error) {
+    toast.error(friendlyErrorMessage(error, 'Could not move it.'))
     return false
   }
 }

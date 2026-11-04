@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
-import type { CreateEntryRequest, RenameEntryRequest, SearchRequest } from '../../shared/types'
-import { createEntry, moveEntryToTrash, renameEntry } from '../services/entryService'
+import type { CreateEntryRequest, MoveEntryRequest, RenameEntryRequest, SearchRequest } from '../../shared/types'
+import { createEntry, moveEntry, moveEntryToTrash, renameEntry } from '../services/entryService'
 import { listDirectory, readImageFile, readTextFile, searchFiles, writeTextFile } from '../services/fileService'
 import { unwatchFile, watchFile } from '../services/fileWatcher'
 import { saveClipboardImage } from '../services/pastedImages'
@@ -16,6 +16,7 @@ export function registerFilesIpc(): void {
   ipcMain.handle(IpcChannel.fsCreate, (_event, request: CreateEntryRequest) => createEntry(request))
   ipcMain.handle(IpcChannel.fsRename, (_event, request: RenameEntryRequest) => renameEntry(request))
   ipcMain.handle(IpcChannel.fsTrash, (_event, path: string) => moveEntryToTrash(path))
+  ipcMain.handle(IpcChannel.fsMove, (_event, request: MoveEntryRequest) => moveEntry(request))
   ipcMain.handle(IpcChannel.fsWatch, (event, filePath: string) => watchFile(filePath, event.sender))
   ipcMain.handle(IpcChannel.fsUnwatch, (_event, filePath: string) => unwatchFile(filePath))
 }

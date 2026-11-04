@@ -125,14 +125,14 @@ export function buildEntryMenuItems(target: TreeTarget): PopupMenuItem[] {
       icon: <Pencil size={ICON_SIZE} />,
       hint: 'F2',
       hasSeparatorBefore: true,
-      onSelect: () => open({ kind: 'rename', path: target.path, name })
+      onSelect: () => open({ kind: 'rename', path: target.path, name, isFolder: target.isDirectory })
     },
     {
       label: 'Delete',
       icon: <Trash2 size={ICON_SIZE} />,
       hint: 'Del',
       isDanger: true,
-      onSelect: () => open({ kind: 'delete', path: target.path, name })
+      onSelect: () => open({ kind: 'delete', path: target.path, name, isFolder: target.isDirectory })
     }
   )
   return items

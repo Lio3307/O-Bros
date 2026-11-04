@@ -75,6 +75,7 @@ import type {
   ProviderId,
   RemoveOlderSessionsRequest,
   RemoveSessionsResult,
+  MoveEntryRequest,
   RenameEntryRequest,
   ResourceSnapshot,
   RunningTask,
@@ -124,6 +125,7 @@ export const IpcChannel = {
   fsCreate: 'fs:create',
   fsRename: 'fs:rename',
   fsTrash: 'fs:trash',
+  fsMove: 'fs:move',
   fsWatch: 'fs:watch',
   fsUnwatch: 'fs:unwatch',
   fsChanged: 'fs:changed',
@@ -321,6 +323,7 @@ export interface DesktopApi {
     create(request: CreateEntryRequest): Promise<string>
     rename(request: RenameEntryRequest): Promise<string>
     trash(path: string): Promise<void>
+    move(request: MoveEntryRequest): Promise<string>
     pathOf(file: File): string
     watch(filePath: string): Promise<void>
     unwatch(filePath: string): Promise<void>

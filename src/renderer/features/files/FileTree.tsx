@@ -92,9 +92,9 @@ function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
 
   function handleKeyDown(event: KeyboardEvent): void {
     if (event.key === 'F2') {
-      openDialog({ kind: 'rename', path: entry.path, name: entry.name })
+      openDialog({ kind: 'rename', path: entry.path, name: entry.name, isFolder: entry.isDirectory })
     } else if (event.key === 'Delete') {
-      openDialog({ kind: 'delete', path: entry.path, name: entry.name })
+      openDialog({ kind: 'delete', path: entry.path, name: entry.name, isFolder: entry.isDirectory })
     } else if (event.key === 'Escape') {
       useFileTreeStore.getState().clearPicked()
     }

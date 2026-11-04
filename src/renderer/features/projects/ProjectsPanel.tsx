@@ -4,7 +4,7 @@ import { closestProject } from '../../../shared/closestProject'
 import { findTerminalPane } from '../../state/focusTerminalPane'
 import { membersOfTab, useTeamStore } from '../../state/teamStore'
 import { SessionMembers } from './SessionMembers'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { isPrimaryBranch } from '../../../shared/gitSync'
 import { isPathInside } from '../../../shared/paths'
 import { formatAge } from '../../../shared/time'
@@ -38,6 +38,36 @@ import { LoadingText } from '../../ui/LoadingText'
 import { ProjectsDropZone } from './ProjectsDropZone'
 import { pluralize } from '../../../shared/pluralize'
 import { Collapsible } from '../../ui/Collapsible'
+import { PopupMenu, type PopupMenuItem } from '../../ui/PopupMenu'
+import { endFolderDrag, startFolderDrag, useFolderDropTarget } from './folderMove'
+import { buildProjectFolderMenuItems, openFolderDelete, openFolderRename } from './projectFolderMenu'
+
+interface OpenMenu {
+  x: number
+  y: number
+  items: PopupMenuItem[]
+}
+
+function useFolderMenu(folderPath: string) {
+  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
+  const closeMenu = useCallback(() => setOpenMenu(null), [])
+
+  function showMenu(event: MouseEvent): void {
+    event.preventDefault()
+    setOpenMenu({ x: event.clientX, y: event.clientY, items: buildProjectFolderMenuItems(folderPath) })
+  }
+
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'F2') {
+      openFolderRename(folderPath)
+    } else if (event.key === 'Delete') {
+      openFolderDelete(folderPath)
+    }
+  }
+
+  const menu = openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} onClose={closeMenu} />
+  return { menu, isMenuOpen: openMenu !== null, showMenu, handleKeyDown }
+}
 
 const SESSION_AGE_REFRESH_MS = 60_000
 
@@ -182,10 +212,12 @@ function FolderRow({ folder, sessions, hasFinished, now }: FolderRowProps) {
   const toggleCollapsed = useCollapsedRootsStore((state) => state.toggle)
   const hasSessions = sessions.length > 0
   const isCurrentProject = folder.path === activeProjectPath
+  const { menu, isMenuOpen, showMenu, handleKeyDown } = useFolderMenu(folder.path)
+  const { isOver, dropHandlers } = useFolderDropTarget(folder.path)
 
   return (
     <>
-      <div className="folder-row">
+      <div className={cn('folder-row', isOver && 'folder-drop-over')} {...dropHandlers}>
         {hasSessions ? (
           <button
             type="button"
@@ -202,8 +234,13 @@ function FolderRow({ folder, sessions, hasFinished, now }: FolderRowProps) {
         <button
           type="button"
           title={folder.path}
-          className={cn('row', isCurrentProject && 'row-current-project')}
+          className={cn('row', isCurrentProject && 'row-current-project', isMenuOpen && 'row-menu-open')}
           aria-current={isCurrentProject ? 'true' : undefined}
+          draggable
+          onDragStart={(event) => startFolderDrag(event, folder.path)}
+          onDragEnd={endFolderDrag}
+          onContextMenu={showMenu}
+          onKeyDown={handleKeyDown}
           onClick={() => selectProject(folder.path)}
         >
           {hasSessions && !isCollapsed ? <FolderOpen size={14} /> : <Folder size={14} />}
@@ -217,6 +254,7 @@ function FolderRow({ folder, sessions, hasFinished, now }: FolderRowProps) {
           )}
           {hasFinished && <span className="tab-attention-dot" title="A terminal here finished while you were away" />}
         </button>
+        {menu}
       </div>
       <Collapsible isOpen={!isCollapsed}>
         <FolderSessions sessions={sessions} folderPath={folder.path} now={now} />
@@ -291,11 +329,11 @@ function RootBlock({ root }: { root: ProjectRoot }) {
   const orphans = useLeadClosedMembers(root.path)
   const scripts = useProjectScripts(root)
   const hasContent = placement.atRoot.length > 0 || orphans.length > 0 || root.folders.length > 0 || (scripts?.scripts.length ?? 0) > 0
-
+  const { isOver, dropHandlers } = useFolderDropTarget(root.path)
 
   return (
     <section className="root-block">
-      <div className={cn('root-header', root.isMissing && 'root-header-missing')}>
+      <div className={cn('root-header', root.isMissing && 'root-header-missing', isOver && 'folder-drop-over')} {...dropHandlers}>
         {hasContent ? (
           <button
             type="button"

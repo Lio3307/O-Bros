@@ -295,6 +295,11 @@ export interface RenameEntryRequest {
   newName: string
 }
 
+export interface MoveEntryRequest {
+  path: string
+  targetFolder: string
+}
+
 export interface GitPathsRequest {
   repoPath: string
   filePaths: string[]

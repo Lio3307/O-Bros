@@ -184,6 +184,7 @@ The Activity page is one full-width monitor (no side list):
 - **Agent buttons** at the top start a command-line agent in the selected folder. At most two are shown, plus the plain terminal button. None are shown at first, because every computer has different agents. Open Settings → Agents (or press the Agents button), add the CLIs you use, and tick **Show** on up to two.
 - Open sessions under their folder, with how long ago each started. They stay listed when another folder is selected.
 - Folders in each project with their git branch. Feature branches are shown in white. New folders and branch switches made in a terminal show up within a few seconds.
+- **Right-click a folder** to rename it (F2), delete it to the Recycle Bin or Trash (Del), open it in a terminal, show it in the file explorer or copy its path. **Drag a folder** onto another folder or a project name to move it there; O-BROS asks first and only moves within the same drive. Close the terminals open in a folder before you rename, move or delete it, because Windows keeps the folder locked while they run. A project itself is removed in Settings, not deleted here.
 - **Scripts:** the selected project's `package.json` scripts. Press one to run it in a new terminal. The package manager (npm, pnpm, yarn or bun) is chosen from the lock file.
 
 ## Resource Manager
