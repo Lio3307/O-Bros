@@ -18,6 +18,7 @@ import { SettingsSection } from '../../ui/SettingsSection'
 import { CleanupRow } from './CleanupRow'
 import './storagePage.css'
 import { pluralize } from '../../../shared/pluralize'
+import { Collapsible } from '../../ui/Collapsible'
 
 const EVERY_SESSION = 0
 
@@ -163,7 +164,7 @@ function AgentRow({ folder, report, deletesElsewhere, targetFolder, isOpen, isBu
         <span className="muted conversation-row-meta">{metaOf(report, folder)}</span>
         <span className="conversation-row-size">{formatBytes(folder.sizeBytes)}</span>
       </button>
-      {isOpen && (
+      <Collapsible isOpen={isOpen}>
         <div className="conversation-row-body">
           {report !== undefined ? (
             <DeletePanel report={report} name={name} />
@@ -179,7 +180,7 @@ function AgentRow({ folder, report, deletesElsewhere, targetFolder, isOpen, isBu
           )}
           <MovePanel folder={folder} targetFolder={targetFolder} isBusy={isBusy} onMove={onMove} onMoveBack={onMoveBack} />
         </div>
-      )}
+      </Collapsible>
     </div>
   )
 }

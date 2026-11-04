@@ -17,6 +17,7 @@ import type { DeletedEntry } from '../../../shared/gitMarks'
 import { gitMarkKey, useGitMarksStore } from '../../state/gitMarksStore'
 import { GitFolderDot, GitLetter, gitKindClass } from './GitMark'
 import { showDragLabel } from '../../ui/dragLabel'
+import { Collapsible } from '../../ui/Collapsible'
 
 const NO_DELETED: DeletedEntry[] = []
 
@@ -149,9 +150,9 @@ function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
         {gitKind !== undefined && <GitFolderDot kind={gitKind} />}
       </button>
       {menu}
-      {isOpen && (
+      <Collapsible isOpen={isOpen}>
         <FileTree directoryPath={entry.path} depth={depth + 1} selectedPath={selectedPath} onOpenFile={onOpenFile} />
-      )}
+      </Collapsible>
     </>
   )
 }

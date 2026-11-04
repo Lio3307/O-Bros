@@ -541,6 +541,7 @@ export interface TeamMember {
   state: TeamMemberState
   mode: 'run' | 'screen'
   access: 'read' | 'edit' | null
+  model: string | null
 }
 
 export type WotSkillStatus = 'missing' | 'installed' | 'outdated'

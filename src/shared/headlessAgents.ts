@@ -5,6 +5,7 @@ export type MemberAccess = 'read' | 'edit'
 
 export type RunEvent =
   | { kind: 'session'; id: string }
+  | { kind: 'model'; name: string }
   | { kind: 'text'; text: string; isDelta: boolean }
   | { kind: 'final'; text: string }
   | { kind: 'activity'; label: string }
@@ -38,10 +39,13 @@ function messageOf(value: unknown): string {
   return textOf(value) ?? textOf(record.message) ?? textOf(recordOf(record.data).message) ?? 'The agent reported an error.'
 }
 
+function startEvents(id: string | null, model: string | null): RunEvent[] {
+  return [...(id === null ? [] : [{ kind: 'session' as const, id }]), ...(model === null ? [] : [{ kind: 'model' as const, name: model }])]
+}
+
 function claudeEvents(line: JsonRecord): RunEvent[] {
   if (line.type === 'system' && line.subtype === 'init') {
-    const id = textOf(line.session_id)
-    return id === null ? [] : [{ kind: 'session', id }]
+    return startEvents(textOf(line.session_id), textOf(line.model))
   }
   if (line.type === 'assistant') {
     const content = recordOf(line.message).content
@@ -92,8 +96,7 @@ function codexEvents(line: JsonRecord): RunEvent[] {
 
 function geminiEvents(line: JsonRecord): RunEvent[] {
   if (line.type === 'init') {
-    const id = textOf(line.session_id)
-    return id === null ? [] : [{ kind: 'session', id }]
+    return startEvents(textOf(line.session_id), textOf(line.model))
   }
   const content = textOf(line.content)
   if (line.type === 'message' && line.role === 'assistant' && content !== null) {
@@ -208,6 +211,8 @@ export function applyRunEvent(progress: TurnProgress, event: RunEvent): TurnProg
   switch (event.kind) {
     case 'session':
       return { ...progress, sessionId: event.id }
+    case 'model':
+      return progress
     case 'text': {
       const keepsMessage = event.isDelta && !progress.startsNewMessage
       return { ...progress, answer: keepsMessage ? progress.answer + event.text : event.text, startsNewMessage: !event.isDelta }

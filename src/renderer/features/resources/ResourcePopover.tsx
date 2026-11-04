@@ -16,6 +16,7 @@ import { groupTerminalsByWorkspace, type TerminalRow, type WorkspaceGroup } from
 import { PortsSection } from './PortsSection'
 import './resources.css'
 import { pluralize } from '../../../shared/pluralize'
+import { Collapsible } from '../../ui/Collapsible'
 
 const MEMORY_EXPLAINED =
   'Memory each program uses by itself, like the Memory column in Task Manager. O-BROS is only the app. Each terminal adds up its shell and everything started in it, such as an agent; Task Manager lists those as separate apps.'
@@ -83,8 +84,8 @@ function WorkspaceRows({ group, largestBytes }: { group: WorkspaceGroup; largest
         <span className="resource-number">{formatPercent(group.cpuPercent)}</span>
         <span className="resource-number resource-number-strong">{formatBytes(group.memoryBytes)}</span>
       </button>
-      {!isCollapsed &&
-        group.terminals.map((row) => (
+      <Collapsible isOpen={!isCollapsed}>
+        {group.terminals.map((row) => (
           <UsageRow
             key={row.paneId}
             icon={<TerminalTabIcon tab={row.tab} />}
@@ -95,6 +96,7 @@ function WorkspaceRows({ group, largestBytes }: { group: WorkspaceGroup; largest
             onOpen={() => openTerminal(row, group)}
           />
         ))}
+      </Collapsible>
     </div>
   )
 }

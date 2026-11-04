@@ -52,6 +52,11 @@ function MemberHeader({ member }: { member: TeamMember }) {
           <AgentIcon command={member.command} size={14} />
           <span className="member-bar-name">{member.name}</span>
           <span className="muted">{member.agentName}</span>
+          {member.model !== null && (
+            <span className="member-bar-model" title={`Model: ${member.model}`}>
+              {member.model}
+            </span>
+          )}
         </span>
         <span className="member-bar-task" title={member.task}>
           {task === '' ? 'No task sent yet' : task}

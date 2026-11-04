@@ -4,6 +4,8 @@ import { commandWithArguments, runOnceArguments, shellKindOf } from '../../../sh
 import type { TeamMemberState } from '../../../shared/types'
 import { killProcessTree } from '../processTree'
 import { WotError } from './wotError'
+import { configuredModel } from './memberModel'
+import { activity, finished, introLines, leadMessage, modelLine, note, problem, reply } from './runStyle'
 
 const CTRL_C = '\u0003'
 const LINE_BREAK = '\r\n'
@@ -28,6 +30,7 @@ export interface RunPane {
 }
 
 export interface NewRun {
+  agentName: string
   agent: HeadlessAgent
   command: string
   agentArgs: string[]
@@ -35,6 +38,7 @@ export interface NewRun {
   cwd: string
   sessionId: string | null
   onSessionId: (sessionId: string) => void
+  onModel: (model: string) => void
 }
 
 interface Run extends NewRun {
@@ -47,6 +51,7 @@ interface Run extends NewRun {
   answer: string
   failure: string | null
   log: string[]
+  model: string | null
 }
 
 export interface RunReport {
@@ -67,7 +72,8 @@ export function createRun(memberId: string, details: NewRun): void {
     turnCount: 0,
     answer: '',
     failure: null,
-    log: []
+    log: [],
+    model: null
   })
 }
 
@@ -75,18 +81,29 @@ export function isRunMember(memberId: string): boolean {
   return runs.has(memberId)
 }
 
-function showLine(run: Run, line: string): void {
+function showLine(run: Run, line: string, styled: string = line): void {
   run.log = [...run.log, ...line.split('\n')].slice(-MAX_LOG_LINES)
-  run.pane?.show(line.split('\n').join(LINE_BREAK) + LINE_BREAK)
+  run.pane?.show(styled.split('\n').join(LINE_BREAK) + LINE_BREAK)
+}
+
+function noteModel(run: Run, model: string): void {
+  if (run.model === model) {
+    return
+  }
+  run.model = model
+  run.onModel(model)
+  run.pane?.show(modelLine(model) + LINE_BREAK)
 }
 
 function showEvent(run: Run, event: RunEvent): void {
   if (event.kind === 'text') {
-    showLine(run, event.text)
+    showLine(run, event.text, reply(event.text))
   } else if (event.kind === 'activity') {
-    showLine(run, `· ${event.label}`)
+    showLine(run, `· ${event.label}`, activity(event.label))
   } else if (event.kind === 'problem' || event.kind === 'failed') {
-    showLine(run, `! ${event.text}`)
+    showLine(run, `! ${event.text}`, problem(event.text))
+  } else if (event.kind === 'model') {
+    noteModel(run, event.name)
   }
 }
 
@@ -95,7 +112,7 @@ function finishTurn(run: Run, progress: TurnProgress, exitCode: number | null, e
   run.pane?.untrack()
   run.answer = progress.answer
   run.failure = run.wasStoppedByUser ? STOPPED_BY_USER : turnFailure(progress, exitCode, errorOutput)
-  showLine(run, run.failure === null ? '--- Finished ---' : `--- Could not finish: ${run.failure} ---`)
+  showLine(run, run.failure === null ? '--- Finished ---' : `--- Could not finish: ${run.failure} ---`, finished(run.failure))
 }
 
 function startProcess(run: Run, pane: RunPane, text: string): void {
@@ -125,7 +142,7 @@ function startProcess(run: Run, pane: RunPane, text: string): void {
     const events = parseRunLine(run.agent, line)
     if (events === null) {
       if (line.trim() !== '') {
-        showLine(run, line.trimEnd())
+        showLine(run, line.trimEnd(), note(line.trimEnd()))
       }
       return
     }
@@ -185,7 +202,7 @@ function startTurn(run: Run, pane: RunPane, text: string): void {
   run.wasStoppedByUser = false
   run.answer = ''
   run.failure = null
-  showLine(run, `${LINE_BREAK}> ${text.trim()}${LINE_BREAK}`)
+  showLine(run, `${LINE_BREAK}> ${text.trim()}${LINE_BREAK}`, leadMessage(text))
   startProcess(run, pane, text)
 }
 
@@ -196,7 +213,16 @@ export function attachRunPane(memberId: string, pane: RunPane): void {
   }
   run.pane = pane
   const access = run.access === 'edit' ? 'It can edit files in this folder.' : 'It can only read files.'
-  showLine(run, `O-BROS runs this team member one task at a time. ${access}\nYou can watch here. Typing is off; Ctrl+C stops the current task.`)
+  showLine(
+    run,
+    `O-BROS runs this team member one task at a time. ${access}\nYou can watch here. Typing is off; Ctrl+C stops the current task.`,
+    introLines(run.agentName, run.access === 'edit' ? 'can edit files' : 'read-only')
+  )
+  void configuredModel(run.command, run.agentArgs, pane.environment).then((model) => {
+    if (model !== null && run.model === null) {
+      noteModel(run, model)
+    }
+  })
   if (run.pendingText !== null) {
     const text = run.pendingText
     run.pendingText = null

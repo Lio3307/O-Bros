@@ -126,3 +126,15 @@ describe('turnFailure', () => {
     expect(turnFailure(clean, 1, '')).toBe('The agent stopped with exit code 1.')
   })
 })
+
+describe('model events', () => {
+  it('reports the model Claude and Gemini name when they start', () => {
+    const claude = parseRunLine(agentNamed('claude'), JSON.stringify({ type: 'system', subtype: 'init', session_id: 's', model: 'claude-sonnet-4-5' }))
+    expect(claude).toEqual([
+      { kind: 'session', id: 's' },
+      { kind: 'model', name: 'claude-sonnet-4-5' }
+    ])
+    const gemini = parseRunLine(agentNamed('gemini'), JSON.stringify({ type: 'init', session_id: 'g', model: 'gemini-2.5-pro' }))
+    expect(gemini).toContainEqual({ kind: 'model', name: 'gemini-2.5-pro' })
+  })
+})

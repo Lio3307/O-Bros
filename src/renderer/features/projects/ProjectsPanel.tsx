@@ -37,6 +37,7 @@ import { ShowMoreToggle } from './ShowMoreToggle'
 import { LoadingText } from '../../ui/LoadingText'
 import { ProjectsDropZone } from './ProjectsDropZone'
 import { pluralize } from '../../../shared/pluralize'
+import { Collapsible } from '../../ui/Collapsible'
 
 const SESSION_AGE_REFRESH_MS = 60_000
 
@@ -217,7 +218,9 @@ function FolderRow({ folder, sessions, hasFinished, now }: FolderRowProps) {
           {hasFinished && <span className="tab-attention-dot" title="A terminal here finished while you were away" />}
         </button>
       </div>
-      {!isCollapsed && <FolderSessions sessions={sessions} folderPath={folder.path} now={now} />}
+      <Collapsible isOpen={!isCollapsed}>
+        <FolderSessions sessions={sessions} folderPath={folder.path} now={now} />
+      </Collapsible>
     </>
   )
 }
@@ -318,14 +321,12 @@ function RootBlock({ root }: { root: ProjectRoot }) {
         {root.branch !== null && <BranchLabel branch={root.branch} />}
       </div>
       {root.isMissing && <MissingRootNotice root={root} />}
-      {!isCollapsed && (
-        <>
-          <RootSessions sessions={placement.atRoot} rootPath={root.path} now={now} />
-          <LeadClosedMembers orphans={orphans} now={now} />
-          <FolderList root={root} sessionsByFolder={placement.byFolderPath} now={now} />
-          <ScriptsList rootPath={root.path} project={scripts} />
-        </>
-      )}
+      <Collapsible isOpen={!isCollapsed}>
+        <RootSessions sessions={placement.atRoot} rootPath={root.path} now={now} />
+        <LeadClosedMembers orphans={orphans} now={now} />
+        <FolderList root={root} sessionsByFolder={placement.byFolderPath} now={now} />
+        <ScriptsList rootPath={root.path} project={scripts} />
+      </Collapsible>
     </section>
   )
 }

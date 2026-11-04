@@ -157,6 +157,14 @@ function publish(): void {
   sendToInterface(IpcChannel.wotMembers, listMembers())
 }
 
+function noteMemberModel(memberId: string, model: string): void {
+  const member = members.get(memberId)
+  if (member !== undefined && member.model !== model) {
+    member.model = model
+    publish()
+  }
+}
+
 const startingIds = new Set<string>()
 const goneReasons = new Map<string, string>()
 const deliveries = new Map<string, Promise<void>>()
@@ -427,20 +435,23 @@ export async function spawnMember(request: SpawnRequest): Promise<SpawnOutcome> 
     createdAt: Date.now(),
     state: 'starting',
     mode: headless === null ? 'screen' : 'run',
-    access: headless === null ? null : request.access
+    access: headless === null ? null : request.access,
+    model: null
   }
   members.set(member.id, member)
   if (headless === null) {
     startingIds.add(member.id)
   } else {
     createRun(member.id, {
+      agentName: agent.name,
       agent: headless,
       command: agent.command,
       agentArgs,
       access: request.access,
       cwd,
       sessionId: headless.choosesOwnSessionId ? sessionId : null,
-      onSessionId: (found) => void noteTeamSessionId(member.id, found)
+      onSessionId: (found) => void noteTeamSessionId(member.id, found),
+      onModel: (model) => noteMemberModel(member.id, model)
     })
   }
   goneReasons.delete(member.name)
