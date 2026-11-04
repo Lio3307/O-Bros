@@ -206,3 +206,23 @@ test('a pane is dragged by its header to another side of the tab', async () => {
   expect(top?.y).toBeLessThan(bottom?.y ?? 0)
   await expect(app.window.locator('.tab')).toHaveCount(1)
 })
+
+test('a pane dragged onto the tab bar gets its own tab', async () => {
+  await app.window.keyboard.press('Control+Shift+D')
+  const panes = app.window.locator('.pane-slot:not(.pane-slot-hidden) .pane-frame')
+  await expect(panes).toHaveCount(2)
+  const bar = await app.window.locator('.tab-bar').boundingBox()
+  if (bar === null) {
+    throw new Error('The tab bar is not visible')
+  }
+
+  await panes.nth(1).locator('.pane-header').hover({ position: { x: 20, y: 10 } })
+  await app.window.mouse.down()
+  await app.window.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2, { steps: 5 })
+  await expect(app.window.locator('.tab-bar-pane-drop')).toBeVisible()
+  await app.window.mouse.up()
+
+  await expect(app.window.locator('.tab-bar-pane-drop')).toHaveCount(0)
+  await expect(app.window.locator('.tab')).toHaveCount(2)
+  await expect(panes).toHaveCount(1)
+})

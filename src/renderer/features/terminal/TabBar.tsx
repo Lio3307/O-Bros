@@ -2,7 +2,7 @@ import { ChevronDown, Columns2, Plus, Rows2, Square, X } from 'lucide-react'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
 import { TerminalTabIcon } from './TerminalTabIcon'
 import { TabTeamButton } from './TabTeamButton'
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type WheelEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent, type WheelEvent } from 'react'
 import { useActiveProjectTabs } from '../../state/activeProjectTabs'
 import { useAttentionStore } from '../../state/attentionStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
@@ -12,7 +12,8 @@ import { requestCloseOtherTabs, requestCloseTab } from '../../state/requestClose
 import { isTerminalTab, useWorkspaceStore, type WorkspaceTab } from '../../state/workspaceStore'
 import { areBothTerminals, openTabBeside, openTerminalBeside } from '../../state/splitActions'
 import { continueInAnotherAgentItem } from '../history/continueFromTab'
-import { isShowingSplit, TAB_DRAG_TYPE } from './workspaceSplit'
+import { isShowingSplit, PANE_DRAG_TYPE, TAB_DRAG_TYPE } from './workspaceSplit'
+import { findTabOfPane } from './goToPane'
 import { showTab } from '../../state/showTab'
 import { cn } from '../../ui/cn'
 import { EditableTitle } from '../../ui/EditableTitle'
@@ -156,6 +157,7 @@ export function TabBar() {
   const splitRightLabel = useShortcutLabel('splitRight')
   const splitDownLabel = useShortcutLabel('splitDown')
   const clearAttention = useAttentionStore((state) => state.clear)
+  const isDraggingPane = useWorkspaceStore((state) => state.draggedPaneId !== null)
   const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const closeMenu = useCallback(() => setOpenMenu(null), [])
@@ -200,8 +202,28 @@ export function TabBar() {
     })
   }
 
+  function dropPaneIntoNewTab(event: DragEvent<HTMLDivElement>): void {
+    const paneId = event.dataTransfer.getData(PANE_DRAG_TYPE)
+    const source = paneId === '' ? null : findTabOfPane(paneId)
+    if (source === null) {
+      return
+    }
+    event.preventDefault()
+    useWorkspaceStore.getState().setDraggedPane(null)
+    useWorkspaceStore.getState().movePaneToNewTab(source.id, paneId)
+  }
+
   return (
-    <div className="tab-bar">
+    <div
+      className={cn('tab-bar', isDraggingPane && 'tab-bar-pane-drop')}
+      title={isDraggingPane ? 'Drop here to give this pane its own tab' : undefined}
+      onDragOver={(event) => {
+        if (isDraggingPane) {
+          event.preventDefault()
+        }
+      }}
+      onDrop={dropPaneIntoNewTab}
+    >
       <div className="tab-list">
         <div className="tab-scroller" ref={scrollerRef} onWheel={scrollTabsSideways}>
           {tabs.map((tab) => (
