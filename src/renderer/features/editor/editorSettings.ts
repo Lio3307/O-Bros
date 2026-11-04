@@ -39,7 +39,7 @@ export function defaultEditorSettings(): EditorSettings {
     cursorShape: 'line',
     cursorColor: null,
     cursorBlinks: true,
-    cursorGlides: false
+    cursorGlides: true
   }
 }
 
