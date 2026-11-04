@@ -1,5 +1,6 @@
 import { formatBytes } from './format'
 import type { RemoveSessionsResult } from './types'
+import { pluralize } from './pluralize'
 
 const IN_USE_CODES = ['EBUSY', 'EPERM', 'EACCES']
 
@@ -19,7 +20,7 @@ export interface RemovalSummary {
 }
 
 function sessions(count: number): string {
-  return count === 1 ? '1 session' : `${count} sessions`
+  return pluralize(count, 'session', 'sessions')
 }
 
 export function summarizeRemoval(result: RemoveSessionsResult, permanently: boolean): RemovalSummary {

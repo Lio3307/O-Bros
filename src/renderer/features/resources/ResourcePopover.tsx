@@ -15,6 +15,7 @@ import { TerminalTabIcon } from '../terminal/TerminalTabIcon'
 import { groupTerminalsByWorkspace, type TerminalRow, type WorkspaceGroup } from './groupTerminals'
 import { PortsSection } from './PortsSection'
 import './resources.css'
+import { pluralize } from '../../../shared/pluralize'
 
 const MEMORY_EXPLAINED =
   'Memory each program uses by itself, like the Memory column in Task Manager. O-BROS is only the app. Each terminal adds up its shell and everything started in it, such as an agent; Task Manager lists those as separate apps.'
@@ -115,7 +116,7 @@ export function ResourcePopover() {
   )
 
   return (
-    <div className="resource-popover" role="dialog" aria-label="Resource manager">
+    <div className="status-popover resource-popover" role="dialog" aria-label="Resource manager">
       <header className="resource-header">
         <span className="resource-title">
           <MemoryStick size={16} />
@@ -143,7 +144,7 @@ export function ResourcePopover() {
               <span className="resource-stat-label">In your terminals</span>
               <span className="resource-stat-value">{formatBytes(terminalsUsage(snapshot).privateBytes)}</span>
               <span className="resource-stat-detail">
-                {snapshot.terminals.length === 1 ? '1 terminal' : `${snapshot.terminals.length} terminals`} · {formatPercent(terminalsUsage(snapshot).cpuPercent)} CPU
+                {pluralize(snapshot.terminals.length, 'terminal', 'terminals')} · {formatPercent(terminalsUsage(snapshot).cpuPercent)} CPU
               </span>
             </div>
           </div>

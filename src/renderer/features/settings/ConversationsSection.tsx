@@ -15,8 +15,9 @@ import { DisclosureChevron } from '../../ui/DisclosureChevron'
 import { LoadingText } from '../../ui/LoadingText'
 import { SegmentedControl } from '../../ui/SegmentedControl'
 import { SettingsSection } from '../../ui/SettingsSection'
-import { CleanupRow, pluralize } from './CleanupRow'
+import { CleanupRow } from './CleanupRow'
 import './storagePage.css'
+import { pluralize } from '../../../shared/pluralize'
 
 const EVERY_SESSION = 0
 

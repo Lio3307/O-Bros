@@ -14,10 +14,6 @@ interface CleanupRowProps {
 
 const MEASURING: ReactNode = <LoadingText text="Measuring" size={12} />
 
-export function pluralize(count: number, singular: string, plural: string): string {
-  return count + ' ' + (count === 1 ? singular : plural)
-}
-
 export function CleanupRow({ title, description, amount, buttonLabel, effect, isDisabled, onClean }: CleanupRowProps) {
   return (
     <div className="table-row cleanup-row">

@@ -156,7 +156,7 @@ export function UsagePopover({ onNavigate }: UsagePopoverProps) {
   }
 
   return (
-    <div className="usage-popover" role="dialog" aria-label="Usage">
+    <div className="status-popover usage-popover" role="dialog" aria-label="Usage">
       <header className="usage-popover-header">
         <span className="usage-popover-title">Usage</span>
         <span className="usage-popover-tools">

@@ -13,6 +13,7 @@ import { useHistoryStore } from './historyStore'
 import { useRecentFilesStore } from './recentFilesStore'
 import { summarizeRemoval } from '../../shared/sessionRemovalResult'
 import { toast } from './toastStore'
+import { pluralize } from '../../shared/pluralize'
 
 const SCROLLBACK_CLEAR_SETTLE_MS = 100
 
@@ -98,7 +99,7 @@ export const useStorageStore = create<StorageState>()((set, get) => ({
       return
     }
     const stoppedCount = await window.api.wot.stopAll()
-    toast.success(stoppedCount === 1 ? 'Stopped 1 team member.' : `Stopped ${stoppedCount} team members.`)
+    toast.success(`Stopped ${pluralize(stoppedCount, 'team member', 'team members')}.`)
   },
 
   removeOldSessions: async (provider, bucket) => {

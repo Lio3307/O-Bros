@@ -9,6 +9,7 @@ import { useNow } from '../../ui/useNow'
 import { SessionMembers } from '../projects/SessionMembers'
 import { TerminalTabIcon } from './TerminalTabIcon'
 import './tabTeam.css'
+import { pluralize } from '../../../shared/pluralize'
 
 const PANEL_GAP = 6
 const AGE_REFRESH_MS = 60_000
@@ -20,7 +21,7 @@ interface OpenPanel {
 }
 
 function memberCountText(count: number): string {
-  return count === 1 ? '1 team member' : `${count} team members`
+  return pluralize(count, 'team member', 'team members')
 }
 
 export function TabTeamButton({ tab }: { tab: TerminalTab }) {

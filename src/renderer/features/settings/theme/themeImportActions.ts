@@ -4,6 +4,7 @@ import { themeIdOf, type ThemePalette } from '../../../../shared/themePalette'
 import { IMPORTED_THEME_PREFIX, useColorThemeStore } from '../../../state/colorThemeStore'
 import { toast } from '../../../state/toastStore'
 import { themeFromPalette, isDarkTheme } from '../../../theme/themeDerivation'
+import { pluralize } from '../../../../shared/pluralize'
 
 const MAX_PICKED_FILES = 50
 const FALLBACK_ID = 'theme'
@@ -20,7 +21,7 @@ function palettesFromFiles(files: ThemeFile[]): ThemePalette[] {
 }
 
 function themeCountText(count: number): string {
-  return count === 1 ? '1 theme' : `${count} themes`
+  return pluralize(count, 'theme', 'themes')
 }
 
 function keepImportedPalettes(palettes: ThemePalette[], source: string): void {

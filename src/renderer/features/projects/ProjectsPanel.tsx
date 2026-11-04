@@ -36,6 +36,7 @@ import { Notice } from '../../ui/Notice'
 import { ShowMoreToggle } from './ShowMoreToggle'
 import { LoadingText } from '../../ui/LoadingText'
 import { ProjectsDropZone } from './ProjectsDropZone'
+import { pluralize } from '../../../shared/pluralize'
 
 const SESSION_AGE_REFRESH_MS = 60_000
 
@@ -62,7 +63,7 @@ function SessionRow({ session, folderPath, now }: { session: TerminalTab; folder
     <button
       type="button"
       className={isSelected ? 'row row-session row-selected' : 'row row-session'}
-      title={sessionMembers.length === 0 ? undefined : `${session.title} · lead of ${sessionMembers.length} team member${sessionMembers.length === 1 ? '' : 's'}`}
+      title={sessionMembers.length === 0 ? undefined : `${session.title} · lead of ${pluralize(sessionMembers.length, 'team member', 'team members')}`}
       onClick={() => {
         if (!belongsToProject(session, activeProjectPath)) {
           selectProject(folderPath)
@@ -208,7 +209,7 @@ function FolderRow({ folder, sessions, hasFinished, now }: FolderRowProps) {
           <span className="row-name">{folder.name}</span>
           {folder.branch !== null && <BranchLabel branch={folder.branch} />}
           {hasSessions && isCollapsed && (
-            <span className="folder-session-count" title={`${sessions.length} open terminal${sessions.length === 1 ? '' : 's'}`}>
+            <span className="folder-session-count" title={pluralize(sessions.length, 'open terminal', 'open terminals')}>
               <Terminal size={12} />
               {sessions.length}
             </span>

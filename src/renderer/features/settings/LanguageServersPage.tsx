@@ -18,6 +18,7 @@ import { StatusDot, type StatusTone } from '../../ui/StatusDot'
 import { useLiveRefresh } from '../../ui/useLiveRefresh'
 import './settings.css'
 import './settingsControls.css'
+import { pluralize } from '../../../shared/pluralize'
 
 const RUNNING_POLL_MS = 3000
 
@@ -138,7 +139,7 @@ function RunningServers() {
               <div className="cell cell-account">
                 <span className="account-label">{server.serverTitle}</span>
                 <span className="muted">
-                  {lastPathSegment(server.rootPath)} · {server.openFiles === 1 ? '1 open file' : `${server.openFiles} open files`}
+                  {lastPathSegment(server.rootPath)} · {pluralize(server.openFiles, 'open file', 'open files')}
                 </span>
               </div>
               <Button variant="outline" className="hover-danger" onClick={() => void window.api.lsp.stop(server.sessionId)}>

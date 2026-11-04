@@ -23,6 +23,7 @@ import { ReviewSection } from './ReviewSection'
 import { StashSection } from './StashSection'
 import { ArrowLeft } from 'lucide-react'
 import './changes.css'
+import { pluralize } from '../../../shared/pluralize'
 
 export function ChangesPanel() {
   const repoPath = useGitRepositoryPath()
@@ -118,7 +119,7 @@ export function ChangesPanel() {
   return (
     <div className="panel-content">
       <PanelHeader title="Changes">
-        <span className="muted">{status.changes.length === 1 ? '1 file' : `${status.changes.length} files`}</span>
+        <span className="muted">{pluralize(status.changes.length, 'file', 'files')}</span>
       </PanelHeader>
       <RepositorySwitcher repoPath={repoPath} />
       {backButton}

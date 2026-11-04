@@ -77,7 +77,7 @@ export function ProblemsPopover({ onNavigate }: { onNavigate: () => void }) {
   )
 
   return (
-    <div className="problems-popover" role="dialog" aria-label="Problems in open files">
+    <div className="status-popover problems-popover" role="dialog" aria-label="Problems in open files">
       <header className="problems-header">
         <span>Problems in open files</span>
         {filePaths.length > 0 && <ProblemCounts errors={errors} warnings={warnings} />}

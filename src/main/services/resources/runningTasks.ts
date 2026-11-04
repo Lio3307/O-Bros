@@ -3,6 +3,8 @@ import { killAllTerminals, listRunningTerminals } from '../ptyManager'
 import { describeRunningPrograms, listBackgroundProcesses } from './backgroundProcesses'
 import { collectProcessTree, readProcessTable } from './processTable'
 
+const ENDING_TERMINALS_ENDS_THEIR_CHILDREN = process.platform === 'win32'
+
 export async function readRunningTasks(): Promise<RunningTask[]> {
   const terminals = listRunningTerminals()
   if (terminals.length === 0) {
@@ -32,7 +34,7 @@ function stopProcess(pid: number): void {
 }
 
 async function stopBackgroundProcesses(terminals: { pid: number }[]): Promise<void> {
-  if (terminals.length === 0) {
+  if (terminals.length === 0 || ENDING_TERMINALS_ENDS_THEIR_CHILDREN) {
     return
   }
   const table = await readProcessTable()

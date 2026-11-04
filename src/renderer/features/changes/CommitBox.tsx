@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useChangesStore } from '../../state/changesStore'
 import { Button } from '../../ui/Button'
+import { pluralize } from '../../../shared/pluralize'
 
 export function CommitBox({ repoPath, stagedCount }: { repoPath: string; stagedCount: number }) {
   const isWorking = useChangesStore((state) => state.isWorking)
@@ -37,7 +38,7 @@ export function CommitBox({ repoPath, stagedCount }: { repoPath: string; stagedC
         }}
       />
       <Button variant="primary" disabled={!canCommit} onClick={() => submit()}>
-        {hasStagedFiles ? `Commit ${stagedCount} ${stagedCount === 1 ? 'file' : 'files'}` : 'Nothing staged'}
+        {hasStagedFiles ? `Commit ${pluralize(stagedCount, 'file', 'files')}` : 'Nothing staged'}
       </Button>
     </div>
   )

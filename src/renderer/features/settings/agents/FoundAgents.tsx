@@ -6,6 +6,7 @@ import { SettingsSection } from '../../../ui/SettingsSection'
 import { SuggestionRows } from './SuggestionRows'
 import type { AgentCatalog } from './useAgentCatalog'
 import { LoadingText } from '../../../ui/LoadingText'
+import { pluralize } from '../../../../shared/pluralize'
 
 export function FoundAgents({ commands, registry, scan }: AgentCatalog) {
   const launchers = useAgentLaunchersStore((state) => state.launchers)
@@ -17,7 +18,7 @@ export function FoundAgents({ commands, registry, scan }: AgentCatalog) {
   const summary =
     commands === null
       ? 'Looking for agents…'
-      : `${installed.length} agent${installed.length === 1 ? '' : 's'} on this computer, ${inListCount} already in your list. The rest are below.`
+      : `${pluralize(installed.length, 'agent', 'agents')} on this computer, ${inListCount} already in your list. The rest are below.`
 
   return (
     <SettingsSection

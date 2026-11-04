@@ -4,6 +4,7 @@ import { REPOSITORY_SEARCH_DEPTHS } from '../../../shared/repositorySearch'
 import { toast } from '../../state/toastStore'
 import { SegmentedControl } from '../../ui/SegmentedControl'
 import { SettingsSection } from '../../ui/SettingsSection'
+import { pluralize } from '../../../shared/pluralize'
 
 export function RepositorySearchSetting() {
   const [depth, setDepth] = useState<number | null>(null)
@@ -41,7 +42,7 @@ export function RepositorySearchSetting() {
     >
       <SegmentedControl
         className="settings-segmented"
-        options={REPOSITORY_SEARCH_DEPTHS.map((value) => ({ value, label: value === 1 ? '1 level' : `${value} levels` }))}
+        options={REPOSITORY_SEARCH_DEPTHS.map((value) => ({ value, label: pluralize(value, 'level', 'levels') }))}
         value={depth}
         onChange={(value) => void change(value)}
       />

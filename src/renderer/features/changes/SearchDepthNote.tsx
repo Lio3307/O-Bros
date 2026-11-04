@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { MAX_REPOSITORIES_FOUND } from '../../../shared/repositorySearch'
 import { useLayoutStore } from '../../state/layoutStore'
 import { Button } from '../../ui/Button'
+import { pluralize } from '../../../shared/pluralize'
 
 function openRepositorySearchSetting(): void {
   const layout = useLayoutStore.getState()
@@ -11,7 +12,7 @@ function openRepositorySearchSetting(): void {
 }
 
 function levelsText(depth: number): string {
-  return depth === 1 ? '1 folder level' : `${depth} folder levels`
+  return pluralize(depth, 'folder level', 'folder levels')
 }
 
 export function SearchDepthNote({ foundCount }: { foundCount: number }) {

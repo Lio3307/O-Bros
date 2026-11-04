@@ -12,7 +12,7 @@ import {
   noteTerminalStarted
 } from './terminalFacts'
 import { attachRunPane, isRunMember, type RunProcess } from './wot/memberRuns'
-import { endProcessTreeNow } from './processTree'
+import { endProcessTreesNow } from './processTree'
 import { withWotEnvironment } from './wot/wotEnvironment'
 import { identityEnvironment } from '../../shared/commitIdentity'
 import { runOnceArguments, shellKindOf } from '../../shared/shellCommand'
@@ -195,9 +195,7 @@ export function stopStartingTerminals(): void {
 }
 
 export function killAllTerminals(): void {
-  runningTerminals.forEach((terminal) => {
-    endProcessTreeNow(terminal.pid)
-    terminal.kill()
-  })
+  endProcessTreesNow(Array.from(runningTerminals.values(), (terminal) => terminal.pid))
+  runningTerminals.forEach((terminal) => terminal.kill())
   runningTerminals.clear()
 }

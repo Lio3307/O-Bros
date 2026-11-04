@@ -13,8 +13,8 @@ import { Button } from '../../ui/Button'
 import { LoadingText } from '../../ui/LoadingText'
 import { SegmentedControl } from '../../ui/SegmentedControl'
 import { SettingsSection } from '../../ui/SettingsSection'
-import { pluralize } from './CleanupRow'
 import './storagePage.css'
+import { pluralize } from '../../../shared/pluralize'
 
 const KEEP_EVERYTHING = 0
 

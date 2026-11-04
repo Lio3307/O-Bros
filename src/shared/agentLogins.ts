@@ -1,4 +1,6 @@
 import { isRecord } from './isRecord'
+import { pluralize } from './pluralize'
+import { capitalize } from './capitalize'
 export type AgentLoginKind = 'account' | 'api-keys' | 'none' | 'unknown'
 
 export interface AgentLogin {
@@ -39,12 +41,8 @@ export function providerDisplayName(id: string): string {
   return id
     .split('-')
     .filter((word) => word !== '')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map(capitalize)
     .join(' ')
-}
-
-function plural(count: number, singular: string, pluralWord: string): string {
-  return `${count} ${count === 1 ? singular : pluralWord}`
 }
 
 export function loginFromAuthFile(raw: unknown, command: string, title: string, manageHint: string): AgentLogin {
@@ -58,7 +56,7 @@ export function loginFromAuthFile(raw: unknown, command: string, title: string, 
     command,
     title,
     kind: hasAccount ? 'account' : 'api-keys',
-    summary: `${plural(entries.length, 'provider', 'providers')} connected`,
+    summary: `${pluralize(entries.length, 'provider', 'providers')} connected`,
     providers,
     manageHint
   }

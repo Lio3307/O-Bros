@@ -1,6 +1,7 @@
 import { normalizeHexColor } from './hexColor'
 import { isRecord } from './isRecord'
 import type { ThemePalette } from './themePalette'
+import { capitalize } from './capitalize'
 
 export type ImportedPalette = Omit<ThemePalette, 'id'>
 
@@ -131,7 +132,7 @@ function ansiOf(normal: unknown, bright: unknown): string[] | null {
 
 function windowsTerminalAnsiOf(scheme: unknown): string[] | null {
   const names = ANSI_NAMES.map((name) => WINDOWS_TERMINAL_ALIASES[name] ?? name)
-  const brightNames = names.map((name) => `bright${name.charAt(0).toUpperCase()}${name.slice(1)}`)
+  const brightNames = names.map((name) => `bright${capitalize(name)}`)
   const colors = [...names, ...brightNames].map((name) => colorOf(scheme, name))
   return colors.every((color) => color !== null) ? (colors as string[]) : null
 }
@@ -146,7 +147,7 @@ function labelOf(name: unknown, fileName: string): string {
     .join(' ')
     .split(' ')
     .filter((word) => word !== '')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map(capitalize)
     .join(' ')
   const label = typeof name === 'string' && name.trim() !== '' ? name.trim() : fallback
   return (label === '' ? 'Imported theme' : label).slice(0, MAX_LABEL_LENGTH)

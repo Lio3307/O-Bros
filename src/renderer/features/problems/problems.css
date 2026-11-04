@@ -1,17 +1,9 @@
 .problems-popover {
-  position: absolute;
   left: 8px;
-  bottom: calc(100% + 8px);
-  z-index: 20;
   display: flex;
   flex-direction: column;
   width: 560px;
-  max-width: calc(100vw - 16px);
   max-height: 60vh;
-  color: var(--color-text);
-  background: var(--color-popover);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .problems-header {

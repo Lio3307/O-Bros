@@ -8,9 +8,10 @@ import { LoadingText } from '../../ui/LoadingText'
 import { useLiveRefresh } from '../../ui/useLiveRefresh'
 import { scanRepositories } from './repositoryScan'
 import { SearchDepthNote } from './SearchDepthNote'
+import { pluralize } from '../../../shared/pluralize'
 
 function repositoryCountText(count: number): string {
-  return count === 1 ? '1 repository' : `${count} repositories`
+  return pluralize(count, 'repository', 'repositories')
 }
 
 export function RepositoryPicker({ folderPath }: { folderPath: string }) {

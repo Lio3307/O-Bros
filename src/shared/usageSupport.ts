@@ -1,3 +1,4 @@
+import { capitalize } from './capitalize'
 export type UsageSupportKind = 'shown' | 'needs-login' | 'needs-subscription' | 'pay-per-use' | 'not-supported'
 
 export interface UsageSupport {
@@ -21,10 +22,6 @@ const GEMINI_KEY_TYPES = ['gemini-api-key', 'vertex-ai']
 const NO_USAGE_SERVICE =
   "This agent's provider has no usage service O-BROS can read, so there is no limit to show."
 
-function planName(plan: string): string {
-  return plan.charAt(0).toUpperCase() + plan.slice(1)
-}
-
 function claudeSupport(facts: UsageFacts): UsageSupport {
   if (!facts.claudeHasLoginFile) {
     return {
@@ -36,7 +33,7 @@ function claudeSupport(facts: UsageFacts): UsageSupport {
   if (facts.claudePlan !== null && CLAUDE_PAID_PLANS.includes(facts.claudePlan)) {
     return {
       kind: 'shown',
-      label: `Usage shown · Claude ${planName(facts.claudePlan)}`,
+      label: `Usage shown · Claude ${capitalize(facts.claudePlan)}`,
       detail: 'Your 5-hour and weekly limits are shown in the status bar.'
     }
   }
@@ -58,7 +55,7 @@ function codexSupport(facts: UsageFacts): UsageSupport {
       detail: 'Codex is signed in with an OpenAI API key, which is pay-per-use. Sign in with a ChatGPT plan to see usage limits.'
     }
   }
-  const plan = facts.codexPlan === null ? 'ChatGPT' : `ChatGPT ${planName(facts.codexPlan)}`
+  const plan = facts.codexPlan === null ? 'ChatGPT' : `ChatGPT ${capitalize(facts.codexPlan)}`
   return { kind: 'shown', label: `Usage shown · ${plan}`, detail: 'Your Codex limits are shown in the status bar.' }
 }
 

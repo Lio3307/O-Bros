@@ -15,6 +15,7 @@ import { nextFilesRoot } from './filesRoot'
 import { mergeSearchHits, type MergedHit } from './mergeSearchHits'
 import './files.css'
 import { Button } from '../../ui/Button'
+import { pluralize } from '../../../shared/pluralize'
 
 const SEARCH_DEBOUNCE_MS = 200
 
@@ -26,7 +27,7 @@ interface OpenMenu {
 
 function changeCountText(status: GitStatus): string {
   const count = new Set(status.changes.map((change) => change.path)).size
-  return count === 0 ? 'no changes' : count === 1 ? '1 change' : `${count} changes`
+  return count === 0 ? 'no changes' : pluralize(count, 'change', 'changes')
 }
 
 function GitSummary({ status }: { status: GitStatus | null | undefined }) {

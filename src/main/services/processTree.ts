@@ -2,9 +2,10 @@ import { execFile, spawnSync, type ChildProcess } from 'node:child_process'
 
 const END_TREE_NOW_TIMEOUT_MS = 2000
 
-export function endProcessTreeNow(pid: number): void {
-  if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, timeout: END_TREE_NOW_TIMEOUT_MS, stdio: 'ignore' })
+export function endProcessTreesNow(pids: number[]): void {
+  if (process.platform === 'win32' && pids.length > 0) {
+    const pidArguments = pids.flatMap((pid) => ['/pid', String(pid)])
+    spawnSync('taskkill', ['/T', '/F', ...pidArguments], { windowsHide: true, timeout: END_TREE_NOW_TIMEOUT_MS, stdio: 'ignore' })
   }
 }
 
