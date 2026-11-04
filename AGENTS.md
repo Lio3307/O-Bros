@@ -64,7 +64,7 @@ Technical decisions and their rationale live in `docs/decisions.md`. Read it bef
   Status: Provisional, not yet confirmed by the user.
 
 - Scope: src/main
-  Convention: Development and the installed app never share data or behaviour. Decide "running from source" only through `src/main/runMode.ts` (`isRunningFromSource`, `dataFolderName`, `devServerUrl`), never through `process.env.ELECTRON_RENDERER_URL` or `app.isPackaged` directly. Dev-only tools (DevTools, Reload, "Dev:" toasts, loading a URL) must stay behind it. Every `ipcMain.handle` goes through `handlerErrors.ts`, which refuses senders other than the O-BROS page.
+  Convention: Development and the installed app never share data or behaviour. Decide "running from source" only through `src/main/runMode.ts` (`isRunningFromSource`, `dataFolderName`, `devServerUrl`), never through `process.env.ELECTRON_RENDERER_URL` or `app.isPackaged` directly. Dev-only tools (DevTools, Reload, "Dev:" toasts, loading a URL) must stay behind it. Every `ipcMain.handle` and `ipcMain.on` goes through `handlerErrors.ts`, which refuses senders other than the O-BROS page.
   Reason: The user asked that the development session is never brought into production and that the app is safe in both.
   Evidence: User request; `src/main/runMode.ts`, `src/main/ipc/trustedSender.test.ts`.
   Status: User-directed.

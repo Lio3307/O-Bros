@@ -46,7 +46,17 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 
 ## Download
 
-Installers for Windows, macOS and Linux are attached to each version on the [Releases page](https://github.com/Lio3307/O-Bros/releases). The app is not code-signed yet, so Windows may show a SmartScreen warning and macOS will ask you to confirm opening it. Updates are checked only when you press the button in Settings → About and updates, and **Restart and install** reopens the app by itself; anything still running in a terminal stops, and your tabs come back in the same folders. Uninstalling removes the program but keeps your settings, so a reinstall keeps your setup. Settings → Storage and memory shows every folder o-bros uses.
+Installers for Windows, macOS and Linux are attached to each version on the [Releases page](https://github.com/Lio3307/O-Bros/releases). Updates are checked only when you press the button in Settings → About and updates, and **Restart and install** reopens the app by itself; anything still running in a terminal stops, and your tabs come back in the same folders. Uninstalling removes the program but keeps your settings, so a reinstall keeps your setup. Settings → Storage and memory shows every folder o-bros uses.
+
+### Opening it the first time
+
+O-BROS does not have a code-signing certificate. The app is the same as the one built from this repository, but Windows and macOS cannot check who published it, so they warn you the first time:
+
+- **Windows:** SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**.
+- **macOS:** the first open is blocked. Open **System Settings → Privacy & Security**, scroll down to the message about O-BROS and click **Open Anyway**, then confirm. macOS also cannot update an unsigned app by itself, so download each new version from the Releases page.
+- **Linux:** no warning. Make the AppImage runnable once with `chmod +x O-BROS-*.AppImage`.
+
+If you would rather not trust a download, build the app yourself with the steps below.
 
 ## Quick start
 
