@@ -10,11 +10,36 @@ const burst = setInterval(say, 1000)
 setTimeout(() => clearInterval(burst), 10000)
 setTimeout(() => setInterval(say, 1000), 16000)
 setInterval(() => {}, 1000)`
+const REPAINTING_TOOL = `const draw = () => { process.stdout.write('\\x1b[2J\\x1b[H'); for (let row = 0; row < 30; row++) console.log('row', row, '.'.repeat(60)) }
+draw()
+const animate = () => { let frames = 0; const timer = setInterval(() => { process.stdout.write('\\rworking ' + frames); if (++frames === 34) clearInterval(timer) }, 300) }
+animate()
+process.stdout.on('resize', () => { draw(); animate() })
+setInterval(() => {}, 1000)`
+const SHELL_AGENT_COMMAND = process.platform === 'win32' ? 'powershell -NoLogo' : 'bash'
 const SLOW_JOB = `let count = 0
 const timer = setInterval(() => { console.log('step', ++count); if (count === 10) clearInterval(timer) }, 1000)`
 
 function notices(): Promise<{ title: string; body: string }[]> {
   return app.window.evaluate(() => (window as unknown as { notices: { title: string; body: string }[] }).notices)
+}
+
+function catchNotices(): Promise<void> {
+  return app.window.evaluate(() => {
+    const seen: { title: string; body: string }[] = []
+    ;(window as unknown as { notices: typeof seen }).notices = seen
+    window.Notification = class {
+      constructor(title: string, options?: NotificationOptions) {
+        seen.push({ title, body: options?.body ?? '' })
+        ;(window as unknown as { lastNotice: unknown }).lastNotice = this
+      }
+    } as unknown as typeof Notification
+  })
+}
+
+async function typeLine(text: string): Promise<void> {
+  await app.window.keyboard.type(text)
+  await app.window.keyboard.press('Enter')
 }
 
 async function openPlainTerminal(): Promise<void> {
@@ -26,16 +51,8 @@ test.beforeEach(async () => {
   app = await launchApp()
   await writeFile(join(app.projectFolder, 'dev.js'), DEV_SERVER)
   await writeFile(join(app.projectFolder, 'job.js'), SLOW_JOB)
-  await app.window.evaluate(() => {
-    const seen: { title: string; body: string }[] = []
-    ;(window as unknown as { notices: typeof seen }).notices = seen
-    window.Notification = class {
-      constructor(title: string, options?: NotificationOptions) {
-        seen.push({ title, body: options?.body ?? '' })
-        ;(window as unknown as { lastNotice: unknown }).lastNotice = this
-      }
-    } as unknown as typeof Notification
-  })
+  await writeFile(join(app.projectFolder, 'tool.js'), REPAINTING_TOOL)
+  await catchNotices()
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
 })
 
@@ -107,4 +124,45 @@ test('two panes that look alike: the notice names the pane, and clicking it goes
   await expect(focusedPane).toHaveCount(1)
   await expect(focusedPane.locator('.pane-title')).toHaveText(jobPaneTitle)
   await expect.poll(() => focusedPane.evaluate((frame) => frame.contains(document.activeElement))).toBe(true)
+})
+
+test('a busy workspace stays quiet while you switch between tabs and split panes without running anything long', async () => {
+  test.setTimeout(180_000)
+  await app.window.evaluate((launchers) => {
+    localStorage.setItem('o-bros.agentLaunchers', launchers)
+    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
+  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
+  await app.window.reload()
+  await app.window.waitForSelector('.rail')
+  await catchNotices()
+  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  const tabs = app.window.locator('.tab')
+  const panes = app.window.locator('.pane-slot:not(.pane-slot-hidden) .pane-frame')
+
+  await openPlainTerminal()
+  await app.window.locator('.tab-bar-actions').getByTitle(/^Split right/).click()
+  await panes.nth(1).locator('button[title^="Split right"]').click()
+  await expect(panes).toHaveCount(3)
+  await app.window.waitForTimeout(3000)
+  const commands = ['node tool.js', 'dir', 'echo hello']
+  for (const [index, command] of commands.entries()) {
+    await panes.nth(index).locator('.xterm').click()
+    await typeLine(command)
+  }
+  for (let count = 0; count < 3; count++) {
+    await openPlainTerminal()
+    await typeLine('dir')
+  }
+  await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
+  await expect(tabs).toHaveCount(5)
+  await app.window.waitForTimeout(6000)
+  await typeLine('echo hi')
+  await app.window.waitForTimeout(8000)
+
+  for (let round = 0; round < 24; round++) {
+    await tabs.nth((round * 3) % 5).click()
+    await app.window.waitForTimeout(round % 4 === 0 ? 5000 : 700)
+  }
+  await app.window.waitForTimeout(10_000)
+  expect(await notices()).toEqual([])
 })
