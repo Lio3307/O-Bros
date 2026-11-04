@@ -1,10 +1,11 @@
-import { CircleAlert, MemoryStick, Terminal, TriangleAlert } from 'lucide-react'
+import { MemoryStick, Terminal } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { formatBytes } from '../../shared/format'
 import { terminalsUsage } from '../../shared/processUsage'
 import { ACCOUNT_PROVIDER_IDS, planProviderName } from '../../shared/planProviders'
 import type { PlanUsage } from '../../shared/planUsage'
 import type { KnownUsage } from '../../shared/usageMerge'
+import { ProblemCounts } from '../features/problems/ProblemCounts'
 import { ProblemsPopover } from '../features/problems/ProblemsPopover'
 import { ResourcePopover } from '../features/resources/ResourcePopover'
 import { selectActiveAccount, useAccountsStore } from '../state/accountsStore'
@@ -151,10 +152,7 @@ function ProblemsStatus({ onClick }: { onClick: () => void }) {
 
   return (
     <button type="button" className="status-usage" title="Problems in open files" onClick={onClick}>
-      <CircleAlert size={14} />
-      <span className="status-percent">{errors}</span>
-      <TriangleAlert size={14} />
-      <span className="status-percent">{warnings}</span>
+      <ProblemCounts errors={errors} warnings={warnings} />
     </button>
   )
 }
