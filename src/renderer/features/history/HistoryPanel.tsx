@@ -139,9 +139,10 @@ function SelectionBar({ shown, pickedPaths, hasMore, onPick, onDeleted }: Select
   const picked = shown.filter((session) => pickedPaths.has(session.filePath))
   const isEverything = shown.length > 0 && picked.length === shown.length
   const isSome = picked.length > 0 && !isEverything
+  const isWholeHistory = isEverything && !hasMore
 
   async function deletePicked(): Promise<void> {
-    if (await removeAfterConfirm(picked, isEverything)) {
+    if (await removeAfterConfirm(picked, isWholeHistory)) {
       onDeleted()
     }
   }
@@ -166,12 +167,12 @@ function SelectionBar({ shown, pickedPaths, hasMore, onPick, onDeleted }: Select
           </span>
         ) : (
           <span className="history-select-text">
-            {picked.length} of {shown.length} <span className="muted">· {formatBytes(totalBytesOf(picked))}</span>
+            {hasMore ? `${picked.length} selected` : `${picked.length} of ${shown.length}`} <span className="muted">· {formatBytes(totalBytesOf(picked))}</span>
           </span>
         )}
       </button>
       <Button variant="remove" className="history-delete-picked" disabled={picked.length === 0} onClick={deletePicked}>
-        <Trash2 size={14} /> {picked.length === 0 ? 'Delete' : isEverything ? `Delete all ${picked.length}` : `Delete ${picked.length}`}
+        <Trash2 size={14} /> {picked.length === 0 ? 'Delete' : isWholeHistory ? `Delete all ${picked.length}` : `Delete ${picked.length}`}
       </Button>
     </div>
   )

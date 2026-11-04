@@ -29,6 +29,8 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 - **Tone in Settings → Appearance** (Midnight, Slate, Aubergine, Pine, Mocha and Graphite). Background is now just Solid or Your image. If you had a tone chosen, O-BROS goes back to your theme's own colors; your theme and picture stay.
 
 ### Fixed
+
+- History selection no longer says "50 of 50" and "Delete all 50" when older conversations are not loaded yet. It now says "50 selected" and "Delete 50".
 - **wot behaves the same whichever O-BROS you use.** The development build and an installed O-BROS share the skill folders, so one could leave instructions the other's wot command did not understand. The skill (3.0.0) is now short and tells the agent to run `wot guide`, which prints the instructions that ship with the wot in that terminal. With an older O-BROS that has no `wot guide`, the skill falls back to the commands every version has.
 - **The Files panel stays smooth with thousands of git changes.** It used to rebuild every change mark and redraw the tree every 4 seconds even when nothing changed, which froze the window for about a tenth of a second each time with 11,000 changes; now it only does that when git reports something new. The git summary moves to its own line when it does not fit instead of cutting off the folder and branch names, and counts across the app use thousands separators, such as 11,000.
 - **Every message from the window is checked.** O-BROS already refused requests that did not come from its own window; one-way messages, such as what you type into a terminal, now go through the same check.
