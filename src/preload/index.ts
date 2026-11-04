@@ -125,6 +125,7 @@ const api: DesktopApi = {
     removeTeamChats: (permanently) => ipcRenderer.invoke(IpcChannel.historyRemoveTeamChats, permanently),
     continueWith: (request) => ipcRenderer.invoke(IpcChannel.historyContinueWith, request),
     latestSessionFile: (provider, cwd, since) => ipcRenderer.invoke(IpcChannel.historyLatestSessionFile, provider, cwd, since),
+    lastConversation: (provider, cwd, since, skippedIds) => ipcRenderer.invoke(IpcChannel.historyLastConversation, provider, cwd, since, skippedIds),
     threads: () => ipcRenderer.invoke(IpcChannel.historyThreads)
   },
   resources: {

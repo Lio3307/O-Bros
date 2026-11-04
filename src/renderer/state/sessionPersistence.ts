@@ -1,4 +1,5 @@
 import { parseSession, serializeSession, type SessionSnapshot } from '../features/terminal/sessionSnapshot'
+import { useRestoreOffersStore } from './restoreOffersStore'
 import { useWorkspaceStore } from './workspaceStore'
 import { readStored, writeStored } from './browserStorage'
 
@@ -37,5 +38,6 @@ export function restoreSavedSession(): void {
   const saved = loadSavedSession()
   if (saved !== null && useWorkspaceStore.getState().tabs.length === 0) {
     useWorkspaceStore.getState().restoreTabs(saved.tabs, saved.activeTabId, saved.split)
+    void useRestoreOffersStore.getState().offerFor(saved.tabs)
   }
 }

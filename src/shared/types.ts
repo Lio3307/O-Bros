@@ -486,6 +486,12 @@ export interface ThreadSummary {
   parts: ThreadPartSummary[]
 }
 
+export interface LastConversation {
+  sessionId: string
+  title: string
+  lastActiveAt: number
+}
+
 export interface TypeResult {
   isSent: boolean
   message: string

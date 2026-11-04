@@ -35,6 +35,7 @@ import { useTerminalContextMenu } from './useTerminalContextMenu'
 import { useTerminalSearch } from './useTerminalSearch'
 import { handoffInto, isReceivingHandoff, useHandoffStore } from '../../state/handoffStore'
 import { HandoffPaneOverlay } from '../history/HandoffCard'
+import { RestoreCurtain } from './RestoreCurtain'
 
 interface TerminalViewProps {
   paneId: string
@@ -247,6 +248,7 @@ export function TerminalView({ paneId, cwd, account, startCommand, startsAgent, 
         onPasteCapture={pasteImageWhenNoText}
       />
       <HandoffPaneOverlay paneId={paneId} />
+      <RestoreCurtain paneId={paneId} isStarting={isStarting} isVisible={isVisible} />
       {isStarting && !isReceiving && (
         <div className="loading-overlay">
           <LoadingText text={startingLabel} isDelayed />

@@ -28,6 +28,7 @@ describe('formatResetsIn', () => {
 describe('formatAge', () => {
   it('uses the largest whole unit', () => {
     expect(formatAge(NOW - 3 * MINUTE, NOW)).toBe('3m ago')
+    expect(formatAge(NOW - 20_000, NOW)).toBe('just now')
     expect(formatAge(NOW - 2 * HOUR, NOW)).toBe('2h ago')
     expect(formatAge(NOW - 2 * DAY, NOW)).toBe('2d ago')
   })

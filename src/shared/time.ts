@@ -34,6 +34,9 @@ export function formatAge(timestamp: number, now: number): string {
   if (elapsed >= HOUR_MS) {
     return `${Math.floor(elapsed / HOUR_MS)}h ago`
   }
+  if (elapsed < MINUTE_MS) {
+    return 'just now'
+  }
   return `${Math.floor(elapsed / MINUTE_MS)}m ago`
 }
 

@@ -75,6 +75,7 @@ import type {
   ProviderId,
   RemoveOlderSessionsRequest,
   RemoveSessionsResult,
+  LastConversation,
   MoveEntryRequest,
   RenameEntryRequest,
   ResourceSnapshot,
@@ -210,6 +211,7 @@ export const IpcChannel = {
   historyTeamChats: 'history:teamChats',
   historyContinueWith: 'history:continueWith',
   historyLatestSessionFile: 'history:latestSessionFile',
+  historyLastConversation: 'history:lastConversation',
   historyThreads: 'history:threads',
   historyRemoveTeamChats: 'history:removeTeamChats',
   activityList: 'activity:list',
@@ -395,6 +397,7 @@ export interface DesktopApi {
     removeTeamChats(permanently: boolean): Promise<RemoveSessionsResult>
     continueWith(request: ContinueRequest): Promise<ContinuePlan>
     latestSessionFile(provider: ProviderId, cwd: string, since: number): Promise<string | null>
+    lastConversation(provider: ProviderId, cwd: string, since: number, skippedIds: string[]): Promise<LastConversation | null>
     threads(): Promise<ThreadSummary[]>
   }
   resources: {

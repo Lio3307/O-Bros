@@ -1,4 +1,4 @@
-import { latestSessionFile, listThreadSummaries, prepareContinuation } from '../services/universalHistory/continuation'
+import { lastConversation, latestSessionFile, listThreadSummaries, prepareContinuation } from '../services/universalHistory/continuation'
 import { ipcMain } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
 import type { ContinueRequest, RemoveOlderSessionsRequest, SessionSummary, TeamChatsReport } from '../../shared/types'
@@ -35,6 +35,9 @@ export function registerHistoryIpc(): void {
   )
   ipcMain.handle(IpcChannel.historyTeamChats, () => readTeamChatsReport())
   ipcMain.handle(IpcChannel.historyContinueWith, (_event, request: ContinueRequest) => prepareContinuation(request))
+  ipcMain.handle(IpcChannel.historyLastConversation, (_event, provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown) =>
+    lastConversation(provider, cwd, since, skippedIds)
+  )
   ipcMain.handle(IpcChannel.historyLatestSessionFile, (_event, provider: unknown, cwd: unknown, since: unknown) =>
     latestSessionFile(provider, cwd, since)
   )

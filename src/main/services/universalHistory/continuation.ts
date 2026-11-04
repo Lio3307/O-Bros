@@ -7,7 +7,7 @@ import { addContinuation, readThreads, type HistoryThread, type ThreadPart } fro
 import { comparablePath } from '../../../shared/paths'
 import { commandWithSessionId } from '../../../shared/sessionCommand'
 import { findTeamSessionId, taskStartOf } from '../../../shared/teamSessions'
-import type { ContinuePlan, ContinueRequest, ProviderId, ThreadSummary } from '../../../shared/types'
+import type { ContinuePlan, ContinueRequest, LastConversation, ProviderId, ThreadSummary } from '../../../shared/types'
 import { agentFolderName, isHistoryFileOf, readHistoryRecord, type HistoryRecord } from '../../../shared/universalHistory'
 import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists } from '../fileSystem'
 import { readGitStatus } from '../gitService'
@@ -145,19 +145,31 @@ export async function prepareContinuation(request: ContinueRequest): Promise<Con
   })
 }
 
-export async function latestSessionFile(provider: unknown, cwd: unknown, since: unknown): Promise<string | null> {
+async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[]): Promise<LastConversation & { filePath: string } | null> {
   if ((provider !== 'claude' && provider !== 'codex') || typeof cwd !== 'string' || typeof since !== 'number') {
     return null
   }
   const files = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.modifiedAt >= since)
   const newestFirst = [...files].sort((first, second) => second.modifiedAt - first.modifiedAt)
+  const folder = await realFolderOf(cwd)
   for (const file of newestFirst) {
     const header = await file.source.format.readHeader(file.filePath)
-    if (header.projectPath !== null && samePath(await realFolderOf(header.projectPath), await realFolderOf(cwd))) {
-      return file.filePath
+    const isHere = header.projectPath !== null && samePath(await realFolderOf(header.projectPath), folder)
+    if (isHere && !skippedIds.includes(header.sessionId)) {
+      return { filePath: file.filePath, sessionId: header.sessionId, title: header.title, lastActiveAt: file.modifiedAt }
     }
   }
   return null
+}
+
+export async function latestSessionFile(provider: unknown, cwd: unknown, since: unknown): Promise<string | null> {
+  return (await findLatestConversation(provider, cwd, since, []))?.filePath ?? null
+}
+
+export async function lastConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown): Promise<LastConversation | null> {
+  const skipped = Array.isArray(skippedIds) ? skippedIds.filter((id): id is string => typeof id === 'string') : []
+  const found = await findLatestConversation(provider, cwd, since, skipped)
+  return found === null ? null : { sessionId: found.sessionId, title: found.title, lastActiveAt: found.lastActiveAt }
 }
 
 export async function listThreadSummaries(): Promise<ThreadSummary[]> {

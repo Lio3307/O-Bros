@@ -1,0 +1,124 @@
+.restore-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: hidden;
+  container-type: size;
+  background: color-mix(in srgb, var(--color-terminal-solid) 92%, transparent);
+  border-bottom: 1px solid var(--color-border);
+  transform-origin: top;
+  animation: restore-curtain-drop var(--motion-slow) var(--ease-out-expo);
+}
+
+.restore-curtain-leaving {
+  pointer-events: none;
+  animation: restore-curtain-lift 260ms var(--ease-out) forwards;
+}
+
+.restore-curtain-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+.restore-curtain-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.restore-curtain-title {
+  font-weight: 600;
+  color: var(--color-strong);
+}
+
+.restore-curtain-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.restore-curtain-quote {
+  overflow: hidden;
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.restore-curtain-detail {
+  font-size: 12px;
+}
+
+.restore-curtain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.restore-curtain-actions .button-outline,
+.restore-curtain-actions .button-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@container (max-width: 380px) {
+  .restore-curtain-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .restore-curtain-actions .button-outline,
+  .restore-curtain-actions .button-primary {
+    justify-content: center;
+  }
+}
+
+@container (max-height: 200px) {
+  .restore-curtain-box {
+    gap: 6px;
+  }
+
+  .restore-curtain-conversation .muted,
+  .restore-curtain-detail {
+    display: none;
+  }
+
+  .restore-curtain-actions {
+    flex-direction: row;
+    max-width: none;
+    margin-top: 0;
+  }
+}
+
+@keyframes restore-curtain-drop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes restore-curtain-lift {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .restore-curtain,
+  .restore-curtain-leaving {
+    animation: none;
+  }
+}
