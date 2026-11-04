@@ -7,7 +7,7 @@ interface DropSideOverlayProps {
 }
 
 export function DropSideOverlay({ hints, onDrop }: DropSideOverlayProps) {
-  const [side, setSide] = useState<DropSide>('center')
+  const [side, setSide] = useState<DropSide | null>(null)
 
   function follow(event: DragEvent<HTMLDivElement>): void {
     event.preventDefault()
@@ -18,15 +18,17 @@ export function DropSideOverlay({ hints, onDrop }: DropSideOverlayProps) {
 
   function drop(event: DragEvent<HTMLDivElement>): void {
     event.preventDefault()
-    onDrop(side)
-    setSide('center')
+    onDrop(side ?? 'center')
+    setSide(null)
   }
 
   return (
-    <div className="split-drop-overlay" data-side={side} onDragOver={follow} onDrop={drop}>
-      <div className="split-drop-area">
-        <span className="split-drop-hint">{hints[side]}</span>
-      </div>
+    <div className="split-drop-overlay" data-side={side ?? undefined} onDragOver={follow} onDragLeave={() => setSide(null)} onDrop={drop}>
+      {side !== null && (
+        <div className="split-drop-area">
+          <span className="split-drop-hint">{hints[side]}</span>
+        </div>
+      )}
     </div>
   )
 }

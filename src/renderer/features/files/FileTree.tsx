@@ -16,6 +16,7 @@ import { isSameData } from '../../../shared/sameData'
 import type { DeletedEntry } from '../../../shared/gitMarks'
 import { gitMarkKey, useGitMarksStore } from '../../state/gitMarksStore'
 import { GitFolderDot, GitLetter, gitKindClass } from './GitMark'
+import { showDragLabel } from '../../ui/dragLabel'
 
 const NO_DELETED: DeletedEntry[] = []
 
@@ -37,20 +38,10 @@ interface OpenMenu {
 const INDENT_PER_LEVEL_PX = 16
 const BASE_INDENT_PX = 8
 const FILE_ICON_ALIGNMENT_PX = 18
-const DRAG_LABEL_OFFSET_PX = 12
 
 function shownTreePaths(row: Element): string[] {
   const tree = row.closest('.files-tree')
   return tree === null ? [] : Array.from(tree.querySelectorAll<HTMLElement>('[data-path]'), (element) => element.dataset.path ?? '')
-}
-
-function showCountWhileDragging(event: DragEvent, count: number): void {
-  const label = document.createElement('div')
-  label.className = 'drag-count'
-  label.textContent = `${count} items`
-  document.body.appendChild(label)
-  event.dataTransfer.setDragImage(label, DRAG_LABEL_OFFSET_PX, DRAG_LABEL_OFFSET_PX)
-  requestAnimationFrame(() => label.remove())
 }
 
 function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
@@ -79,7 +70,7 @@ function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
     const paths = draggedPathsFor(useFileTreeStore.getState().pickedPaths, entry.path)
     setDraggedPaths(event.dataTransfer, paths)
     if (paths.length > 1) {
-      showCountWhileDragging(event, paths.length)
+      showDragLabel(event, `${paths.length} items`)
     }
   }
 

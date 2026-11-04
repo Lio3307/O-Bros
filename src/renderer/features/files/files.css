@@ -77,18 +77,6 @@
   background: color-mix(in srgb, var(--color-info) 22%, transparent);
 }
 
-.drag-count {
-  position: fixed;
-  top: -100px;
-  left: -100px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #ffffff;
-  background: var(--color-info);
-  border-radius: var(--radius);
-}
-
 .files-header {
   gap: 8px;
   min-width: 0;

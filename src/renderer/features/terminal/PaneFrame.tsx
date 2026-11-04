@@ -6,6 +6,7 @@ import { requestClosePane } from '../../state/requestCloseTab'
 import { useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 import { useShortcutLabel } from '../../state/shortcutsStore'
 import { EditableTitle } from '../../ui/EditableTitle'
+import { showDragLabel } from '../../ui/dragLabel'
 import { PaneAgentStatus } from './PaneAgentStatus'
 import { PANE_DRAG_TYPE } from './workspaceSplit'
 import { TerminalView } from './TerminalView'
@@ -44,6 +45,7 @@ export function PaneFrame({ tab, paneId, isVisible, isFocusedSide }: PaneFramePr
           onDragStart={(event) => {
             event.dataTransfer.setData(PANE_DRAG_TYPE, paneId)
             event.dataTransfer.effectAllowed = 'move'
+            showDragLabel(event, pane.title)
             setDraggedPane(paneId)
           }}
           onDragEnd={() => setDraggedPane(null)}

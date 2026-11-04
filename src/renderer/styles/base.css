@@ -560,3 +560,15 @@ input[role='switch']:disabled {
     animation: none;
   }
 }
+
+.drag-label {
+  position: fixed;
+  top: -100px;
+  left: -100px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-info);
+  border-radius: var(--radius);
+}

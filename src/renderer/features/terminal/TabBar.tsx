@@ -1,4 +1,4 @@
-import { ChevronDown, Columns2, Plus, Rows2, Square, X } from 'lucide-react'
+import { ChevronDown, Columns2, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
 import { TerminalTabIcon } from './TerminalTabIcon'
 import { TabTeamButton } from './TabTeamButton'
@@ -159,6 +159,7 @@ export function TabBar() {
   const clearAttention = useAttentionStore((state) => state.clear)
   const isDraggingPane = useWorkspaceStore((state) => state.draggedPaneId !== null)
   const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
+  const [isPaneOverBar, setIsPaneOverBar] = useState(false)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const closeMenu = useCallback(() => setOpenMenu(null), [])
 
@@ -209,17 +210,23 @@ export function TabBar() {
       return
     }
     event.preventDefault()
+    setIsPaneOverBar(false)
     useWorkspaceStore.getState().setDraggedPane(null)
     useWorkspaceStore.getState().movePaneToNewTab(source.id, paneId)
   }
 
   return (
     <div
-      className={cn('tab-bar', isDraggingPane && 'tab-bar-pane-drop')}
-      title={isDraggingPane ? 'Drop here to give this pane its own tab' : undefined}
+      className="tab-bar"
       onDragOver={(event) => {
         if (isDraggingPane) {
           event.preventDefault()
+          setIsPaneOverBar(true)
+        }
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsPaneOverBar(false)
         }
       }}
       onDrop={dropPaneIntoNewTab}
@@ -230,6 +237,12 @@ export function TabBar() {
             <TabItem key={tab.id} tab={tab} isActive={tab.id === activeTabId} onOpenMenu={setOpenMenu} />
           ))}
         </div>
+        {isDraggingPane && (
+          <div className={cn('tab-drop-slot', isPaneOverBar && 'tab-drop-slot-over')}>
+            <SquareArrowOutUpRight size={14} />
+            Drop for its own tab
+          </div>
+        )}
         <button type="button" className="tab-new" title="New terminal" onClick={() => openTerminal(null)}>
           <Plus size={16} />
         </button>
