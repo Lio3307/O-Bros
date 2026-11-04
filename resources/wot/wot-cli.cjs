@@ -29,6 +29,7 @@ const UNREACHABLE_CODES = ['ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENOTFO
 const BLOCKED_CODES = ['EPERM', 'EACCES', 'ENETUNREACH']
 const TASK_FOLDER = path.join(os.tmpdir(), 'o-bros-wot')
 const MAX_FILE_BYTES = 200 * 1024
+const GUIDE_PATH = path.join(__dirname, 'GUIDE.md')
 
 const NOT_IN_O_BROS_MESSAGE = [
   'WOT_UNAVAILABLE: wot only works inside a terminal that O-BROS opened, and O-BROS must be running.',
@@ -52,6 +53,7 @@ const BLOCKED_MESSAGE = [
 const HELP = `wot - work of teams (O-BROS)
 
 Commands:
+  wot guide                                    Print the full instructions for this version of wot. Read them first.
   wot status                                   Check that O-BROS is running and wot is ready.
   wot agents                                   List the agents you can summon and the ones that are not installed.
   wot new-file <name>                          Create an empty text file for a long task and print its path.
@@ -101,6 +103,7 @@ const SWITCH_FLAGS = ['any', 'interactive']
 const ACCESS_CHOICES = ['read', 'edit']
 
 const FLAGS_BY_COMMAND = {
+  guide: [],
   status: [],
   agents: [],
   'new-file': [],
@@ -267,7 +270,7 @@ async function showStatus() {
   const status = await call('/status', {})
   const role = status.isMember
     ? 'You are a TEAM MEMBER. You cannot summon agents. Just do the task you were given.'
-    : 'You are the LEAD agent. You can summon team members.'
+    : 'You are the LEAD agent. You can summon team members. If you have not read the instructions yet, run  wot guide'
   const note = status.skillNote ? `\n${status.skillNote}` : ''
   finish(EXIT_CODES.ok, `OK: O-BROS is running and wot is ready.\n${role}\nYour team members right now: ${status.memberCount}${note}`)
 }
@@ -331,7 +334,7 @@ async function spawnMember(positional, flags, agentArgs) {
   }
   const lines = [
     `OK: Summoned team member "${member.name}" (${member.agentName}).`,
-    'Mode: interactive screen. See "Interactive members" in the skill.',
+    'Mode: interactive screen. See "Interactive members" in  wot guide.',
     `It runs: ${member.command}`,
     `It works in: ${member.cwd ?? 'the home folder'}`,
     taskQueued
@@ -457,10 +460,23 @@ async function stopMember(positional) {
   finish(EXIT_CODES.ok, `OK: Stopped "${member.name}" and closed its terminal.`)
 }
 
+function showGuide() {
+  let guide = ''
+  try {
+    guide = fs.readFileSync(GUIDE_PATH, 'utf8')
+  } catch {
+    finish(EXIT_CODES.failed, 'ERROR: The wot guide is missing from this O-BROS. Run  wot help  and use only the commands it lists.')
+  }
+  finish(EXIT_CODES.ok, `(This guide is also saved at ${GUIDE_PATH}. If this output looks cut off, read that file.)
+
+${guide}`)
+}
+
 async function main() {
   const { positional, flags, agentArgs } = parseArguments(process.argv.slice(2))
   const command = (positional.shift() || 'help').toLowerCase()
   const commands = {
+    guide: () => showGuide(),
     status: () => showStatus(),
     agents: () => showAgents(),
     'new-file': () => createTaskFile(positional),

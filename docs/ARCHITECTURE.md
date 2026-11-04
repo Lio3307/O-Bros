@@ -166,7 +166,7 @@ flowchart LR
     Team -- "you type or stop" --> M1
 ```
 
-- You ask in your own words, for example "ask gemini to review login.ts". The skill tells the lead agent to run `wot`, which every O-BROS terminal has on its `PATH`.
+- You ask in your own words, for example "ask gemini to review login.ts". The skill tells the lead agent to run `wot`, which every O-BROS terminal has on its `PATH`, and to read `wot guide` first: the full instructions ship with the command (`resources/wot/GUIDE.md`), so they always match the O-BROS version that terminal belongs to.
 - `wot` talks to a small HTTP server inside the main process that listens only on `127.0.0.1` and needs a random key that only O-BROS terminals receive. Outside O-BROS, `wot` answers that it needs the app. The CLI refuses options a command does not know; arguments after `--` go to the agent, quoted for the shell (`shellCommand.ts`).
 - `spawnMember` (`teamRegistry.ts`) adds the member and tells the window, which opens its terminal through the normal `pty:create` path. A member terminal runs the agent as the shell's one command (`powershell -Command` or `sh -c`), so when the agent exits, the terminal exits and the member is "exited". If that happens before the task is sent, `wot spawn` fails with the agent's last screen instead of typing the task into a shell.
 - Typing a task: the text is pasted, wot waits until the agent stops redrawing it, presses Enter, and counts output over the next 3 seconds. A working agent keeps drawing; if it did not, Enter is pressed once more, never when the screen shows a question. This was measured with Codex, which needs a second Enter after a large paste.

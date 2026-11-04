@@ -582,3 +582,14 @@
 - Mitigation and revisit trigger: Trust is taken back under Settings → Project folders → Trusted folders; a language server already running stays until it next restarts. Add new risky keys to `src/shared/gitConfigRisk.ts`.
 - Recovery and ownership: src/shared/gitConfigRisk.ts, src/main/services/folderTrust.ts, src/main/services/gitRunner.ts, src/main/services/languageServers/languageServerCatalog.ts, src/renderer/features/trust/folderTrustPrompt.ts.
 - Implementation / validation / outcome: Written / unit tests, e2e / not yet used by the user.
+
+### The wot instructions come from the wot command, not the skill file
+
+- Scope and goal: The development build and the installed 0.1.8 behaved completely differently with wot. Both install the skill into the same folders (`~/.agents/skills/wot`, `~/.claude/skills/wot`), so agents in the installed app read the 2.0.0 instructions written by the development build and called the 0.1.8 command, which refuses `--access` and has no task runs. This broke the rule that development and the installed app never share behaviour.
+- Choice and authority: Agent-recommended, user-approved. `SKILL.md` (3.0.0) is a short stub that changes rarely: when to use wot, the three hard rules, what to do when wot is not available, and "run `wot guide`". `wot guide` prints `resources/wot/GUIDE.md`, which ships next to that copy of the command, so the instructions always match the wot in the terminal. If `wot guide` answers `Unknown command` (O-BROS 0.1.8 or older), the stub gives a basic flow made only of commands every version has. It stays a skill plus CLI.
+- Evidence: The installed 0.1.8 in E:O-Bros ships skill 1.10.0 and a CLI without `--access`, `--interactive` or task runs; both skill folders held 2.0.0 written by the development build on 2026-11-01. The 0.1.8 CLI answers `ERROR: Unknown command "guide".`. `src/main/services/wot/wotGuide.test.ts` runs the command.
+- Alternatives and sacrifice: A separate skill folder per build is impossible, because agent CLIs read only their own fixed skill folders. Keeping both versions in step by hand breaks on every release. The cost is one more command before the first summon, and the guide is printed into the agent's conversation instead of read as a file.
+- Residual risk/debt: An agent that skips the stub's step 2 works from memory. The guide is plain ASCII because shells with an old code page garble other characters in printed output.
+- Mitigation and revisit trigger: `wot status` reminds the lead to run `wot guide`. Revisit if agents ignore the step in practice.
+- Recovery and ownership: resources/wot/SKILL.md, resources/wot/GUIDE.md, resources/wot/wot-cli.cjs, src/main/services/wot/wotGuide.test.ts.
+- Implementation / validation / outcome: Written / unit tests and the old CLI checked by hand / not yet used by the user.
