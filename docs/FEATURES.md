@@ -148,7 +148,7 @@ wot (work of teams) lets the agent you talk to summon other agents.
 
 ## History
 
-- Lists your Claude and Codex conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows the file size.
+- Lists your Claude, Codex and OpenCode conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows its size. OpenCode keeps its conversations in a database (`~/.local/share/opencode/opencode.db`), which O-BROS opens read-only: you can read, search and resume them, but delete them in OpenCode (`opencode session delete <id>`). Subagent sessions and archived ones are left out.
 - **Team only** (shown when team members had conversations) lists only those, with a Delete button for all of them.
 - **Resume** (play button on a row): opens a terminal in the session's project folder, with the right account, and runs `claude --resume <id>` or `codex resume <id>`.
 - Delete one session from its row. A confirmation says what you lose and how much space it frees.

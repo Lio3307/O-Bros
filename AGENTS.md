@@ -46,7 +46,7 @@ Technical decisions and their rationale live in `docs/decisions.md`. Read it bef
   Status: User-directed; implementation awaiting feedback.
 
 - Scope: whole repository
-  Convention: Agent-agnostic. Never design, word, test or document a feature for Claude and Codex only. Build agent lists from detection (ACP registry, PATH, launchers) and write examples with names from the installed list or "your agent". When a feature really is limited to some agents (History and saved sessions read only Claude and Codex transcripts; plan usage limits and account switching exist only for them), say so in the UI and say what other agents do instead.
+  Convention: Agent-agnostic. Never design, word, test or document a feature for Claude and Codex only. Build agent lists from detection (ACP registry, PATH, launchers) and write examples with names from the installed list or "your agent". When a feature really is limited to some agents (History reads Claude and Codex transcripts and OpenCode's database, read-only; deleting, the universal history and Continue in another agent cover only Claude and Codex; plan usage limits and account switching exist only for them), say so in the UI and say what other agents do instead.
   Reason: O-BROS users run whatever agents they have installed.
   Evidence: Explicit user instruction ("any agent not only focused on claude or codex but it depends what user have in their computer").
   Status: User-directed.

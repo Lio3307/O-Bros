@@ -4,7 +4,12 @@ import { pluralize } from './pluralize'
 
 const IN_USE_CODES = ['EBUSY', 'EPERM', 'EACCES']
 
+export const OPENCODE_SESSION_CODE = 'OPENCODE_SESSION'
+
 export function describeRemovalFailure(failureCodes: string[]): string {
+  if (failureCodes.includes(OPENCODE_SESSION_CODE)) {
+    return 'OpenCode keeps its conversations in its own database, which O-BROS only reads. Delete them in OpenCode, or run "opencode session delete <id>".'
+  }
   if (failureCodes.some((code) => IN_USE_CODES.includes(code))) {
     return 'Some sessions are open in Claude or Codex, or Windows would not let go of them. Close Claude and Codex (including their desktop apps) and try again.'
   }

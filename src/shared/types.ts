@@ -2,6 +2,8 @@ import type { CommitIdentity } from './commitIdentity'
 
 export type ProviderId = 'claude' | 'codex'
 
+export type HistoryAgent = ProviderId | 'opencode'
+
 export interface DetectedAccount {
   id: string
   provider: ProviderId
@@ -148,7 +150,7 @@ export interface SearchHit {
 export interface SessionSummary {
   filePath: string
   sessionId: string
-  provider: ProviderId
+  provider: HistoryAgent
   account: AccountRef | null
   title: string
   projectPath: string | null

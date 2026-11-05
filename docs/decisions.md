@@ -604,3 +604,11 @@
 - Mitigation and revisit trigger: Add or fix an agent by editing the JSON after checking its --help. Revisit hooks if users ask for exact resume with agents O-BROS cannot read.
 - Recovery and ownership: resources/agents/agent-sessions.json, src/shared/agentSessions.ts, src/renderer/state/restoreOffersStore.ts, src/renderer/features/terminal/RestoreCurtain.tsx, src/renderer/features/terminal/conversationPinning.ts, src/renderer/state/openTerminal.ts.
 - Implementation / validation / outcome: Written / unit tests and e2e with fake agents / not yet used by the user.
+
+## OpenCode conversations are read from its database, read-only
+
+OpenCode 2.x keeps every conversation in one SQLite database, `~/.local/share/opencode/opencode.db` (tables `session_v2` and `session_message`). Its older JSON folders under `storage/` and the older `session`, `message` and `part` tables stop being written after its migrations, so reading them would show only old conversations.
+
+- **Choice:** read `session_v2` and `session_message` with `node:sqlite`, which ships with Electron's Node, so no package is added. The database is opened read-only for each read and closed again. Sizes and titles are cached per conversation by its update time, and long reads give the event loop a turn every few conversations, because `node:sqlite` is synchronous.
+- **Not done:** O-BROS does not delete OpenCode conversations, copy them into the universal history, or continue them in another agent. Deleting would mean writing into another program's database; `opencode session delete` exists and could be offered later.
+- **Risk:** OpenCode can change its tables again. Every read falls back to an empty result, so History then shows no OpenCode conversations rather than failing. Reconsider when OpenCode changes its storage or offers an export command for this.

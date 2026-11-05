@@ -109,18 +109,20 @@ const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, 
             type="button"
             className="icon-button icon-button-small hover-positive"
             title="Resume this session in a terminal"
-            onClick={() => resumeSession(session)}
+            onClick={() => void resumeSession(session)}
           >
             <Play size={14} />
           </button>
-          <button
-            type="button"
-            className="icon-button icon-button-small hover-danger"
-            title="Delete this session"
-            onClick={() => removeAfterConfirm([session])}
-          >
-            <Trash2 size={14} />
-          </button>
+          {session.provider !== 'opencode' && (
+            <button
+              type="button"
+              className="icon-button icon-button-small hover-danger"
+              title="Delete this session"
+              onClick={() => removeAfterConfirm([session])}
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -291,7 +293,7 @@ export function HistoryPanel() {
   const shownSessions: SessionSummary[] = searchHits ?? visibleSessions
   const emptyText = isTeamOnly
     ? 'No team member conversations here.'
-    : 'No sessions found yet. History shows Claude and Codex conversations, the formats O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
+    : 'No sessions found yet. History shows Claude, Codex and OpenCode conversations, the ones O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
 
   return (
     <div className="panel-content">
@@ -310,7 +312,7 @@ export function HistoryPanel() {
       </PanelHeader>
       <SearchBox />
       {searchHits === null && totalSessions > 0 && (
-        <p className="history-total" title="Every Claude and Codex conversation on this computer, also the ones not shown yet">
+        <p className="history-total" title="Every Claude, Codex and OpenCode conversation on this computer, also the ones not shown yet">
           {totalSessions.toLocaleString()} {totalSessions === 1 ? 'conversation' : 'conversations'} · {formatBytes(totalBytes)} on disk
         </p>
       )}

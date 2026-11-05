@@ -73,6 +73,7 @@ import type {
   ProcessUsage,
   ProjectRoot,
   ProjectScripts,
+  HistoryAgent,
   ProviderId,
   RemoveOlderSessionsRequest,
   RemoveSessionsResult,
@@ -400,8 +401,8 @@ export interface DesktopApi {
     removeTeamChats(permanently: boolean): Promise<RemoveSessionsResult>
     continueWith(request: ContinueRequest): Promise<ContinuePlan>
     latestSessionFile(provider: ProviderId, cwd: string, since: number): Promise<string | null>
-    lastConversation(provider: ProviderId, cwd: string, since: number, skippedIds: string[]): Promise<LastConversation | null>
-    describeConversation(provider: ProviderId, sessionId: string): Promise<LastConversation | null>
+    lastConversation(provider: HistoryAgent, cwd: string, since: number, skippedIds: string[]): Promise<LastConversation | null>
+    describeConversation(provider: HistoryAgent, sessionId: string): Promise<LastConversation | null>
     threads(): Promise<ThreadSummary[]>
   }
   resources: {

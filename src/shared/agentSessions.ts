@@ -1,25 +1,25 @@
 import { programOf } from './agentLaunchers'
 import { isRecord } from './isRecord'
 import { quotePathForShell } from './shellQuote'
-import type { ProviderId } from './types'
+import type { HistoryAgent } from './types'
 
 export interface AgentSessionRule {
   program: string
   startWithId: string[] | null
   resume: string[] | null
   continueLast: string[] | null
-  transcripts: ProviderId | null
+  transcripts: HistoryAgent | null
 }
 
 const ID_PLACEHOLDER = '{id}'
 const PROGRAM_ENDINGS = ['.cmd', '.exe', '.bat', '.ps1']
-const READABLE_FORMATS: ProviderId[] = ['claude', 'codex']
+const READABLE_FORMATS: HistoryAgent[] = ['claude', 'codex', 'opencode']
 
 function argumentsOf(value: unknown): string[] | null {
   return Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string' && item.trim() !== '') ? value : null
 }
 
-function formatOf(value: unknown): ProviderId | null {
+function formatOf(value: unknown): HistoryAgent | null {
   return READABLE_FORMATS.find((format) => format === value) ?? null
 }
 

@@ -1,8 +1,8 @@
-import type { ProviderId } from '../../shared/types'
+import type { HistoryAgent } from '../../shared/types'
 import { AgentIcon } from './AgentIcon'
 
 interface ProviderMarkProps {
-  provider: ProviderId
+  provider: HistoryAgent
   size?: number
 }
 

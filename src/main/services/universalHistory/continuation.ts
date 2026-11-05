@@ -11,6 +11,7 @@ import type { ContinuePlan, ContinueRequest, LastConversation, ProviderId, Threa
 import { agentFolderName, isHistoryFileOf, readHistoryRecord, type HistoryRecord } from '../../../shared/universalHistory'
 import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists } from '../fileSystem'
 import { readGitStatus } from '../gitService'
+import { listOpenCodeSessions, openCodeKeyOf } from '../sessions/openCodeSessions'
 import { readSessionCandidates, realFolderOf } from '../sessions/sessionCandidates'
 import { listSourceFiles, readSessionSources, type SourceFile } from '../sessions/sessionSources'
 import { currentHistoryFolder, saveUniversalHistoryNow } from './universalHistory'
@@ -145,8 +146,27 @@ export async function prepareContinuation(request: ContinueRequest): Promise<Con
   })
 }
 
-async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[]): Promise<LastConversation & { filePath: string } | null> {
-  if ((provider !== 'claude' && provider !== 'codex') || typeof cwd !== 'string' || typeof since !== 'number') {
+type FoundConversation = LastConversation & { filePath: string }
+
+async function findLatestOpenCodeConversation(cwd: string, since: number, skippedIds: string[]): Promise<FoundConversation | null> {
+  const folder = await realFolderOf(cwd)
+  for (const session of await listOpenCodeSessions()) {
+    const isHere = session.directory !== null && samePath(await realFolderOf(session.directory), folder)
+    if (session.updatedAt >= since && isHere && !skippedIds.includes(session.id)) {
+      return { filePath: openCodeKeyOf(session.id), sessionId: session.id, title: session.title, lastActiveAt: session.updatedAt }
+    }
+  }
+  return null
+}
+
+async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[]): Promise<FoundConversation | null> {
+  if (typeof cwd !== 'string' || typeof since !== 'number') {
+    return null
+  }
+  if (provider === 'opencode') {
+    return findLatestOpenCodeConversation(cwd, since, skippedIds)
+  }
+  if (provider !== 'claude' && provider !== 'codex') {
     return null
   }
   const files = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.modifiedAt >= since)
@@ -163,7 +183,14 @@ async function findLatestConversation(provider: unknown, cwd: unknown, since: un
 }
 
 export async function describeConversation(provider: unknown, sessionId: unknown): Promise<LastConversation | null> {
-  if ((provider !== 'claude' && provider !== 'codex') || typeof sessionId !== 'string' || sessionId === '') {
+  if (typeof sessionId !== 'string' || sessionId === '') {
+    return null
+  }
+  if (provider === 'opencode') {
+    const session = (await listOpenCodeSessions()).find((candidate) => candidate.id === sessionId)
+    return session === undefined ? null : { sessionId, title: session.title, lastActiveAt: session.updatedAt }
+  }
+  if (provider !== 'claude' && provider !== 'codex') {
     return null
   }
   const candidates = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.filePath.includes(sessionId))

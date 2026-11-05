@@ -1,9 +1,10 @@
 import { access, rm, stat } from 'node:fs/promises'
 import { shell } from 'electron'
-import { describeRemovalFailure } from '../../../shared/sessionRemovalResult'
+import { describeRemovalFailure, OPENCODE_SESSION_CODE } from '../../../shared/sessionRemovalResult'
 import { isOlderThanDays } from '../../../shared/sessionStorage'
 import type { ProviderId, RemoveSessionsResult } from '../../../shared/types'
 import { writeLog } from '../logging/logFile'
+import { openCodeIdOf } from './openCodeSessions'
 import { findSourceOf, listSourceFiles, readSessionSources } from './sessionSources'
 
 interface FileToRemove {
@@ -66,11 +67,19 @@ async function sizeOf(filePath: string): Promise<number> {
   }
 }
 
+function withOpenCodeRefused(result: RemoveSessionsResult, openCodeCount: number): RemoveSessionsResult {
+  if (openCodeCount === 0) {
+    return result
+  }
+  return { ...result, failedCount: result.failedCount + openCodeCount, failureReason: [result.failureReason, describeRemovalFailure([OPENCODE_SESSION_CODE])].filter((reason) => reason !== null).join(' ') }
+}
+
 export async function removeSessions(filePaths: string[], permanently: boolean): Promise<RemoveSessionsResult> {
   const sources = await readSessionSources()
-  filePaths.forEach((filePath) => findSourceOf(sources, filePath))
-  const files = await Promise.all(filePaths.map(async (filePath) => ({ filePath, sizeBytes: await sizeOf(filePath) })))
-  return discardAll(files, permanently)
+  const transcriptPaths = filePaths.filter((filePath) => openCodeIdOf(filePath) === null)
+  transcriptPaths.forEach((filePath) => findSourceOf(sources, filePath))
+  const files = await Promise.all(transcriptPaths.map(async (filePath) => ({ filePath, sizeBytes: await sizeOf(filePath) })))
+  return withOpenCodeRefused(await discardAll(files, permanently), filePaths.length - transcriptPaths.length)
 }
 
 export async function removeSessionsOlderThan(

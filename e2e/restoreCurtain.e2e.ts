@@ -7,7 +7,7 @@ let app: RunningApp
 
 const WRAPPERS: Record<string, string> = {
   'claude.cmd': '@echo %*> claude-args.txt\r\n',
-  'opencode.cmd': '@echo %*> opencode-args.txt\r\n'
+  'gemini.cmd': '@echo %*> gemini-args.txt\r\n'
 }
 
 interface SavedPane {
@@ -98,14 +98,14 @@ test('the conversation saved with a terminal wins over a newer one, and an agent
   await writeClaudeConversation('newer-elsewhere', 'Another terminal did this', 10_000)
   await restartWith([
     { id: 'claude-pane', agentCommand: 'claude', conversationId: 'saved-with-pane' },
-    { id: 'opencode-pane', agentCommand: 'opencode' }
+    { id: 'gemini-pane', agentCommand: 'gemini' }
   ])
 
   const claudeCurtain = app.window.locator('.restore-curtain', { hasText: 'The task this pane had' })
   await expect(claudeCurtain.getByRole('button', { name: 'Resume conversation' })).toBeEnabled({ timeout: 20_000 })
-  const opencodeCurtain = app.window.locator('.restore-curtain', { hasText: 'latest conversation' })
-  await opencodeCurtain.getByRole('button', { name: 'Continue latest' }).click()
-  await expect.poll(() => argsOf('opencode-args.txt'), { timeout: 30_000 }).toContain('--continue')
+  const geminiCurtain = app.window.locator('.restore-curtain', { hasText: 'latest conversation' })
+  await geminiCurtain.getByRole('button', { name: 'Continue latest' }).click()
+  await expect.poll(() => argsOf('gemini-args.txt'), { timeout: 30_000 }).toContain('--resume latest')
 
   await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
   await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume saved-with-pane')

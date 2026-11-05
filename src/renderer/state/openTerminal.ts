@@ -1,7 +1,6 @@
 import { accountToRef } from '../../shared/accounts'
 import { providerOfCommand, shortAgentName, type AgentLauncher } from '../../shared/agentLaunchers'
 import { commandWith } from '../../shared/agentSessions'
-import { resumeCommandFor } from '../../shared/resumeCommand'
 import { loadSessionRuleFor } from './agentSessionRulesStore'
 import type { ProviderId, SessionSummary } from '../../shared/types'
 import { selectActiveAccount, useAccountsStore } from './accountsStore'
@@ -96,12 +95,17 @@ export function runInTerminal(cwd: string | null, command: string, title: string
   useLayoutStore.getState().showSection('projects')
 }
 
-export function resumeSession(session: SessionSummary): void {
+export async function resumeSession(session: SessionSummary): Promise<void> {
+  const agentCommand = session.provider
+  const rule = await loadSessionRuleFor(agentCommand)
+  if (rule === null || rule.resume === null) {
+    return
+  }
   useWorkspaceStore.getState().openTerminalTab({
     cwd: session.projectPath,
     account: session.account,
-    startCommand: resumeCommandFor(session.provider, session.sessionId),
-    agentCommand: startCommandByProvider[session.provider],
+    startCommand: commandWith(agentCommand, rule.resume, session.sessionId),
+    agentCommand,
     conversationId: session.sessionId,
     title: 'Resume ' + session.title.slice(0, 24)
   })
