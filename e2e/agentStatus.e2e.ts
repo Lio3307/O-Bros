@@ -130,3 +130,19 @@ test('notifies once when an agent finishes in another tab, not again after switc
   await app.window.locator('.tab').last().click()
   await expect.poll(shownNotifications, { timeout: 30_000 }).toEqual(['ShellAgent finished its reply', 'ShellAgent finished its reply'])
 })
+
+test('the monitor shows the same state as the tab icon, even right after you type a key', async () => {
+  test.setTimeout(90_000)
+  await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
+  const tabIcon = app.window.locator('.tab .agent-status-icon').first()
+  await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
+  await app.window.waitForTimeout(SHELL_START_MS)
+  await typeLine(SLOW_OUTPUT)
+  await expect(tabIcon).toHaveClass(/agent-status-done/, { timeout: 25_000 })
+
+  await app.window.keyboard.type('x')
+  await app.window.getByTitle('Activity', { exact: true }).click()
+  const card = app.window.locator('.live-card', { hasText: 'ShellAgent' })
+  await expect(card).toContainText('Finished its turn', { timeout: 3000 })
+  await expect(card).not.toContainText('Working')
+})

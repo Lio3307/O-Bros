@@ -1,5 +1,6 @@
 import { Activity } from 'lucide-react'
 import { activityByHour, summarizeToday, timeByAgent } from '../../../../shared/activityStats'
+import { useAgentStatusStore } from '../../../state/agentStatusStore'
 import { StatusDot } from '../../../ui/StatusDot'
 import { LoadingText } from '../../../ui/LoadingText'
 import { useNow } from '../../../ui/useNow'
@@ -8,6 +9,7 @@ import { AgentTimeBars } from './AgentTimeBars'
 import { HourlyChart } from './HourlyChart'
 import { LiveAgentCards } from './LiveAgentCards'
 import { LocalServers } from './LocalServers'
+import { shownStateOf } from './shownAgentState'
 import { TodayTiles } from './TodayTiles'
 import { useLiveAgents } from './useLiveAgents'
 import './activityMonitor.css'
@@ -30,6 +32,8 @@ export function ActivityMonitor() {
   const live = useLiveAgents()
   const now = useNow(REFRESH_MS)
   const liveAgents = live ?? []
+  const statuses = useAgentStatusStore((state) => state.statuses)
+  const shownStates = liveAgents.map((agent) => shownStateOf(agent, statuses[agent.paneId], Date.now()))
 
   return (
     <div className="activity-monitor">
@@ -39,8 +43,8 @@ export function ActivityMonitor() {
         </span>
         <RunningSummary
           running={liveAgents.length}
-          working={liveAgents.filter((agent) => agent.state === 'working').length}
-          waiting={liveAgents.filter((agent) => agent.state === 'waiting').length}
+          working={shownStates.filter((state) => state === 'working').length}
+          waiting={shownStates.filter((state) => state === 'waiting').length}
         />
       </header>
 

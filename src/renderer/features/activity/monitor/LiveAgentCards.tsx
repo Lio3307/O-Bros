@@ -5,6 +5,7 @@ import { formatBytes, formatPercent } from '../../../../shared/format'
 import { lastPathSegment } from '../../../../shared/paths'
 import { formatShortDuration } from '../../../../shared/time'
 import { findTerminalPane, focusTerminalPane } from '../../../state/focusTerminalPane'
+import { useAgentStatusStore } from '../../../state/agentStatusStore'
 import { useResourcesStore } from '../../../state/resourcesStore'
 import { useTeamStore } from '../../../state/teamStore'
 import { useWorkspaceStore } from '../../../state/workspaceStore'
@@ -14,6 +15,7 @@ import { useAgentLabel } from '../../../ui/useAgentLabel'
 import { useNow } from '../../../ui/useNow'
 import { openTeamMember } from '../../team/openTeamMember'
 import { leadOf } from '../../team/teamMemberText'
+import { shownStateOf } from './shownAgentState'
 
 const TICK_MS = 1000
 
@@ -38,16 +40,18 @@ function LiveAgentCard({ agent, now, showsFolder }: { agent: LiveAgent; now: num
   const agentLabel = useAgentLabel()
   useWorkspaceStore((state) => state.tabs)
   const member = useTeamStore((state) => state.members.find((candidate) => candidate.id === agent.paneId))
+  const status = useAgentStatusStore((state) => state.statuses[agent.paneId])
+  const shownState = shownStateOf(agent, status, now)
   const usage = useResourcesStore((state) => state.snapshot?.terminals.find((terminal) => terminal.paneId === agent.paneId))
   const role = member === undefined ? findTerminalPane(agent.paneId)?.title ?? 'Terminal' : `Team member "${member.name}"`
   const origin = member === undefined ? null : `Summoned by ${leadOf(member).title}`
   const originParts = [origin, showsFolder ? folderName(agent.cwd) : null].filter((part) => part !== null)
 
   return (
-    <button type="button" className={`live-card live-card-${agent.state}`} onClick={() => openAgent(agent)}>
+    <button type="button" className={`live-card live-card-${shownState ?? 'starting'}`} onClick={() => openAgent(agent)}>
       <span className="live-card-head">
         <AgentName command={agent.agentCommand} size={18} isStrong />
-        <AgentStateBadge state={agent.state} />
+        <AgentStateBadge state={shownState} label={status === 'ready' ? 'Ready for a task' : undefined} />
       </span>
       <span className="live-card-role">{role}</span>
       {originParts.length > 0 && (
