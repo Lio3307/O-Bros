@@ -1,4 +1,5 @@
 import { comparablePath } from './paths'
+import type { HistoryAgent } from './historyAgents'
 import type { ProviderId } from './types'
 import { isRecord } from './isRecord'
 
@@ -15,7 +16,7 @@ export interface TeamSessionRecord {
 
 export interface SessionCandidate {
   sessionId: string
-  provider: ProviderId
+  provider: HistoryAgent
   projectPath: string | null
   title: string
   modifiedAt: number

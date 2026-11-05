@@ -4,6 +4,7 @@ import {
   MAX_HEADER_LINES,
   MAX_TITLE_LENGTH,
   TRANSCRIPT_EXTENSION,
+  isJsonLinesFile,
   type TranscriptFormat,
   type TranscriptHeader
 } from './transcriptFormat'
@@ -56,6 +57,9 @@ export const claudeFormat: TranscriptFormat = {
   provider: 'claude',
   transcriptsFolderName: 'projects',
   folderDepthToTranscripts: 1,
+  isTranscriptFile: isJsonLinesFile,
+  isAppendOnly: true,
+  canDelete: true,
   readHeader,
   readMessages,
   readMessagesFrom: readMessagesFromByte

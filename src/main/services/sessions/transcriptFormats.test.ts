@@ -1,9 +1,11 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { claudeFormat } from './claudeFormat'
 import { codexFormat } from './codexFormat'
+import { freebuffFormat } from './freebuffFormat'
+import { piFamilyFormat } from './piFormat'
 
 const createdFolders: string[] = []
 
@@ -86,6 +88,53 @@ describe('codexFormat', () => {
     expect(await codexFormat.readMessages(filePath)).toEqual([
       { role: 'user', text: 'Add a health route' },
       { role: 'assistant', text: 'Done.' }
+    ])
+  })
+})
+
+describe('piFamilyFormat', () => {
+  it('reads the id and folder from the session line and only the text of user and assistant messages', async () => {
+    const filePath = await writeTranscript('2026-11-05T10-00-00-000Z_uuid-1.jsonl', [
+      { type: 'session', version: 3, id: 'uuid-1', timestamp: '2026-11-05T10:00:00.000Z', cwd: 'E:/work/shop' },
+      { type: 'model_change', id: 'a' },
+      { type: 'message', id: 'b', message: { role: 'user', content: 'Fix the cart' } },
+      { type: 'message', id: 'c', message: { role: 'assistant', content: [{ type: 'thinking', thinking: 'hmm' }, { type: 'text', text: 'Fixed it.' }, { type: 'toolCall', name: 'edit' }] } },
+      { type: 'message', id: 'd', message: { role: 'toolResult', content: [{ type: 'text', text: 'ok' }] } }
+    ])
+    const format = piFamilyFormat('pi')
+
+    expect(await format.readHeader(filePath)).toEqual({ sessionId: 'uuid-1', title: 'Fix the cart', projectPath: 'E:/work/shop' })
+    expect(await format.readMessages(filePath)).toEqual([
+      { role: 'user', text: 'Fix the cart' },
+      { role: 'assistant', text: 'Fixed it.' }
+    ])
+  })
+})
+
+describe('freebuffFormat', () => {
+  it('names the chat by its folder and reads user and ai messages, from content or text blocks', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'o-bros-freebuff-test-'))
+    createdFolders.push(folder)
+    const chatFolder = join(folder, '2026-11-05T10-00-00.000Z')
+    await mkdir(chatFolder)
+    const filePath = join(chatFolder, 'chat-messages.json')
+    await writeFile(
+      filePath,
+      JSON.stringify([
+        { id: '1', variant: 'user', content: 'Add a search box', timestamp: '2026-11-05T10:00:00Z' },
+        { id: '2', variant: 'ai', content: '', blocks: [{ type: 'text', content: 'Added it.' }, { type: 'tool', toolName: 'write' }], timestamp: '2026-11-05T10:00:05Z' },
+        { id: '3', variant: 'agent', content: 'subagent chatter', timestamp: '2026-11-05T10:00:06Z' },
+        { id: '4', variant: 'error', content: 'Network error', timestamp: '2026-11-05T10:00:07Z' }
+      ]),
+      'utf8'
+    )
+
+    expect(freebuffFormat.isTranscriptFile('chat-messages.json')).toBe(true)
+    expect(freebuffFormat.isTranscriptFile('run-state.json')).toBe(false)
+    expect(await freebuffFormat.readHeader(filePath)).toEqual({ sessionId: '2026-11-05T10-00-00.000Z', title: 'Add a search box', projectPath: null })
+    expect(await freebuffFormat.readMessages(filePath)).toEqual([
+      { role: 'user', text: 'Add a search box' },
+      { role: 'assistant', text: 'Added it.' }
     ])
   })
 })

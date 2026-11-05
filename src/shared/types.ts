@@ -1,8 +1,15 @@
 import type { CommitIdentity } from './commitIdentity'
+import type { HistoryAgent } from './historyAgents'
 
 export type ProviderId = 'claude' | 'codex'
 
-export type HistoryAgent = ProviderId | 'opencode'
+export type { HistoryAgent }
+
+export interface SessionAbilities {
+  resumeCommand: string | null
+  canDelete: boolean
+  canContinue: boolean
+}
 
 export interface DetectedAccount {
   id: string
@@ -157,6 +164,7 @@ export interface SessionSummary {
   lastActiveAt: number
   sizeBytes: number
   teamMemberName: string | null
+  abilities: SessionAbilities
 }
 
 export interface SessionPage {

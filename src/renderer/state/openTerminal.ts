@@ -95,17 +95,16 @@ export function runInTerminal(cwd: string | null, command: string, title: string
   useLayoutStore.getState().showSection('projects')
 }
 
-export async function resumeSession(session: SessionSummary): Promise<void> {
-  const agentCommand = session.provider
-  const rule = await loadSessionRuleFor(agentCommand)
-  if (rule === null || rule.resume === null) {
+export function resumeSession(session: SessionSummary): void {
+  const { resumeCommand } = session.abilities
+  if (resumeCommand === null) {
     return
   }
   useWorkspaceStore.getState().openTerminalTab({
     cwd: session.projectPath,
     account: session.account,
-    startCommand: commandWith(agentCommand, rule.resume, session.sessionId),
-    agentCommand,
+    startCommand: resumeCommand,
+    agentCommand: session.provider,
     conversationId: session.sessionId,
     title: 'Resume ' + session.title.slice(0, 24)
   })

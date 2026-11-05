@@ -1,10 +1,10 @@
 import { create } from 'zustand'
-import type { ProviderId } from '../../shared/types'
+import type { HistoryAgent } from '../../shared/types'
 
 export type HandoffStep = 'reading' | 'opening' | 'sending' | 'done'
 
 export interface Handoff {
-  fromProvider: ProviderId
+  fromProvider: HistoryAgent
   toName: string
   toCommand: string
   step: HandoffStep

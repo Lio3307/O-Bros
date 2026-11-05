@@ -25,6 +25,7 @@ function source(agent: string, sessionId: string, modifiedAt: number, messages: 
     filePath: `C:/transcripts/${sessionId}.jsonl`,
     modifiedAt,
     sizeBytes: messages.length,
+    isAppendOnly: true,
     reads: [] as number[],
     readHeader: async () => ({ sessionId, title: `Chat ${sessionId}`, projectPath: 'E:/work' }),
     readMessagesFrom: async (_filePath: string, startByte: number) => {
@@ -60,6 +61,19 @@ describe('syncHistory', () => {
     expect(await savedMessages(folder, '2026-10-21_a1.json')).toEqual([
       { role: 'user', text: 'fix login' },
       { role: 'assistant', text: 'fixed' }
+    ])
+  })
+
+  it('reads a rewritten-in-place conversation from the start, so nothing is copied twice', async () => {
+    const folder = await createFolder()
+    await syncHistory(folder, [{ ...source('claude', 'a1', NOW - 1000, [{ role: 'user', text: 'one' }]), isAppendOnly: false }], null, NOW)
+
+    const grown = { ...source('claude', 'a1', NOW, [{ role: 'user', text: 'one' }, { role: 'assistant', text: 'two' }]), isAppendOnly: false }
+    expect(await syncHistory(folder, [grown], null, NOW + DAY_MS)).toBe(1)
+    expect(grown.reads).toEqual([0])
+    expect(await savedMessages(folder, '2026-10-21_a1.json')).toEqual([
+      { role: 'user', text: 'one' },
+      { role: 'assistant', text: 'two' }
     ])
   })
 

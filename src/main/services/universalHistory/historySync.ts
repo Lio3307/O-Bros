@@ -23,6 +23,7 @@ export interface HistorySource {
   filePath: string
   modifiedAt: number
   sizeBytes: number
+  isAppendOnly: boolean
   readHeader: (filePath: string) => Promise<TranscriptHeader>
   readMessagesFrom: (filePath: string, startByte: number) => Promise<ReadMessages>
 }
@@ -66,7 +67,7 @@ interface ReadRecord {
 }
 
 async function savedRecordToExtend(folder: string, source: HistorySource, known: IndexEntry | undefined): Promise<ReadRecord | null> {
-  if (known?.readBytes === undefined || source.sizeBytes < known.readBytes) {
+  if (!source.isAppendOnly || known?.readBytes === undefined || source.sizeBytes < known.readBytes) {
     return null
   }
   const record = readHistoryRecord(await readJsonIfExists<unknown>(join(folder, known.recordFile)).catch(() => null))

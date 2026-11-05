@@ -1,11 +1,11 @@
 import { access, rm, stat } from 'node:fs/promises'
+import { isAbsolute } from 'node:path'
 import { shell } from 'electron'
-import { describeRemovalFailure, OPENCODE_SESSION_CODE } from '../../../shared/sessionRemovalResult'
+import { describeRemovalFailure, READ_ONLY_SESSION_CODE } from '../../../shared/sessionRemovalResult'
 import { isOlderThanDays } from '../../../shared/sessionStorage'
 import type { ProviderId, RemoveSessionsResult } from '../../../shared/types'
 import { writeLog } from '../logging/logFile'
-import { openCodeIdOf } from './openCodeSessions'
-import { findSourceOf, listSourceFiles, readSessionSources } from './sessionSources'
+import { findSourceOf, listSourceFiles, readAllSessionSources, readSessionSources, type SessionSource } from './sessionSources'
 
 interface FileToRemove {
   filePath: string
@@ -67,19 +67,23 @@ async function sizeOf(filePath: string): Promise<number> {
   }
 }
 
-function withOpenCodeRefused(result: RemoveSessionsResult, openCodeCount: number): RemoveSessionsResult {
-  if (openCodeCount === 0) {
+function withReadOnlyRefused(result: RemoveSessionsResult, refusedCount: number): RemoveSessionsResult {
+  if (refusedCount === 0) {
     return result
   }
-  return { ...result, failedCount: result.failedCount + openCodeCount, failureReason: [result.failureReason, describeRemovalFailure([OPENCODE_SESSION_CODE])].filter((reason) => reason !== null).join(' ') }
+  const reasons = [result.failureReason, describeRemovalFailure([READ_ONLY_SESSION_CODE])].filter((reason) => reason !== null)
+  return { ...result, failedCount: result.failedCount + refusedCount, failureReason: reasons.join(' ') }
 }
 
-export async function removeSessions(filePaths: string[], permanently: boolean): Promise<RemoveSessionsResult> {
-  const sources = await readSessionSources()
-  const transcriptPaths = filePaths.filter((filePath) => openCodeIdOf(filePath) === null)
-  transcriptPaths.forEach((filePath) => findSourceOf(sources, filePath))
-  const files = await Promise.all(transcriptPaths.map(async (filePath) => ({ filePath, sizeBytes: await sizeOf(filePath) })))
-  return withOpenCodeRefused(await discardAll(files, permanently), filePaths.length - transcriptPaths.length)
+function canDeleteFile(sources: SessionSource[], key: string): boolean {
+  return isAbsolute(key) && findSourceOf(sources, key).format.canDelete
+}
+
+export async function removeSessions(keys: string[], permanently: boolean): Promise<RemoveSessionsResult> {
+  const sources = await readAllSessionSources()
+  const deletable = keys.filter((key) => canDeleteFile(sources, key))
+  const files = await Promise.all(deletable.map(async (filePath) => ({ filePath, sizeBytes: await sizeOf(filePath) })))
+  return withReadOnlyRefused(await discardAll(files, permanently), keys.length - deletable.length)
 }
 
 export async function removeSessionsOlderThan(

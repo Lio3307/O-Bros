@@ -36,12 +36,34 @@ export function openCodeMessageOf(type: string, data: string): SessionMessage | 
   return text.length > 0 ? { role: type, text } : null
 }
 
-export function openCodeTitleOf(savedTitle: string | null, firstUserData: string | null): string {
+export function openCodeUserTextOf(data: string): string | null {
+  return openCodeMessageOf('user', data)?.text ?? null
+}
+
+export function openCodePartTextOf(data: string): string {
+  const value = parsedRecord(data)
+  const isOwnText = value !== null && value.type === 'text' && value.synthetic !== true
+  return isOwnText && typeof value.text === 'string' ? value.text : ''
+}
+
+export function openCodeRoleOf(data: string): SessionMessage['role'] | null {
+  const role = parsedRecord(data)?.role
+  return role === 'user' || role === 'assistant' ? role : null
+}
+
+export function readableOpenCodeMessage(role: SessionMessage['role'], rawText: string): SessionMessage | null {
+  const text = rawText.trim()
+  if (role === 'user' && !isReadableUserText(text, IGNORED_USER_PREFIXES)) {
+    return null
+  }
+  return text.length > 0 ? { role, text } : null
+}
+
+export function openCodeTitleOf(savedTitle: string | null, firstUserText: string | null): string {
   if (savedTitle !== null && savedTitle.trim() !== '' && !savedTitle.startsWith(PLACEHOLDER_TITLE_START)) {
     return savedTitle.trim().slice(0, MAX_TITLE_LENGTH)
   }
-  const firstMessage = firstUserData === null ? null : openCodeMessageOf('user', firstUserData)
-  return firstMessage === null ? UNTITLED : firstMessage.text.slice(0, MAX_TITLE_LENGTH)
+  return firstUserText === null || firstUserText.trim() === '' ? UNTITLED : firstUserText.trim().slice(0, MAX_TITLE_LENGTH)
 }
 
 export const LIKE_ESCAPE = '!'

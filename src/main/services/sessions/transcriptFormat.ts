@@ -1,4 +1,5 @@
-import type { ProviderId, SessionMessage } from '../../../shared/types'
+import type { HistoryAgent } from '../../../shared/historyAgents'
+import type { SessionMessage } from '../../../shared/types'
 import type { ReadMessages } from './transcriptLines'
 
 export const TRANSCRIPT_EXTENSION = '.jsonl'
@@ -18,10 +19,17 @@ export interface TranscriptHeader {
 }
 
 export interface TranscriptFormat {
-  provider: ProviderId
+  provider: HistoryAgent
   transcriptsFolderName: string
   folderDepthToTranscripts: number
+  isTranscriptFile: (fileName: string) => boolean
+  isAppendOnly: boolean
+  canDelete: boolean
   readHeader: (filePath: string) => Promise<TranscriptHeader>
   readMessages: (filePath: string) => Promise<SessionMessage[]>
   readMessagesFrom: (filePath: string, startByte: number) => Promise<ReadMessages>
+}
+
+export function isJsonLinesFile(fileName: string): boolean {
+  return fileName.endsWith(TRANSCRIPT_EXTENSION)
 }

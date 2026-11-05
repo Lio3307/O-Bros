@@ -4,6 +4,7 @@ import {
   MAX_HEADER_LINES,
   MAX_TITLE_LENGTH,
   TRANSCRIPT_EXTENSION,
+  isJsonLinesFile,
   type TranscriptFormat,
   type TranscriptHeader
 } from './transcriptFormat'
@@ -67,6 +68,9 @@ export const codexFormat: TranscriptFormat = {
   provider: 'codex',
   transcriptsFolderName: 'sessions',
   folderDepthToTranscripts: 3,
+  isTranscriptFile: isJsonLinesFile,
+  isAppendOnly: true,
+  canDelete: true,
   readHeader,
   readMessages,
   readMessagesFrom: readMessagesFromByte

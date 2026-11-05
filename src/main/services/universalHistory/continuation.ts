@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { programOf, providerOfCommand } from '../../../shared/agentLaunchers'
 import { buildHandoff, type HandoffPart } from '../../../shared/handoff'
 import { addContinuation, readThreads, type HistoryThread, type ThreadPart } from '../../../shared/historyThreads'
+import { historyAgentOf } from '../../../shared/historyAgents'
 import { comparablePath } from '../../../shared/paths'
 import { commandWithSessionId } from '../../../shared/sessionCommand'
 import { findTeamSessionId, taskStartOf } from '../../../shared/teamSessions'
@@ -11,13 +12,13 @@ import type { ContinuePlan, ContinueRequest, LastConversation, ProviderId, Threa
 import { agentFolderName, isHistoryFileOf, readHistoryRecord, type HistoryRecord } from '../../../shared/universalHistory'
 import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists } from '../fileSystem'
 import { readGitStatus } from '../gitService'
-import { listOpenCodeSessions, openCodeKeyOf } from '../sessions/openCodeSessions'
+import type { HistoryCandidate } from '../sessions/historyReader'
+import { listAllCandidates } from '../sessions/historyReaders'
 import { readSessionCandidates, realFolderOf } from '../sessions/sessionCandidates'
-import { listSourceFiles, readSessionSources, type SourceFile } from '../sessions/sessionSources'
+import { listSourceFiles, readAllSessionSources, type SourceFile } from '../sessions/sessionSources'
 import { currentHistoryFolder, saveUniversalHistoryNow } from './universalHistory'
 
 const THREADS_FILE_NAME = 'threads.json'
-const READABLE_AGENTS: string[] = ['claude', 'codex']
 const AGENT_NAMES: Record<string, string> = { claude: 'Claude', codex: 'Codex' }
 
 let threadQueue: Promise<unknown> = Promise.resolve()
@@ -46,11 +47,11 @@ function samePath(first: string, second: string): boolean {
 }
 
 async function allSourceFiles(): Promise<SourceFile[]> {
-  return listSourceFiles(await readSessionSources())
+  return listSourceFiles(await readAllSessionSources())
 }
 
 async function linkPendingParts(threads: HistoryThread[]): Promise<boolean> {
-  const pending = threads.flatMap((thread) => thread.parts).filter((part) => part.sessionId === null && READABLE_AGENTS.includes(part.agent))
+  const pending = threads.flatMap((thread) => thread.parts).filter((part) => part.sessionId === null && historyAgentOf(part.agent) !== null)
   if (pending.length === 0) {
     return false
   }
@@ -148,35 +149,21 @@ export async function prepareContinuation(request: ContinueRequest): Promise<Con
 
 type FoundConversation = LastConversation & { filePath: string }
 
-async function findLatestOpenCodeConversation(cwd: string, since: number, skippedIds: string[]): Promise<FoundConversation | null> {
-  const folder = await realFolderOf(cwd)
-  for (const session of await listOpenCodeSessions()) {
-    const isHere = session.directory !== null && samePath(await realFolderOf(session.directory), folder)
-    if (session.updatedAt >= since && isHere && !skippedIds.includes(session.id)) {
-      return { filePath: openCodeKeyOf(session.id), sessionId: session.id, title: session.title, lastActiveAt: session.updatedAt }
-    }
-  }
-  return null
+async function candidatesOf(provider: unknown, keep: (candidate: HistoryCandidate) => boolean): Promise<HistoryCandidate[]> {
+  const agent = historyAgentOf(provider)
+  return agent === null ? [] : (await listAllCandidates()).filter((candidate) => candidate.agent === agent && keep(candidate))
 }
 
 async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[]): Promise<FoundConversation | null> {
   if (typeof cwd !== 'string' || typeof since !== 'number') {
     return null
   }
-  if (provider === 'opencode') {
-    return findLatestOpenCodeConversation(cwd, since, skippedIds)
-  }
-  if (provider !== 'claude' && provider !== 'codex') {
-    return null
-  }
-  const files = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.modifiedAt >= since)
-  const newestFirst = [...files].sort((first, second) => second.modifiedAt - first.modifiedAt)
   const folder = await realFolderOf(cwd)
-  for (const file of newestFirst) {
-    const header = await file.source.format.readHeader(file.filePath)
-    const isHere = header.projectPath !== null && samePath(await realFolderOf(header.projectPath), folder)
-    if (isHere && !skippedIds.includes(header.sessionId)) {
-      return { filePath: file.filePath, sessionId: header.sessionId, title: header.title, lastActiveAt: file.modifiedAt }
+  for (const candidate of await candidatesOf(provider, (candidate) => candidate.lastActiveAt >= since)) {
+    const summary = await candidate.summarize()
+    const isHere = summary.projectPath !== null && samePath(await realFolderOf(summary.projectPath), folder)
+    if (isHere && !skippedIds.includes(summary.sessionId)) {
+      return { filePath: candidate.key, sessionId: summary.sessionId, title: summary.title, lastActiveAt: candidate.lastActiveAt }
     }
   }
   return null
@@ -186,18 +173,10 @@ export async function describeConversation(provider: unknown, sessionId: unknown
   if (typeof sessionId !== 'string' || sessionId === '') {
     return null
   }
-  if (provider === 'opencode') {
-    const session = (await listOpenCodeSessions()).find((candidate) => candidate.id === sessionId)
-    return session === undefined ? null : { sessionId, title: session.title, lastActiveAt: session.updatedAt }
-  }
-  if (provider !== 'claude' && provider !== 'codex') {
-    return null
-  }
-  const candidates = (await allSourceFiles()).filter((file) => file.source.format.provider === provider && file.filePath.includes(sessionId))
-  for (const file of candidates) {
-    const header = await file.source.format.readHeader(file.filePath)
-    if (header.sessionId === sessionId) {
-      return { sessionId, title: header.title, lastActiveAt: file.modifiedAt }
+  for (const candidate of await candidatesOf(provider, (candidate) => candidate.mightBe(sessionId))) {
+    const summary = await candidate.summarize()
+    if (summary.sessionId === sessionId) {
+      return { sessionId, title: summary.title, lastActiveAt: candidate.lastActiveAt }
     }
   }
   return null

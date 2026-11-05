@@ -1,7 +1,7 @@
 import { accountToRef } from '../../../shared/accounts'
 import { providerOfCommand, type AgentLauncher } from '../../../shared/agentLaunchers'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
-import type { ProviderId } from '../../../shared/types'
+import type { HistoryAgent } from '../../../shared/types'
 import { useHandoffStore, type Handoff, type HandoffStep } from '../../state/handoffStore'
 import { selectActiveAccount, useAccountsStore } from '../../state/accountsStore'
 import { useHistoryStore } from '../../state/historyStore'
@@ -29,7 +29,7 @@ function hiddenNote(hiddenCount: number): string {
 
 const DONE_SHOWN_MS = 4000
 
-function handoffReporter(fromProvider: ProviderId, launcher: Pick<AgentLauncher, 'name' | 'command'>) {
+function handoffReporter(fromProvider: HistoryAgent, launcher: Pick<AgentLauncher, 'name' | 'command'>) {
   let current: Handoff | null = null
   const report = (step: HandoffStep, paneId: string | null = null, note = ''): void => {
     current = { fromProvider, toName: launcher.name, toCommand: launcher.command, step, paneId, note }
@@ -45,7 +45,7 @@ function handoffReporter(fromProvider: ProviderId, launcher: Pick<AgentLauncher,
 
 export async function continueWithAgent(
   sessionFilePath: string,
-  fromProvider: ProviderId,
+  fromProvider: HistoryAgent,
   launcher: Pick<AgentLauncher, 'name' | 'command'>
 ): Promise<void> {
   const { report, close } = handoffReporter(fromProvider, launcher)

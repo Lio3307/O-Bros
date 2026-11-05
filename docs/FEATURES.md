@@ -148,7 +148,11 @@ wot (work of teams) lets the agent you talk to summon other agents.
 
 ## History
 
-- Lists your Claude, Codex and OpenCode conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows its size. OpenCode keeps its conversations in a database (`~/.local/share/opencode/opencode.db`), which O-BROS opens read-only: you can read, search and resume them, but delete them in OpenCode (`opencode session delete <id>`). Subagent sessions and archived ones are left out.
+- Lists your Claude, Codex, OpenCode, Kilo, Pi, oh-my-pi (omp) and Freebuff conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows its size and only the actions its agent supports:
+  - Claude, Codex, Pi and omp: Resume, Continue in another agent and Delete. Pi saves in `~/.pi/agent/sessions` (or `PI_CODING_AGENT_DIR`), omp in `~/.omp/agent/sessions`.
+  - OpenCode and Kilo: Resume. They keep conversations in a database (`~/.local/share/opencode/opencode.db`, `~/.local/share/kilo/kilo.db` or `KILO_DB`) that O-BROS opens read-only, so delete them in the agent. Subagent and archived sessions are left out.
+  - Freebuff: read and search only, from `~/.config/manicode/projects/<folder>/chats` (or `FREEBUFF_CONFIG_DIR`). It has no resume flag, and it saves only the folder name, so the row shows no folder.
+- How each agent resumes comes from `resources/agents/agent-sessions.json`.
 - **Team only** (shown when team members had conversations) lists only those, with a Delete button for all of them.
 - **Resume** (play button on a row): opens a terminal in the session's project folder, with the right account, and runs `claude --resume <id>` or `codex resume <id>`.
 - Delete one session from its row. A confirmation says what you lose and how much space it frees.

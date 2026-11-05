@@ -69,8 +69,12 @@ function SessionRows({ sessions, selectedFilePath, picking }: { sessions: (Sessi
   ))
 }
 
+const KEPT_BY_AGENT = 'Its agent keeps this conversation in its own storage, which O-BROS only reads. Delete it in that agent.'
+
 const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, isPicked, onToggle }: SessionItemProps) {
   const select = useHistoryStore((state) => state.select)
+  const { abilities } = session
+  const isPickable = isPicking && abilities.canDelete
   const rowClass = isPicking
     ? cn('session-row session-row-picking', isPicked && 'session-row-picked')
     : cn('session-row', isSelected && 'session-row-selected')
@@ -81,6 +85,8 @@ const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, 
         type="button"
         className={rowClass}
         aria-pressed={isPicking ? isPicked : undefined}
+        disabled={isPicking && !isPickable}
+        title={isPicking && !isPickable ? KEPT_BY_AGENT : undefined}
         onClick={() => (isPicking ? onToggle(session.filePath) : select(session.filePath))}
       >
         <span className="session-title">
@@ -104,16 +110,18 @@ const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, 
       </button>
       {!isPicking && (
         <div className="session-actions">
-          <ContinueButton session={session} />
-          <button
-            type="button"
-            className="icon-button icon-button-small hover-positive"
-            title="Resume this session in a terminal"
-            onClick={() => void resumeSession(session)}
-          >
-            <Play size={14} />
-          </button>
-          {session.provider !== 'opencode' && (
+          {abilities.canContinue && <ContinueButton session={session} />}
+          {abilities.resumeCommand !== null && (
+            <button
+              type="button"
+              className="icon-button icon-button-small hover-positive"
+              title={`Resume this session in a terminal: ${abilities.resumeCommand}`}
+              onClick={() => resumeSession(session)}
+            >
+              <Play size={14} />
+            </button>
+          )}
+          {abilities.canDelete && (
             <button
               type="button"
               className="icon-button icon-button-small hover-danger"
@@ -293,7 +301,7 @@ export function HistoryPanel() {
   const shownSessions: SessionSummary[] = searchHits ?? visibleSessions
   const emptyText = isTeamOnly
     ? 'No team member conversations here.'
-    : 'No sessions found yet. History shows Claude, Codex and OpenCode conversations, the ones O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
+    : 'No sessions found yet. History shows Claude, Codex, OpenCode, Kilo, Pi, omp and Freebuff conversations, the ones O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
 
   return (
     <div className="panel-content">
@@ -312,13 +320,13 @@ export function HistoryPanel() {
       </PanelHeader>
       <SearchBox />
       {searchHits === null && totalSessions > 0 && (
-        <p className="history-total" title="Every Claude, Codex and OpenCode conversation on this computer, also the ones not shown yet">
+        <p className="history-total" title="Every conversation O-BROS can read on this computer, also the ones not shown yet">
           {totalSessions.toLocaleString()} {totalSessions === 1 ? 'conversation' : 'conversations'} · {formatBytes(totalBytes)} on disk
         </p>
       )}
       {isPicking && (
         <SelectionBar
-          shown={shownSessions}
+          shown={shownSessions.filter((session) => session.abilities.canDelete)}
           pickedPaths={pickedSet}
           hasMore={searchHits === null && totalSessions > sessions.length}
           onPick={setPickedPaths}

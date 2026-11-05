@@ -1,12 +1,12 @@
 import { create } from 'zustand'
-import type { ProviderId } from '../../shared/types'
+import type { HistoryAgent } from '../../shared/types'
 
 export interface ContinueRequest {
   sessionFilePath: string
   sessionId: string | null
   title: string
   folder: string | null
-  provider: ProviderId
+  provider: HistoryAgent
 }
 
 interface ContinueDialogState {
