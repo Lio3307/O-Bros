@@ -8,7 +8,9 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/shell.css'
 import './styles/motion.css'
+import { reachStartupStep } from './startup/startupProgress'
 
+reachStartupStep('Opening your workspace…', 75, 98)
 installDiagnostics()
 
 const rootElement = document.getElementById('root')

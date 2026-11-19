@@ -42,6 +42,7 @@ import { restoreSavedSession, startSessionPersistence } from './state/sessionPer
 import { offerSkillUpdates } from './features/team/skillUpdateNotice'
 import { startAutomaticUpdates } from './features/settings/update/automaticUpdates'
 import { toast } from './state/toastStore'
+import { finishStartup } from './startup/startupProgress'
 
 const USAGE_REFRESH_MS = 5 * 60_000
 const COMMANDS_RESCAN_AFTER_MS = 30_000
@@ -56,6 +57,7 @@ function useStartupData(): void {
 
   useEffect(() => {
     restoreSavedSession()
+    finishStartup()
     const stopPersistence = startSessionPersistence()
     const stopPaneAgentTracking = startPaneAgentTracking()
     const stopProjectTabSync = startProjectTabSync()

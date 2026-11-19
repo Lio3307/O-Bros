@@ -4,6 +4,7 @@ import { useSurfaceAlpha } from '../state/appearanceStore'
 import { useActiveColorTheme } from '../state/colorThemeStore'
 import type { AppColors } from '../theme/colorThemes'
 import { appColorsOf, dangerFillOf, isDarkTheme } from '../theme/themeDerivation'
+import { rememberStartupColors } from '../startup/startupColors'
 
 const STYLE_ID = 'o-bros-theme'
 const CLEAR_COLOR = '#00000000'
@@ -55,6 +56,10 @@ export function AppTheme() {
     themeStyleElement().textContent = themeRuleOf(colors, isDark)
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
   }, [colors, isDark])
+
+  useEffect(() => {
+    rememberStartupColors({ background: colors.terminal, text: colors.text, muted: colors.muted, accent: colors.accent, track: colors.border })
+  }, [colors])
 
   useEffect(() => {
     void window.api.appearance

@@ -2,18 +2,19 @@ import { BrowserWindow, ipcMain } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
 import { chooseWallpaper, loadWallpaper, removeWallpaper } from '../services/appearance/wallpaper'
 import { paintWindow } from '../window'
-import { isHexColor } from '../../shared/hexColor'
-import { isRecord } from '../../shared/isRecord'
+import { parseWindowColors, saveWindowColors } from '../windowColors'
 import { readWarpThemes } from '../services/appearance/warpThemes'
 
 export function registerAppearanceIpc(): void {
   ipcMain.handle(IpcChannel.appearanceLoadWallpaper, () => loadWallpaper())
   ipcMain.handle(IpcChannel.appearanceChooseWallpaper, (event) => chooseWallpaper(BrowserWindow.fromWebContents(event.sender)))
   ipcMain.handle(IpcChannel.appearanceRemoveWallpaper, () => removeWallpaper())
-  ipcMain.handle(IpcChannel.appearanceSetWindowColors, (event, colors: unknown) => {
+  ipcMain.handle(IpcChannel.appearanceSetWindowColors, (event, value: unknown) => {
     const window = BrowserWindow.fromWebContents(event.sender)
-    if (window !== null && isRecord(colors) && isHexColor(colors.window) && isHexColor(colors.titleBar) && isHexColor(colors.symbols)) {
-      paintWindow(window, { window: colors.window, titleBar: colors.titleBar, symbols: colors.symbols })
+    const colors = parseWindowColors(value)
+    if (window !== null && colors !== null) {
+      paintWindow(window, colors)
+      saveWindowColors(colors)
     }
   })
   ipcMain.handle(IpcChannel.appearanceReadWarpThemes, () => readWarpThemes())
