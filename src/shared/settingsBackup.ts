@@ -10,6 +10,7 @@ export const BACKUP_SETTING_KEYS = [
   'importedThemes',
   'editorSettings',
   'shortcuts',
+  'editorShortcuts',
   'agentLaunchers',
   'customProviders',
   'shownAgents',

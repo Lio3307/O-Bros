@@ -1,3 +1,5 @@
+import { isRecord } from './isRecord'
+
 export const SHORTCUT_ACTIONS = [
   'newTerminal',
   'splitRight',
@@ -169,7 +171,7 @@ export function formatShortcut(shortcut: Shortcut, isMac: boolean): string {
   return parts.join('+')
 }
 
-function isShortcut(value: unknown): value is Shortcut {
+export function isShortcut(value: unknown): value is Shortcut {
   if (typeof value !== 'object' || value === null) {
     return false
   }
@@ -183,20 +185,24 @@ function isShortcut(value: unknown): value is Shortcut {
   )
 }
 
-export function parseShortcuts(raw: string | null): ShortcutMap {
-  const shortcuts: ShortcutMap = { ...DEFAULT_SHORTCUTS }
+export function parseShortcutMap<Action extends string>(
+  raw: string | null,
+  actions: readonly Action[],
+  defaults: Record<Action, Shortcut>,
+  isAllowed: (shortcut: Shortcut) => boolean
+): Record<Action, Shortcut> {
+  const shortcuts = { ...defaults }
   if (raw === null) {
     return shortcuts
   }
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed !== 'object' || parsed === null) {
+    const saved: unknown = JSON.parse(raw)
+    if (!isRecord(saved)) {
       return shortcuts
     }
-    const saved = parsed as Record<string, unknown>
-    for (const action of SHORTCUT_ACTIONS) {
+    for (const action of actions) {
       const candidate = saved[action]
-      if (isShortcut(candidate) && hasCommandModifier(candidate)) {
+      if (isShortcut(candidate) && isAllowed(candidate)) {
         shortcuts[action] = candidate
       }
     }
@@ -204,4 +210,8 @@ export function parseShortcuts(raw: string | null): ShortcutMap {
   } catch {
     return shortcuts
   }
+}
+
+export function parseShortcuts(raw: string | null): ShortcutMap {
+  return parseShortcutMap(raw, SHORTCUT_ACTIONS, DEFAULT_SHORTCUTS, hasCommandModifier)
 }

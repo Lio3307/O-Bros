@@ -136,6 +136,19 @@ If `npm install` leaves Electron without its binary, run `node node_modules/elec
 | `Ctrl+Shift+P` | Command palette: search and run any action |
 | `F2` / `Del` | Rename / delete the selected item in the file tree |
 
+**In the code editor** (like VS Code; they win over the shortcuts above while you type in a file, and you can change them in Settings, Shortcuts, Code editor):
+
+| Keys | Action |
+|---|---|
+| `Ctrl+Shift+D` | Select every match of the word under the cursor, to change them all at once |
+| `Ctrl+D` | Add the next match to the selection |
+| `F2` | Rename the name everywhere it is used (with a language server), otherwise select every match |
+| `F12` / `Shift+F12` | Go to definition / find all uses (with a language server) |
+| `Ctrl+F` / `Ctrl+G` | Find and replace / go to line |
+| `Ctrl+L` / `Ctrl+/` / `Ctrl+Shift+K` | Select line / comment line / delete line |
+| `Alt+Up` / `Alt+Down` | Move the line up / down (`Shift+Alt` copies it) |
+| `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Add a cursor above / below |
+
 ## Documentation
 
 | Document | For |

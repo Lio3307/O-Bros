@@ -16,6 +16,7 @@ import {
   lineNumbers,
   rectangularSelection
 } from '@codemirror/view'
+import { withoutUserChosenKeys } from './editorShortcuts'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const CHEVRON_PATH = 'm9 18 6-6-6-6'
@@ -76,5 +77,5 @@ export const editorSetup: Extension = [
   crosshairCursor(),
   highlightActiveLine(),
   highlightSelectionMatches(),
-  keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap])
+  keymap.of(withoutUserChosenKeys([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap]))
 ]

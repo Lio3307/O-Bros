@@ -16,7 +16,8 @@ import { Notice } from '../../ui/Notice'
 import { LoadingText } from '../../ui/LoadingText'
 import { autoSaveExtension } from './autoSaveExtension'
 import { followDiskChanges, isFromDisk, showDiskText } from './diskSync'
-import { selectAllOccurrences } from './selectAllOccurrences'
+import { editorShortcutsCompartment, editorShortcutsExtension } from './editorShortcuts'
+import { useShortcutsStore } from '../../state/shortcutsStore'
 import { getSavedEditorState, saveEditorState } from './editorSessions'
 import { colorThemeCompartment, colorThemeExtension, editorLayoutTheme } from './editorTheme'
 import { editorMotionTheme } from './editorMotion'
@@ -134,10 +135,6 @@ async function buildEditorState(tabId: string, filePath: string): Promise<Editor
         void formatWithNotice(view, filePath, language)
         return true
       }
-    },
-    {
-      key: 'F2',
-      run: selectAllOccurrences
     }
   ])
 
@@ -154,6 +151,7 @@ async function buildEditorState(tabId: string, filePath: string): Promise<Editor
     extensions: [
       vimCompartment.of(vimExtension(useEditorSettingsStore.getState().vimMode)),
       cursorCompartment.of(cursorExtension(useEditorSettingsStore.getState())),
+      editorShortcutsCompartment.of(editorShortcutsExtension(useShortcutsStore.getState().editorShortcuts)),
       editorSetup,
       editorLayoutTheme,
       editorMotionTheme,
@@ -196,6 +194,7 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
   const isMissing = useMissingFilesStore((state) => state.paths.includes(filePath))
   const colorTheme = useActiveColorTheme()
   const isVimMode = useEditorSettingsStore((state) => state.vimMode)
+  const editorShortcuts = useShortcutsStore((state) => state.editorShortcuts)
   const cursorShape = useEditorSettingsStore((state) => state.cursorShape)
   const cursorColor = useEditorSettingsStore((state) => state.cursorColor)
   const cursorBlinks = useEditorSettingsStore((state) => state.cursorBlinks)
@@ -234,6 +233,10 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
   useEffect(() => {
     viewRef.current?.dispatch({ effects: vimCompartment.reconfigure(vimExtension(isVimMode)) })
   }, [isVimMode])
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: editorShortcutsCompartment.reconfigure(editorShortcutsExtension(editorShortcuts)) })
+  }, [editorShortcuts])
 
   useEffect(() => {
     const cursor = cursorExtension({ cursorShape, cursorColor, cursorBlinks, cursorGlides, vimMode: isVimMode })
@@ -293,7 +296,8 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
         effects: [
           colorThemeCompartment.reconfigure(currentColorThemeExtension()),
           vimCompartment.reconfigure(vimExtension(useEditorSettingsStore.getState().vimMode)),
-          cursorCompartment.reconfigure(cursorExtension(useEditorSettingsStore.getState()))
+          cursorCompartment.reconfigure(cursorExtension(useEditorSettingsStore.getState())),
+          editorShortcutsCompartment.reconfigure(editorShortcutsExtension(useShortcutsStore.getState().editorShortcuts))
         ]
       })
       viewRef.current = view

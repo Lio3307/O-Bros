@@ -1,13 +1,22 @@
 import { useEffect } from 'react'
-import { findShortcutAction } from '../../../shared/shortcuts'
+import { isEditorShortcut } from '../../../shared/editorShortcuts'
+import { findShortcutAction, shortcutFromEvent } from '../../../shared/shortcuts'
 import { useShortcutsStore } from '../../state/shortcutsStore'
 import { REPEATING_ACTIONS, SHORTCUT_ACTIONS } from './shortcutActions'
+
+const EDITOR_SELECTOR = '.cm-editor'
+
+function isForTheEditor(event: KeyboardEvent): boolean {
+  const pressed = shortcutFromEvent(event)
+  const isInEditor = event.target instanceof Element && event.target.closest(EDITOR_SELECTOR) !== null
+  return isInEditor && pressed !== null && isEditorShortcut(useShortcutsStore.getState().editorShortcuts, pressed)
+}
 
 export function useWorkspaceShortcuts(): void {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
       const { shortcuts, isRecording } = useShortcutsStore.getState()
-      if (isRecording) {
+      if (isRecording || isForTheEditor(event)) {
         return
       }
       const action = findShortcutAction(shortcuts, event)

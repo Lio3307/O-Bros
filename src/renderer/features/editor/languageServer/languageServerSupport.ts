@@ -9,6 +9,7 @@ import {
 } from '@codemirror/lsp-client'
 import { Compartment, type Extension } from '@codemirror/state'
 import { keymap, type EditorView } from '@codemirror/view'
+import { withoutUserChosenKeys } from '../editorShortcuts'
 import { filePathToUri } from '../../../../shared/fileUri'
 import { lspLanguageIdOf, type LanguageServerSession } from '../../../../shared/languageServers'
 import { useLanguageServerStore } from '../../../state/languageServerStore'
@@ -58,7 +59,7 @@ function clientFor(session: LanguageServerSession): LSPClient {
       hoverTooltips(),
       signatureHelp(),
       serverDiagnosticsBridge,
-      keymap.of([...jumpToDefinitionKeymap, ...findReferencesKeymap, ...signatureKeymap])
+      keymap.of(withoutUserChosenKeys([...jumpToDefinitionKeymap, ...findReferencesKeymap, ...signatureKeymap]))
     ]
   })
   client.connect(ipcTransport(session.sessionId))
