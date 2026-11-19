@@ -102,6 +102,14 @@ describe('settledActiveTabId', () => {
     expect(settledActiveTabId(tabs, 'a1', FOLDER_B, null)).toBe('b1')
   })
 
+  it('does not jump into a terminal of a subfolder when the folder is clicked', () => {
+    const nested = [terminalTab('elsewhere', FOLDER_B), terminalTab('deep', `${FOLDER_A}\\child`)]
+    expect(settledActiveTabId(nested, 'elsewhere', FOLDER_A, null)).toBeNull()
+    expect(settledActiveTabId(nested, 'elsewhere', FOLDER_A, 'deep')).toBeNull()
+    expect(settledActiveTabId(nested, 'deep', FOLDER_A, null)).toBe('deep')
+    expect(settledActiveTabId([...nested, terminalTab('own', 'E:/Repo/a/')], 'elsewhere', FOLDER_A, 'deep')).toBe('own')
+  })
+
   it('returns null when the project has no tabs', () => {
     expect(settledActiveTabId([terminalTab('a1', FOLDER_A)], 'a1', FOLDER_B, null)).toBeNull()
   })

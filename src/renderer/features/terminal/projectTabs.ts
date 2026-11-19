@@ -1,5 +1,5 @@
 import { closestProject } from '../../../shared/closestProject'
-import { isPathInside } from '../../../shared/paths'
+import { comparablePath, isPathInside } from '../../../shared/paths'
 import { useProjectsStore } from '../../state/projectsStore'
 import type { WorkspaceTab } from '../../state/workspaceStore'
 
@@ -30,6 +30,13 @@ export function neighbourTabId(remainingTabs: WorkspaceTab[], closedIndex: numbe
   return neighbour?.id ?? null
 }
 
+function livesRightIn(tab: WorkspaceTab, projectPath: string | null): boolean {
+  if (projectPath === null || tab.kind === 'file' || tab.cwd === null) {
+    return true
+  }
+  return comparablePath(tab.cwd, true) === comparablePath(projectPath, true)
+}
+
 export function settledActiveTabId(
   tabs: WorkspaceTab[],
   activeTabId: string | null,
@@ -37,12 +44,10 @@ export function settledActiveTabId(
   preferredTabId: string | null
 ): string | null {
   const projectTabs = tabsOfProject(tabs, projectPath)
-  const isShown = (tabId: string | null): boolean => projectTabs.some((tab) => tab.id === tabId)
-  if (isShown(activeTabId)) {
+  if (projectTabs.some((tab) => tab.id === activeTabId)) {
     return activeTabId
   }
-  if (isShown(preferredTabId)) {
-    return preferredTabId
-  }
-  return projectTabs[0]?.id ?? null
+  const ownTabs = projectTabs.filter((tab) => livesRightIn(tab, projectPath))
+  const preferred = ownTabs.find((tab) => tab.id === preferredTabId)
+  return (preferred ?? ownTabs[0])?.id ?? null
 }

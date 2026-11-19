@@ -83,9 +83,9 @@ export function TerminalWorkspace({ isVisible }: TerminalWorkspaceProps) {
       <TabBar />
       <div className="workspace-content" ref={contentRef}>
         {!isMemberShown && projectTabs.length === 0 && hasNoFolders && <FirstRunState />}
-        {!isMemberShown && projectTabs.length === 0 && !hasNoFolders && (
+        {!isMemberShown && activeTabId === null && !(projectTabs.length === 0 && hasNoFolders) && (
           <div className="empty-state">
-            <p>No terminal is open in this project.</p>
+            <p>{projectTabs.length === 0 ? 'No terminal is open in this project.' : 'No terminal is open right in this folder. Terminals in its subfolders are in the tabs above.'}</p>
             <Button variant="primary" onClick={() => openTerminal(null)}>
               New terminal
             </Button>

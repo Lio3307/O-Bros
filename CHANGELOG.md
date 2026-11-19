@@ -35,6 +35,7 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Fixed
 
+- **Clicking a folder no longer jumps into a terminal of one of its subfolders.** If the only terminal under a folder was opened (or `cd`'d) into a deeper folder, selecting the folder used to open that terminal by itself. Now O-BROS only opens a terminal by itself when it runs right in that folder. Otherwise it shows New terminal, and the subfolder's terminals stay one click away in the tab row.
 - **Changes made outside O-BROS are noticed.** An open file that is deleted or moved in your file explorer or by another program gets a crossed-out tab and a notice with Save again and Close tab. Saving, including auto-save, no longer brings it back by accident. A selected folder that is renamed, moved or deleted outside O-BROS goes back to its project instead of pointing at a folder that is gone.
 - History selection no longer says "50 of 50" and "Delete all 50" when older conversations are not loaded yet. It now says "50 selected" and "Delete 50".
 - **wot behaves the same whichever O-BROS you use.** The development build and an installed O-BROS share the skill folders, so one could leave instructions the other's wot command did not understand. The skill (3.0.0) is now short and tells the agent to run `wot guide`, which prints the instructions that ship with the wot in that terminal. With an older O-BROS that has no `wot guide`, the skill falls back to the commands every version has.
