@@ -44,6 +44,38 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 - **Resource Manager.** See how much memory and CPU each terminal and the app use.
 - **Storage and memory.** One settings page that shows what is safe to clear (app cache, leftover temp files, terminal history, recent files) and clears it with a button.
 
+## Which agents each feature supports
+
+Terminals, the team of agents (wot), notifications and the agent monitor work with any agent CLI you have installed. A few features need to read an agent's own files, so they work only with the agents below.
+
+| Agent | History: read and search | Resume | Delete from History | Continue in another agent | Universal history copy | Account switching and usage |
+|---|---|---|---|---|---|---|
+| Claude Code | yes | yes | yes | yes | yes | yes |
+| Codex | yes | yes | yes | yes | yes | yes |
+| OpenCode | yes | yes | no, delete it in OpenCode | no | no | no |
+| Kilo | yes | yes | no, delete it in Kilo | no | no | no |
+| Pi | yes | yes | yes | yes | yes | no |
+| oh-my-pi (omp) | yes | yes | yes | yes | yes | no |
+| Freebuff | yes | no, use `/history` in Freebuff | no | yes | yes | no |
+| Gemini CLI | no | continues the latest one after a restart | no | no | no | no |
+| Any other agent | no, it keeps its own history | no | no | no | no | no |
+
+Where each agent saves its conversations:
+
+| Agent | Folder or file |
+|---|---|
+| Claude Code | `~/.claude/projects` (and `~/.claude-N` for extra accounts) |
+| Codex | `~/.codex/sessions` (and `~/.codex-N`) |
+| OpenCode | `~/.local/share/opencode/opencode.db` |
+| Kilo | `~/.local/share/kilo/kilo.db`, or `KILO_DB` |
+| Pi | `~/.pi/agent/sessions`, or `PI_CODING_AGENT_DIR` |
+| oh-my-pi (omp) | `~/.omp/agent/sessions` |
+| Freebuff | `~/.config/manicode/projects/<folder>/chats`, or `FREEBUFF_CONFIG_DIR` |
+
+O-BROS only reads these. It never changes an agent's database, and Delete moves a conversation file to the Recycle Bin or Trash. Kilo, Pi, omp and Freebuff were added from their documentation and source; if one of them saves somewhere else on your computer, please open an issue.
+
+To add an agent, see the `TranscriptFormat` and `HistoryReader` files in `src/main/services/sessions` and its flags in `resources/agents/agent-sessions.json`.
+
 ## Download
 
 Installers for Windows, macOS and Linux are attached to each version on the [Releases page](https://github.com/Lio3307/O-Bros/releases). Updates are checked only when you press the button in Settings → About and updates, and **Restart and install** reopens the app by itself; anything still running in a terminal stops, and your tabs come back in the same folders. Uninstalling removes the program but keeps your settings, so a reinstall keeps your setup. Settings → Storage and memory shows every folder o-bros uses.
@@ -121,7 +153,7 @@ If `npm install` leaves Electron without its binary, run `node node_modules/elec
 O-BROS has no account, no analytics, no crash reporting and no server of its own. Nothing about you, your projects or your conversations is sent to the people who make O-BROS.
 
 - **What leaves your computer**, and only to the service it belongs to: your own Claude and Codex logins go to Anthropic and OpenAI to read your plan usage, an OpenRouter key (if you have one) goes to OpenRouter for its balance, a custom provider's key goes to the address you entered when you press **Test connection**, `git` talks to your own remotes, and O-BROS asks GitHub whether a new version exists and downloads the public list of agents and their logos.
-- **What stays on your computer**: your settings, open tabs and window size, a short activity log, copies of your Claude and Codex conversations (the universal history, so they can be resumed), images you paste into a terminal (deleted after 7 days), the app log, and API keys you paste for custom providers, which are encrypted with your system's protection.
+- **What stays on your computer**: your settings, open tabs and window size, a short activity log, copies of your Claude, Codex, Pi, omp and Freebuff conversations (the universal history, so they can be resumed), images you paste into a terminal (deleted after 7 days), the app log, and API keys you paste for custom providers, which are encrypted with your system's protection.
 - **What O-BROS never does**: it never asks for or stores your password, never copies or rewrites your agents' login files, never sends a login anywhere except the provider that issued it, and never logs one.
 
 Uninstalling leaves O-BROS's data folder in place, so your settings come back if you reinstall. Delete it yourself to remove everything. Every file and every connection is listed in [Privacy and security](docs/PRIVACY-AND-SECURITY.md).
