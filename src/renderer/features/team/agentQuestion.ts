@@ -43,9 +43,7 @@ export async function askInTime(options: ConfirmOptions, notificationTitle: stri
   let timer: ReturnType<typeof setTimeout> | null = null
   const timedOut = new Promise<boolean>((resolve) => {
     timer = setTimeout(() => {
-      if (useConfirmStore.getState().options === options) {
-        useConfirmStore.getState().answer(false)
-      }
+      useConfirmStore.getState().withdraw(options)
       resolve(false)
     }, ANSWER_WITHIN_MS)
   })

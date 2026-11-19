@@ -9,20 +9,11 @@ import { useTerminalSettingsStore } from '../../state/terminalSettingsStore'
 import { useWorkspaceStore, type TerminalPaneInfo, type TerminalTab } from '../../state/workspaceStore'
 import { isAgentPane } from './agentStatusTracking'
 import { findTabOfPane, goToPane } from './goToPane'
+import { showGroupedNotice } from './noticeGrouping'
 
 function isUserWatching(tab: TerminalTab): boolean {
   const isTabShown = useWorkspaceStore.getState().activeTabId === tab.id && useLayoutStore.getState().section === 'projects'
   return isTabShown && document.hasFocus()
-}
-
-
-function showSystemNotification(paneId: string, title: string, body: string): void {
-  try {
-    const notification = new Notification(title, { body })
-    notification.onclick = () => goToPane(paneId)
-  } catch {
-    return
-  }
 }
 
 function agentLabelOfPane(pane: TerminalPaneInfo): string | null {
@@ -46,6 +37,6 @@ export function announceForPane(paneId: string, notice: PaneNotice): void {
   useAttentionStore.getState().mark(tab.id)
   if (useTerminalSettingsStore.getState().notifyWhenFinished) {
     const { title, body } = describeForPane(tab, paneId, notice)
-    showSystemNotification(paneId, title, body)
+    showGroupedNotice({ title, body, open: () => goToPane(paneId) })
   }
 }

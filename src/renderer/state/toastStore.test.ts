@@ -19,6 +19,15 @@ describe('toasts', () => {
     ])
   })
 
+  it('makes room by removing a notice without a button first', () => {
+    vi.useFakeTimers()
+    toast.info('Has a button', { label: 'Undo', run: () => undefined })
+    for (const message of ['One', 'Two', 'Three', 'Four']) {
+      toast.success(message)
+    }
+    expect(useToastStore.getState().toasts.map((item) => item.message)).toEqual(['Has a button', 'Two', 'Three', 'Four'])
+  })
+
   it('keeps a notice with a button until it is closed', () => {
     vi.useFakeTimers()
     toast.info('Stays', { label: 'Do it', run: () => undefined })

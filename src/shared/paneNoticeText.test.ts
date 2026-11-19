@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describePaneNotice } from './paneNoticeText'
+import { describeNoticeGroup, describePaneNotice } from './paneNoticeText'
 
 describe('describePaneNotice', () => {
   it('names who finished in the title and where in the body', () => {
@@ -25,5 +25,12 @@ describe('describePaneNotice', () => {
     expect(describePaneNotice('asking', source).title).toBe('Gemini is asking you a question: Terminal 2')
     expect(describePaneNotice('finished', { ...source, agentLabel: null }).title).toBe('Command finished: Terminal 2')
     expect(describePaneNotice('finished', source).body).not.toContain('Terminal 2')
+  })
+
+  it('lists up to three notices of a group and counts the rest', () => {
+    expect(describeNoticeGroup(['Gemini finished its reply'])).toEqual({ title: '1 more terminal needs you', body: 'Gemini finished its reply' })
+    const group = describeNoticeGroup(['A', 'B', 'C', 'D', 'E'])
+    expect(group.title).toBe('5 more terminals need you')
+    expect(group.body).toBe('A\nB\nC\nand 2 more')
   })
 })

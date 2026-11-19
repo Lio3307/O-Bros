@@ -74,3 +74,8 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+.confirm-waiting {
+  margin: 0;
+  color: var(--color-warning);
+}

@@ -6,6 +6,7 @@ import { useTeamStore } from '../../state/teamStore'
 import { toast } from '../../state/toastStore'
 import { useTerminalSettingsStore } from '../../state/terminalSettingsStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
+import { showGroupedNotice } from '../terminal/noticeGrouping'
 import { readTerminalText } from '../terminal/terminalRegistry'
 import { confirmAgentGit } from './confirmAgentGit'
 import { confirmAgentHost } from './confirmAgentHost'
@@ -33,17 +34,14 @@ function isWatchingMember(member: TeamMember): boolean {
 }
 
 function notifyWaiting(member: TeamMember): void {
-  try {
-    const notification = new Notification(`Team member "${member.name}" is waiting`, {
-      body: 'It is asking a question. Click to see it.'
-    })
-    notification.onclick = () => {
+  showGroupedNotice({
+    title: `Team member "${member.name}" is waiting`,
+    body: 'It is asking a question. Click to see it.',
+    open: () => {
       window.focus()
       openTeamMember(member)
     }
-  } catch {
-    return
-  }
+  })
 }
 
 function receiveMembers(members: TeamMember[]): void {

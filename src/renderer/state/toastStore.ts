@@ -22,6 +22,14 @@ const VISIBLE_MS: Record<ToastKind, number> = {
 }
 const MAX_VISIBLE_TOASTS = 4
 
+function withRoomFor(toasts: Toast[]): Toast[] {
+  if (toasts.length < MAX_VISIBLE_TOASTS) {
+    return toasts
+  }
+  const leaving = toasts.find((shown) => shown.action === null) ?? toasts[0]
+  return toasts.filter((shown) => shown !== leaving)
+}
+
 interface ToastState {
   toasts: Toast[]
   show: (kind: ToastKind, message: string, action?: ToastAction) => void
@@ -37,7 +45,7 @@ export const useToastStore = create<ToastState>()((set, get) => ({
       return
     }
     const toast: Toast = { id: crypto.randomUUID(), kind, message, action: action ?? null }
-    set({ toasts: [...get().toasts, toast].slice(-MAX_VISIBLE_TOASTS) })
+    set({ toasts: [...withRoomFor(get().toasts), toast] })
     if (action === undefined) {
       setTimeout(() => get().dismiss(toast.id), VISIBLE_MS[kind])
     }
