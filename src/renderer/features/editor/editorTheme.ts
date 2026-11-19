@@ -51,8 +51,19 @@ export function colorThemeExtension(theme: ColorTheme): Extension {
   return [editorChrome(theme), codeHighlighting(theme), indentGuides(theme)]
 }
 
+const WARNING_MARKER =
+  '<path fill="#fe8" stroke="#fd7" stroke-width="6" stroke-linejoin="round" d="M20 6L37 35L3 35Z"/>' +
+  '<path d="M20 15V25" stroke="#000" stroke-width="4" stroke-linecap="round"/>' +
+  '<circle cx="20" cy="30.5" r="2.4" fill="#000"/>'
+
+function gutterIcon(shapes: string): string {
+  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">' + shapes + '</svg>'
+  return "url('data:image/svg+xml," + encodeURIComponent(image) + "')"
+}
+
 export const editorLayoutTheme = EditorView.theme(
   {
+    '.cm-lint-marker-warning': { content: gutterIcon(WARNING_MARKER) },
     '.cm-tooltip': {
       backgroundColor: 'var(--color-popover)',
       color: 'var(--color-text)',
