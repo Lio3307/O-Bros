@@ -57,12 +57,13 @@ let commandNumber = 0
 async function run(command: string): Promise<string> {
   commandNumber += 1
   const fileName = `proof-${commandNumber}.txt`
-  const finishedMark = isWindows ? `; Add-Content ${fileName} WOT_COMMAND_ENDED` : `; echo WOT_COMMAND_ENDED >> ${fileName}`
+  const doneFile = `done-${commandNumber}.txt`
+  const finishedMark = isWindows ? `; 'done' | Out-File -Encoding ascii ${doneFile}` : `; echo done > ${doneFile}`
   const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
   await terminalInput.focus()
   await app.window.keyboard.type(savedOutput(command, fileName) + finishedMark)
   await app.window.keyboard.press('Enter')
-  await expect.poll(() => readProof(fileName), { timeout: 60_000 }).toContain('WOT_COMMAND_ENDED')
+  await expect.poll(() => readProof(doneFile), { timeout: 60_000 }).not.toBe('')
   return readProof(fileName)
 }
 
