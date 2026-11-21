@@ -1,5 +1,5 @@
 import type { TeamMemberState } from './types'
-import { looksLikeStillWorking, looksLikeWaitingForInput } from './waitingPrompt'
+import { looksLikeAwaitingApproval, looksLikeStillWorking, looksLikeWaitingForInput } from './waitingPrompt'
 
 export type AgentStatus = 'starting' | 'working' | 'asking' | 'done' | 'ready'
 
@@ -100,11 +100,12 @@ export function agentStatusOf(activity: AgentActivity, screen: string, now: numb
     return 'starting'
   }
   const quietMs = now - Math.max(activity.lastOutputAt ?? activity.startedAt, activity.lastSubmitAt ?? 0)
+  const hasQuestion = unansweredQuestions(screen, activity.answeredLines).length > 0
+  if (hasQuestion && (quietMs >= ASKING_AFTER_QUIET_MS || looksLikeAwaitingApproval(screen))) {
+    return 'asking'
+  }
   if (quietMs < ASKING_AFTER_QUIET_MS) {
     return 'working'
-  }
-  if (unansweredQuestions(screen, activity.answeredLines).length > 0) {
-    return 'asking'
   }
   if (quietMs < DONE_AFTER_QUIET_MS || looksLikeStillWorking(screen)) {
     return 'working'

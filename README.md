@@ -46,7 +46,22 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 
 ## Which agents each feature supports
 
-Terminals, the team of agents (wot), notifications and the agent monitor work with any agent CLI you have installed. A few features need to read an agent's own files, so they work only with the agents below.
+**In short:** terminals, the team of agents (wot), the agent monitor and the working / done / asking signs work with **any** agent CLI. **History, Resume, Delete, Continue in another agent and the universal history copy** work only with the agents in the first table below. **Account switching and plan usage** work only with **Claude Code and Codex**.
+
+**Signs and notifications.** O-BROS reads the last lines of each agent's screen. The tab icon spins while the agent works, shows a check when it is done, and shows a **?** when it asks you something, such as approving a command or an edit. When you are not looking at that tab you also get a Windows notification (Settings → Terminal → Notify when finished). Plain commands that are not an agent notify too, when they ran for 8 seconds or more or ask a yes / no question.
+
+| Agent | Approval questions it recognises |
+|---|---|
+| Claude Code | `Do you want to proceed?`, `Do you want to make this edit…`, `Do you want to allow…`, `Esc to cancel` |
+| Codex | `Would you like to run the following command?`, `…make the following edits?`, `…grant these permissions?`, `Yes, proceed` |
+| Gemini CLI | `Apply this change?`, `Allow execution of…`, `Allow once`, also while its "Waiting for user confirmation" spinner moves |
+| OpenCode, Kilo | `Permission required`, `Allow once` |
+| Cline | `Approve tool call?`, `Waiting for approval` |
+| Any other agent or command | `(y/n)`, `[y/n]`, `(yes/no)`, `Press Enter to continue` and the phrases above |
+
+If your agent asks in other words, the tab shows a check instead of **?**; please open an issue with the exact text. The phrases are in `src/shared/waitingPrompt.ts`.
+
+**History and more** need to read an agent's own files, so they work only with these agents:
 
 | Agent | History: read and search | Resume | Delete from History | Continue in another agent | Universal history copy | Account switching and usage |
 |---|---|---|---|---|---|---|

@@ -39,6 +39,7 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Fixed
 
+- **The ? sign and the "asking" notification show when an agent needs your approval.** A second approval that looked the same as the one you just answered (common in Claude Code) showed as done; now it shows ? again. Gemini CLI approvals are seen even while its "Waiting for user confirmation" spinner moves, and the approval questions of Gemini CLI, Codex (edits and permissions), OpenCode, Kilo and Cline are recognised. The README lists the questions each agent is recognised by.
 - **Questions from several agents at once wait their turn.** When a second agent asked to run a command or a git action while you were answering the first, the first was refused without you choosing. Now they are asked one after another, and the dialog says how many more are waiting. Each still counts as no after 100 seconds.
 - **A notice with a button, such as Undo, is no longer pushed out by newer notices.** When more than four notices are on screen, the oldest one without a button goes first.
 - **Clicking a folder no longer jumps into a terminal of one of its subfolders.** If the only terminal under a folder was opened (or `cd`'d) into a deeper folder, selecting the folder used to open that terminal by itself. Now O-BROS only opens a terminal by itself when it runs right in that folder. Otherwise it shows New terminal, and the subfolder's terminals stay one click away in the tab row.

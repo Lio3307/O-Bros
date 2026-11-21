@@ -66,6 +66,26 @@ test('shows on the agent icon whether it is working, done or asking a question',
   await expect(tabIcon).toHaveClass(/agent-status-done/, { timeout: 15_000 })
 })
 
+const POWERSHELL_ERASE = (lines: number) => `$([char]27)[${lines}A$([char]27)[0J`
+const SAME_APPROVAL_TWICE = isWindows
+  ? `1..2 | % { Write-Host ('Do you want to ' + 'proceed?'); Write-Host '> 1. Yes'; $null = [Console]::ReadKey($true); Write-Host -NoNewline "${POWERSHELL_ERASE(2)}"; Write-Host 'Running'; Start-Sleep -Milliseconds 300; Write-Host -NoNewline "${POWERSHELL_ERASE(1)}" }`
+  : `for i in 1 2; do printf 'Do you want to %s\\n> 1. Yes\\n' proceed?; read -rs; printf '\\e[2A\\e[0JRunning\\n'; sleep 0.3; printf '\\e[1A\\e[0J'; done`
+
+test('shows the question sign again when the same approval comes back right after it was answered', async () => {
+  test.setTimeout(90_000)
+  await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
+  const tabIcon = app.window.locator('.tab .agent-status-icon').first()
+  await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
+  await app.window.waitForTimeout(SHELL_START_MS)
+
+  await typeLine(SAME_APPROVAL_TWICE)
+  await expect(tabIcon).toHaveClass(/agent-status-asking/, { timeout: 10_000 })
+  await app.window.keyboard.press('Enter')
+  await expect(tabIcon).not.toHaveClass(/agent-status-asking/, { timeout: 5000 })
+  await expect(tabIcon).toHaveClass(/agent-status-asking/, { timeout: 10_000 })
+  await app.window.keyboard.press('Enter')
+})
+
 test('puts the cursor in the terminal you switch to, and in the pane you used last in a split', async () => {
   test.setTimeout(90_000)
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()

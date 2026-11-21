@@ -23,7 +23,7 @@ import { useFileDropTarget } from '../files/useFileDropTarget'
 import { createFileLinkProvider } from './fileLinkProvider'
 import { openFileReference } from './openFileReference'
 import { forgetTerminalActivity, noteCommandStarted, noteTerminalInput, noteTerminalOutput } from './terminalActivityMonitor'
-import { noteAgentOutput, noteAgentTyping } from './agentStatusTracking'
+import { noteAgentOutput, noteAgentScreenChanged, noteAgentTyping } from './agentStatusTracking'
 import { forgetPtySize, sendPtySize } from './ptySizeSender'
 import { registerTerminal, unregisterTerminal } from './terminalRegistry'
 import { TerminalSearchBar } from './TerminalSearchBar'
@@ -125,7 +125,7 @@ export function TerminalView({ paneId, cwd, account, startCommand, startsAgent, 
     const stopRoutingOutput = routePaneOutput(paneId, {
       onOutput: (chunk) => {
         setIsStarting(false)
-        terminal.write(chunk)
+        terminal.write(chunk, () => noteAgentScreenChanged(paneId))
         noteTerminalOutput(paneId, chunk)
         noteAgentOutput(paneId)
       },

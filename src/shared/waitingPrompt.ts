@@ -3,6 +3,8 @@ const REPAINT_MATCH_LENGTH = 40
 const ESCAPE = '\u001b'
 const BELL = '\u0007'
 
+const AWAITING_PHRASES = ['waiting for user confirmation', 'waiting for approval']
+
 const WAITING_PHRASES = [
   'do you want to proceed',
   'do you want to make this edit',
@@ -15,7 +17,17 @@ const WAITING_PHRASES = [
   'press enter to continue',
   '(y/n)',
   '[y/n]',
-  '(yes/no)'
+  '(yes/no)',
+  'would you like to proceed',
+  'would you like to make the following edits',
+  'would you like to grant',
+  'approve app tool call',
+  'approve tool call',
+  'apply this change?',
+  'allow execution of',
+  'allow once',
+  'permission required',
+  ...AWAITING_PHRASES
 ]
 
 function isFinalByteOfSequence(character: string): boolean {
@@ -61,6 +73,11 @@ export function looksLikeWaitingForInput(tail: string): boolean {
 export function isRepaintOfQuestion(before: string, after: string): boolean {
   const ending = before.trimEnd().slice(-REPAINT_MATCH_LENGTH)
   return looksLikeWaitingForInput(before) && ending !== '' && after.trimEnd().endsWith(ending)
+}
+
+export function looksLikeAwaitingApproval(screen: string): boolean {
+  const lowered = screen.toLowerCase()
+  return AWAITING_PHRASES.some((phrase) => lowered.includes(phrase))
 }
 
 const WORKING_PHRASES = ['esc to interrupt']

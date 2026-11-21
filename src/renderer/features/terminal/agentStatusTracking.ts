@@ -77,6 +77,13 @@ export function noteAgentOutput(paneId: string): void {
   updateActivity(paneId, (activity) => withOutput(activity, Date.now()))
 }
 
+export function noteAgentScreenChanged(paneId: string): void {
+  const activity = activities.get(paneId)
+  if (activity !== undefined && activity.answeredLines.length > 0) {
+    activities.set(paneId, withScreen(activity, screenOf(paneId)))
+  }
+}
+
 export function noteAgentTyping(paneId: string, data: string): void {
   updateActivity(paneId, (activity) => withTyping(activity, data, isSubmit(data) ? screenOf(paneId) : '', Date.now()))
 }

@@ -63,6 +63,25 @@ describe('agentStatusOf', () => {
     expect(agentStatusOf(cleared, QUESTION, START + 40_000)).toBe('asking')
   })
 
+  it('asks while an approval waits behind a moving spinner', () => {
+    const geminiApproval = '⠏ Waiting for user confirmation...\nApply this change?\n● 1. Allow once\n  2. Allow for this session'
+    const spinning = outputEverySecond(sentTask(START + 20_000), START + 20_200, START + 30_000)
+    expect(agentStatusOf(spinning, geminiApproval, START + 30_200)).toBe('asking')
+  })
+
+  it('sees the approval questions of the installed agents', () => {
+    const quiet = withOutput(sentTask(START + 20_000), START + 21_000)
+    const approvals = [
+      'Would you like to make the following edits?\n› 1. Yes, proceed (y)',
+      'Allow execution of: npm?\n● 1. Allow once',
+      '△ Permission required\nAllow once   Allow always   Reject',
+      'Approve tool call?'
+    ]
+    for (const approval of approvals) {
+      expect(agentStatusOf(quiet, approval, START + 25_000)).toBe('asking')
+    }
+  })
+
   it('sees a question printed right after a resize or right after Enter', () => {
     const done = outputEverySecond(sentTask(START + 20_000), START + 20_200, START + 30_000)
     expect(agentStatusOf(withOutput(withResize(done, START + 40_000), START + 40_100), QUESTION, START + 45_000)).toBe('asking')
