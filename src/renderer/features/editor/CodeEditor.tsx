@@ -1,175 +1,32 @@
-import { askToConfirm } from '../../state/confirmStore'
-import { isFileMissing, useMissingFilesStore } from '../../state/missingFilesStore'
-import type { Extension } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { useEffect, useRef, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { lastPathSegment } from '../../../shared/paths'
-import { EditorState } from '@codemirror/state'
-import { EditorView, keymap } from '@codemirror/view'
-import { useEffect, useRef, useState } from 'react'
-import { isLanguageEnabled, useEditorSettingsStore } from '../../state/editorSettingsStore'
-import { activeColorTheme, useActiveColorTheme } from '../../state/colorThemeStore'
+import { useActiveColorTheme } from '../../state/colorThemeStore'
 import { useEditorNavigationStore } from '../../state/editorNavigationStore'
-import { toast } from '../../state/toastStore'
+import { useEditorSettingsStore } from '../../state/editorSettingsStore'
+import { useMissingFilesStore } from '../../state/missingFilesStore'
+import { useShortcutsStore } from '../../state/shortcutsStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
 import { Button } from '../../ui/Button'
-import { Notice } from '../../ui/Notice'
 import { LoadingText } from '../../ui/LoadingText'
-import { autoSaveExtension } from './autoSaveExtension'
-import { followDiskChanges, isFromDisk, showDiskText } from './diskSync'
-import { editorShortcutsCompartment, editorShortcutsExtension } from './editorShortcuts'
-import { useShortcutsStore } from '../../state/shortcutsStore'
-import { getSavedEditorState, saveEditorState } from './editorSessions'
-import { colorThemeCompartment, colorThemeExtension, editorLayoutTheme } from './editorTheme'
-import { editorMotionTheme } from './editorMotion'
-import { formatDocument } from './formatDocument'
-import { openDroppedFiles } from './openDroppedFiles'
-import { editorSetup } from './editorSetup'
-import { smartCompletion } from './smartCompletion'
-import { connectVimFileActions, vimCompartment, vimExtension } from './vimMode'
+import { Notice } from '../../ui/Notice'
+import { followDiskChanges, showDiskText } from './diskSync'
 import { cursorCompartment, cursorExtension } from './editorCursor'
-import { findLanguageForFile, type LanguageDefinition } from './languageRegistry'
-import { lintExtensionFor, lintNow } from './lintExtension'
-import {
-  attachLanguageServer,
-  detachLanguageServer,
-  languageServerCompartment,
-  prepareLanguageServer,
-  type PreparedServer
-} from './languageServer/languageServerSupport'
+import { isFileModified, saveFile, saveMissingFileAgain } from './editorFileActions'
+import { getSavedEditorState, saveEditorState } from './editorSessions'
+import { editorShortcutsCompartment, editorShortcutsExtension } from './editorShortcuts'
+import { buildEditorState, currentColorThemeExtension, currentSettingsEffects, enabledLanguageFor } from './editorStateBuilder'
+import { colorThemeCompartment } from './editorTheme'
+import type { LanguageDefinition } from './languageRegistry'
+import { lintNow } from './lintExtension'
+import { attachLanguageServer, detachLanguageServer, prepareLanguageServer, type PreparedServer } from './languageServer/languageServerSupport'
+import { connectVimFileActions, vimCompartment, vimExtension } from './vimMode'
 import './editor.css'
 
 interface CodeEditorProps {
   tabId: string
   filePath: string
-}
-
-function currentColorThemeExtension(): Extension {
-  return colorThemeExtension(activeColorTheme())
-}
-
-function enabledLanguageFor(filePath: string, firstLine: string): LanguageDefinition | null {
-  const language = findLanguageForFile(filePath, firstLine)
-  const settings = useEditorSettingsStore.getState()
-  return language !== null && isLanguageEnabled(settings, language.id) ? language : null
-}
-
-async function languageExtensionsFor(filePath: string, language: LanguageDefinition | null): Promise<Extension[]> {
-  if (language === null) {
-    return []
-  }
-  const extensions: Extension[] = [await language.load()]
-  if (language.canLint) {
-    extensions.push(lintExtensionFor(filePath))
-  }
-  return extensions
-}
-
-async function formatWithNotice(view: EditorView, filePath: string, language: LanguageDefinition | null): Promise<void> {
-  if (language === null || !language.canFormat) {
-    toast.warning('Formatting is not available for this file type.')
-    return
-  }
-  const outcome = await formatDocument(view, filePath)
-  if (outcome.kind === 'failed') {
-    toast.error('Could not format this file. It may contain a syntax error.')
-  }
-}
-
-function askToSaveAgain(filePath: string): Promise<boolean> {
-  return askToConfirm({
-    title: `Save "${lastPathSegment(filePath)}" again?`,
-    message: `It was deleted or moved outside O-BROS. Saving creates it again here:
-${filePath}`,
-    confirmLabel: 'Save again',
-    tone: 'warning'
-  })
-}
-
-async function saveFile(
-  view: EditorView,
-  tabId: string,
-  filePath: string,
-  language: LanguageDefinition | null,
-  isAutomatic: boolean
-): Promise<void> {
-  if (isFileMissing(filePath)) {
-    if (isAutomatic || !(await askToSaveAgain(filePath))) {
-      return
-    }
-  }
-  const wantsFormat = useEditorSettingsStore.getState().formatOnSave && language !== null && language.canFormat
-  if (wantsFormat && !isAutomatic) {
-    await formatWithNotice(view, filePath, language)
-  }
-  try {
-    await window.api.files.write(filePath, view.state.doc.toString())
-    useWorkspaceStore.getState().setFileModified(tabId, false)
-    void useMissingFilesStore.getState().check()
-    if (!isAutomatic) {
-      toast.success('Saved ' + lastPathSegment(filePath) + '.')
-    }
-    if (language !== null && language.canLint) {
-      lintNow(view)
-    }
-  } catch (error) {
-    toast.error(friendlyErrorMessage(error, 'Could not save this file.'))
-  }
-}
-
-async function buildEditorState(tabId: string, filePath: string): Promise<EditorState> {
-  const content = await window.api.files.read(filePath)
-  const language = enabledLanguageFor(filePath, content.split('\n', 1)[0])
-  const languageExtensions = await languageExtensionsFor(filePath, language)
-
-  const fileShortcuts = keymap.of([
-    {
-      key: 'Mod-s',
-      run: (view) => {
-        void saveFile(view, tabId, filePath, language, false)
-        return true
-      }
-    },
-    {
-      key: 'Shift-Alt-f',
-      run: (view) => {
-        void formatWithNotice(view, filePath, language)
-        return true
-      }
-    }
-  ])
-
-  const reportModification = EditorView.updateListener.of((update) => {
-    if (update.docChanged && !isFromDisk(update)) {
-      useWorkspaceStore.getState().setFileModified(tabId, true)
-    }
-  })
-
-  const autoSave = autoSaveExtension((view) => void saveFile(view, tabId, filePath, language, true))
-
-  return EditorState.create({
-    doc: content,
-    extensions: [
-      vimCompartment.of(vimExtension(useEditorSettingsStore.getState().vimMode)),
-      cursorCompartment.of(cursorExtension(useEditorSettingsStore.getState())),
-      editorShortcutsCompartment.of(editorShortcutsExtension(useShortcutsStore.getState().editorShortcuts)),
-      editorSetup,
-      editorLayoutTheme,
-      editorMotionTheme,
-      colorThemeCompartment.of(currentColorThemeExtension()),
-      fileShortcuts,
-      openDroppedFiles,
-      reportModification,
-      autoSave,
-      languageServerCompartment.of([]),
-      smartCompletion(filePath),
-      ...languageExtensions
-    ]
-  })
-}
-
-function isFileModified(tabId: string): boolean {
-  const tab = useWorkspaceStore.getState().tabs.find((candidate) => candidate.id === tabId)
-  return tab?.kind === 'file' && tab.isModified
 }
 
 function revealPendingTarget(view: EditorView, filePath: string): void {
@@ -202,19 +59,7 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
 
   function saveAgain(): void {
     if (viewRef.current !== null) {
-      const view = viewRef.current
-      void (async () => {
-        if (await askToSaveAgain(filePath)) {
-          await window.api.files.write(filePath, view.state.doc.toString()).then(
-            () => {
-              useWorkspaceStore.getState().setFileModified(tabId, false)
-              toast.success('Saved ' + lastPathSegment(filePath) + ' again.')
-            },
-            (error: unknown) => toast.error(friendlyErrorMessage(error, 'Could not save it. Its folder may be gone too.'))
-          )
-          await useMissingFilesStore.getState().check()
-        }
-      })()
+      void saveMissingFileAgain(viewRef.current, tabId, filePath)
     }
   }
 
@@ -292,14 +137,7 @@ export function CodeEditor({ tabId, filePath }: CodeEditorProps) {
         return
       }
       view = new EditorView({ state, parent: hostRef.current })
-      view.dispatch({
-        effects: [
-          colorThemeCompartment.reconfigure(currentColorThemeExtension()),
-          vimCompartment.reconfigure(vimExtension(useEditorSettingsStore.getState().vimMode)),
-          cursorCompartment.reconfigure(cursorExtension(useEditorSettingsStore.getState())),
-          editorShortcutsCompartment.reconfigure(editorShortcutsExtension(useShortcutsStore.getState().editorShortcuts))
-        ]
-      })
+      view.dispatch({ effects: currentSettingsEffects() })
       viewRef.current = view
       setIsOpening(false)
       const mountedView = view
