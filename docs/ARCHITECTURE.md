@@ -115,7 +115,7 @@ Adding a capability touches the same chain every time:
 
 ```mermaid
 flowchart LR
-    T["src/shared/types.ts<br/>request and result types"] --> C["src/shared/ipc.ts<br/>IpcChannel + DesktopApi"]
+    T["src/shared/types/*.ts<br/>request and result types, one file per topic"] --> C["src/shared/ipc.ts<br/>IpcChannel + DesktopApi"]
     C --> S["src/main/services<br/>the logic + path checks"]
     S --> H["src/main/ipc<br/>register the handler"]
     H --> B["src/preload/index.ts<br/>add the method"]

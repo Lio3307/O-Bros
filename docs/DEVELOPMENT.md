@@ -54,7 +54,7 @@ These come from `AGENTS.md` and apply to every change:
 
 Say you want a new action that needs the operating system, for example "count lines in a file".
 
-1. **Types.** Add request and result types to `src/shared/types.ts`.
+1. **Types.** Add request and result types to the topic file in `src/shared/types/` (git, history, team, storage and so on). `src/shared/types.ts` re-exports them all, so import from `shared/types` as before.
 2. **Contract.** Add a channel name to `IpcChannel` and a method to `DesktopApi` in `src/shared/ipc.ts`.
 3. **Service.** Write the logic in `src/main/services`. Check paths with `assertInsideProjectRoots`.
 4. **Handler.** Register it in a file under `src/main/ipc` and make sure `src/main/index.ts` calls the registration.
