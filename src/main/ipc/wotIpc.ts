@@ -2,7 +2,8 @@ import { ipcMain } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
 import { installSkill, listSkillTargets, refreshWotInstalled, removeSkill } from '../services/wot/skillInstaller'
 import { normalizeTeamPolicy } from '../../shared/teamPolicy'
-import { availableAgents, closeMemberById, listMembers, setTeamPolicy, stopAllMembers } from '../services/wot/teamRegistry'
+import { availableAgents } from '../services/wot/memberSpawn'
+import { closeMemberById, listMembers, setTeamPolicy, stopAllMembers } from '../services/wot/teamMembers'
 import { receiveInterfaceAnswer } from '../services/wot/rendererBridge'
 
 export function registerWotIpc(): void {

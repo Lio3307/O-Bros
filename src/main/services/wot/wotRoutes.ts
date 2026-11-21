@@ -6,18 +6,9 @@ import { isWotInstalled, listSkillTargets } from './skillInstaller'
 import { skillUpdateNoteForAgents } from '../../../shared/skillUpdates'
 import { removeAgentCredits } from './commitCredits'
 import { terminalFactsOf } from '../terminalFacts'
-import {
-  availableAgents,
-  findOwnMember,
-  isTeamMember,
-  listOwnMembers,
-  readMemberScreen,
-  sendToMember,
-  spawnMember,
-  stopMember,
-  waitForAnyMember,
-  waitForMember
-} from './teamRegistry'
+import { readMemberScreen, sendToMember, waitForAnyMember, waitForMember } from './memberMessaging'
+import { availableAgents, spawnMember } from './memberSpawn'
+import { findOwnMember, isTeamMember, listOwnMembers, stopMember } from './teamMembers'
 import { WotError } from './wotError'
 
 type RequestBody = Record<string, unknown>

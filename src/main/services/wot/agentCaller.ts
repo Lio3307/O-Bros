@@ -2,7 +2,7 @@ import { readProcessTable, startedBefore, type ProcessEntry } from '../resources
 import { terminalPidOf } from '../ptyManager'
 import { terminalFactsOf } from '../terminalFacts'
 import type { AgentCatalog } from './agentCatalog'
-import { isTeamMember } from './teamRegistry'
+import { isTeamMember } from './teamMembers'
 
 const MAX_ANCESTORS = 40
 const EXECUTABLE_TOKENS = 2
