@@ -46,7 +46,7 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 
 ## Which agents each feature supports
 
-**In short:** terminals, the team of agents (wot), the agent monitor and the working / done / asking signs work with **any** agent CLI. **History, Resume, Delete, Continue in another agent and the universal history copy** work only with the agents in the first table below. **Account switching and plan usage** work only with **Claude Code and Codex**.
+**In short:** terminals, the team of agents (wot), the agent monitor and the working / done / asking signs work with **any** agent CLI. **History, Resume, Delete, Continue in another agent and the universal history copy** work only with the agents in the first table below. **Switching between several accounts** works only with **Claude Code and Codex**. **Plan usage limits** are shown for **Claude Code, Codex, Grok and ClinePass (Cline)**. Every other agent shows only which login it uses (Settings → Provider accounts).
 
 **Signs and notifications.** O-BROS reads the last lines of each agent's screen. The tab icon spins while the agent works, shows a check when it is done, and shows a **?** when it asks you something, such as approving a command or an edit. When you are not looking at that tab you also get a Windows notification (Settings → Terminal → Notify when finished). Plain commands that are not an agent notify too, when they ran for 8 seconds or more or ask a yes / no question.
 
