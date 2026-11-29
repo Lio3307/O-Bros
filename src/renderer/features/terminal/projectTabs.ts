@@ -7,8 +7,7 @@ export function tabLocation(tab: WorkspaceTab): string | null {
   return tab.kind === 'file' ? tab.path : tab.cwd
 }
 
-export function belongsToProject(tab: WorkspaceTab, projectPath: string | null): boolean {
-  const location = tabLocation(tab)
+export function isLocationInProject(location: string | null, projectPath: string | null): boolean {
   if (projectPath === null || location === null) {
     return true
   }
@@ -17,6 +16,10 @@ export function belongsToProject(tab: WorkspaceTab, projectPath: string | null):
   }
   const closest = closestProject(location, useProjectsStore.getState().roots)
   return closest === null || closest.path.length <= projectPath.length
+}
+
+export function belongsToProject(tab: WorkspaceTab, projectPath: string | null): boolean {
+  return isLocationInProject(tabLocation(tab), projectPath)
 }
 
 export function tabsOfProject(tabs: WorkspaceTab[], projectPath: string | null): WorkspaceTab[] {

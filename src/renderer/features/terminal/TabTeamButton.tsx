@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../../shared/terminalNames'
 import { ChevronDown, UsersRound } from 'lucide-react'
 import { useCallback, useState, type MouseEvent } from 'react'
 import { membersOfTab, useTeamStore } from '../../state/teamStore'
@@ -69,7 +70,7 @@ export function TabTeamButton({ tab }: { tab: TerminalTab }) {
         <FloatingPanel className="team-dropdown" x={openPanel.x} y={openPanel.y} anchor={openPanel.anchor} onClose={closePanel} label="Team members">
           <div className="team-dropdown-lead">
             <TerminalTabIcon tab={tab} size={16} />
-            <span className="team-dropdown-lead-name">{tab.title}</span>
+            <span className="team-dropdown-lead-name">{terminalLabel(tab.title)}</span>
             <span className={cn('team-dropdown-summary', askingCount > 0 && 'team-dropdown-summary-asking')}>
               {memberCountText(members.length)} · {summary}
             </span>

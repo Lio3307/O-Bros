@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../../shared/terminalNames'
 import { closestProject } from '../../../shared/closestProject'
 import { isPathInside, lastPathSegment } from '../../../shared/paths'
 import type { ProjectRoot, TerminalResource } from '../../../shared/types'
@@ -37,7 +38,7 @@ function groupIdentityFor(cwd: string | null, roots: ProjectRoot[]): GroupIdenti
 }
 
 function rowTitleOf(tab: TerminalTab, paneId: string): string {
-  return listPaneIds(tab.layout).length > 1 ? `${tab.title} · ${tab.panes[paneId].title}` : tab.title
+  return listPaneIds(tab.layout).length > 1 ? `${terminalLabel(tab.title)} · ${terminalLabel(tab.panes[paneId].title)}` : terminalLabel(tab.title)
 }
 
 function isSelected(groupPath: string | null, selectedProjectPath: string | null): boolean {

@@ -1,52 +1,58 @@
 import { useState } from 'react'
 
-interface EditableTitleProps {
+interface TitleInputProps {
   value: string
+  maxLength: number
   onCommit: (value: string) => void
+  onEditingChange: (isEditing: boolean) => void
+}
+
+interface EditableTitleProps extends TitleInputProps {
+  isEditing: boolean
   className?: string
 }
 
-export function EditableTitle({ value, onCommit, className }: EditableTitleProps) {
-  const [isEditing, setIsEditing] = useState(false)
+function TitleInput({ value, maxLength, onCommit, onEditingChange }: TitleInputProps) {
   const [draft, setDraft] = useState(value)
-
-  function startEditing(): void {
-    setDraft(value)
-    setIsEditing(true)
-  }
 
   function commitDraft(): void {
     const trimmed = draft.trim()
-    if (trimmed.length > 0) {
+    if (trimmed.length > 0 && trimmed !== value) {
       onCommit(trimmed)
     }
-    setIsEditing(false)
-  }
-
-  if (!isEditing) {
-    return (
-      <span className={className} onDoubleClick={startEditing}>
-        {value}
-      </span>
-    )
+    onEditingChange(false)
   }
 
   return (
     <input
       className="editable-title-input"
+      aria-label="Name"
       autoFocus
+      maxLength={maxLength}
       value={draft}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.target.value)}
+      onDoubleClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
           commitDraft()
         }
         if (event.key === 'Escape') {
-          setIsEditing(false)
+          onEditingChange(false)
         }
       }}
-      onBlur={() => setIsEditing(false)}
+      onBlur={() => onEditingChange(false)}
     />
+  )
+}
+
+export function EditableTitle({ isEditing, className, ...input }: EditableTitleProps) {
+  if (isEditing) {
+    return <TitleInput {...input} />
+  }
+  return (
+    <span className={className} onDoubleClick={() => input.onEditingChange(true)}>
+      {input.value}
+    </span>
   )
 }

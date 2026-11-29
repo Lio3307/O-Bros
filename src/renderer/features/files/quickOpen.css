@@ -53,8 +53,16 @@
   background: var(--color-selected);
 }
 
+.quick-open-row > svg {
+  flex-shrink: 0;
+}
+
 .quick-open-name {
   flex-shrink: 0;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
 }
 

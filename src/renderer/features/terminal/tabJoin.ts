@@ -2,7 +2,7 @@ import type { TerminalPaneInfo, TerminalTab } from '../../state/workspaceStore'
 import { listPaneIds, removePaneFromLayout, type PaneLayout } from './paneTree'
 import type { WorkspaceSplit } from './workspaceSplit'
 
-function panesNamedAfterTab(tab: TerminalTab): Record<string, TerminalPaneInfo> {
+export function panesNamedAfterTab(tab: TerminalTab): Record<string, TerminalPaneInfo> {
   if (tab.layout.kind !== 'pane') {
     return tab.panes
   }
@@ -20,6 +20,10 @@ export function joinTerminalTabs(kept: TerminalTab, moved: TerminalTab, split: W
   }
 }
 
+function nameAfterLosing(source: TerminalTab, lost: TerminalPaneInfo, firstLeft: TerminalPaneInfo): Partial<TerminalTab> {
+  return lost.title === source.title ? { title: firstLeft.title, isTitleFromAgent: false, hasNumberTitle: false } : {}
+}
+
 export interface SplitOffPane {
   remaining: TerminalTab
   tab: TerminalTab
@@ -35,6 +39,7 @@ export function splitOffPane(source: TerminalTab, paneId: string, newTabId: stri
   return {
     remaining: {
       ...source,
+      ...nameAfterLosing(source, pane, source.panes[remainingIds[0]]),
       layout,
       panes: Object.fromEntries(remainingIds.map((id) => [id, source.panes[id]])),
       focusedPaneId: source.focusedPaneId === paneId ? remainingIds[0] : source.focusedPaneId

@@ -20,6 +20,7 @@
 }
 
 .modal-title {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 15px;
   font-weight: 600;

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { closestProject } from '../../shared/closestProject'
 import { isPathInside, lastPathSegment, parentPath } from '../../shared/paths'
+import { nextTerminalNumber } from '../../shared/terminalNames'
 import type { AccountRef } from '../../shared/types'
 import { forgetEditorState } from '../features/editor/editorSessions'
 import { useRecentFilesStore } from './recentFilesStore'
@@ -15,10 +16,10 @@ import {
   type SplitDirection,
   type SplitPath
 } from '../features/terminal/paneTree'
-import { belongsToProject, neighbourTabId, tabLocation } from '../features/terminal/projectTabs'
+import { belongsToProject, isLocationInProject, neighbourTabId, tabLocation, tabsOfProject } from '../features/terminal/projectTabs'
 import { moveItem } from '../features/terminal/tabOrder'
 import { directionOfSide, isBeforeSide, splitAfterChange, type EdgeSide, type WorkspaceSplit } from '../features/terminal/workspaceSplit'
-import { joinTerminalTabs, splitOffPane } from '../features/terminal/tabJoin'
+import { joinTerminalTabs, panesNamedAfterTab, splitOffPane } from '../features/terminal/tabJoin'
 
 export interface TerminalPaneInfo {
   id: string
@@ -41,6 +42,7 @@ export interface TerminalTab {
   id: string
   title: string
   isTitleFromAgent: boolean
+  hasNumberTitle?: boolean
   cwd: string | null
   createdAt: number
   layout: PaneLayout
@@ -104,22 +106,36 @@ function newId(): string {
   return crypto.randomUUID()
 }
 
-function terminalTitleFor(cwd: string | null, existingCount: number): string {
-  return cwd === null ? (existingCount === 0 ? 'Home' : `Home ${existingCount + 1}`) : lastPathSegment(cwd)
+function tabRowOf(location: string | null): string | null {
+  const { activeProjectPath, roots } = useProjectsStore.getState()
+  if (location === null || isLocationInProject(location, activeProjectPath)) {
+    return location === null ? null : activeProjectPath
+  }
+  return closestProject(location, roots)?.path ?? location
+}
+
+function namesInRow(tabs: WorkspaceTab[], location: string | null): string[] {
+  return tabsOfProject(tabs, tabRowOf(location))
+    .filter(isTerminalTab)
+    .flatMap((tab) => [tab.title, ...Object.values(panesNamedAfterTab(tab)).map((pane) => pane.title)])
 }
 
 function hasDefaultTitle(tab: TerminalTab): boolean {
+  if (tab.hasNumberTitle === true) {
+    return true
+  }
   return tab.cwd === null ? tab.title.startsWith('Home') : tab.title === lastPathSegment(tab.cwd)
 }
 
-function buildTerminalTab(options: NewTerminalOptions, existingTerminalCount: number): TerminalTab {
+function buildTerminalTab(options: NewTerminalOptions, tabs: WorkspaceTab[]): TerminalTab {
   const paneId = newId()
-  const title = options.title ?? terminalTitleFor(options.cwd, existingTerminalCount)
+  const title = options.title ?? nextTerminalNumber(namesInRow(tabs, options.cwd))
   return {
     kind: 'terminal',
     id: newId(),
     title,
     isTitleFromAgent: false,
+    hasNumberTitle: options.title === undefined,
     cwd: options.cwd,
     createdAt: Date.now(),
     layout: { kind: 'pane', paneId },
@@ -196,8 +212,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   },
 
   openTerminalTab: (options) => {
-    const terminalCount = get().tabs.filter((tab) => tab.kind === 'terminal').length
-    const tab = buildTerminalTab(options, terminalCount)
+    const tab = buildTerminalTab(options, get().tabs)
     set({ tabs: [...get().tabs, tab], activeTabId: tab.id })
     showProjectOf(tab)
   },
@@ -271,17 +286,18 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   restoreTabs: (tabs, activeTabId, split) => set({ tabs, activeTabId, split }),
 
   renameTab: (tabId, title) => {
-    set({ tabs: get().tabs.map((tab) => (tab.id !== tabId ? tab : isTerminalTab(tab) ? { ...tab, title, isTitleFromAgent: false } : { ...tab, title })) })
+    set({ tabs: get().tabs.map((tab) => (tab.id !== tabId ? tab : isTerminalTab(tab) ? { ...tab, title, isTitleFromAgent: false, hasNumberTitle: false } : { ...tab, title })) })
   },
 
   splitPane: (tabId, paneId, direction) => {
     const newPaneId = newId()
+    const { tabs } = get()
     set({
-      tabs: mapTerminalTab(get().tabs, tabId, (tab) => {
+      tabs: mapTerminalTab(tabs, tabId, (tab) => {
         const source = tab.panes[paneId]
         const newPane: TerminalPaneInfo = {
           id: newPaneId,
-          title: `Terminal ${listPaneIds(tab.layout).length + 1}`,
+          title: nextTerminalNumber(namesInRow(tabs, tab.cwd)),
           cwd: source.cwd,
           account: source.account,
           startCommand: null,
@@ -291,7 +307,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
         return {
           ...tab,
           layout: splitPaneInLayout(tab.layout, paneId, direction, newPaneId),
-          panes: { ...tab.panes, [newPaneId]: newPane },
+          panes: { ...panesNamedAfterTab(tab), [newPaneId]: newPane },
           focusedPaneId: newPaneId
         }
       })
@@ -377,6 +393,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
         ...current,
         title: takesAgentName ? agent.label : current.title,
         isTitleFromAgent: takesAgentName || current.isTitleFromAgent,
+        hasNumberTitle: !takesAgentName && current.hasNumberTitle === true,
         panes: { ...current.panes, [paneId]: { ...current.panes[paneId], agentCommand, isAgentRunning: isRunning } }
       }))
     })

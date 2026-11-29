@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../../../shared/terminalNames'
 import { Cpu, MemoryStick, Timer } from 'lucide-react'
 import type { LiveAgent } from '../../../../shared/activity'
 import { groupAgentsByFolder } from '../../../../shared/activityStats'
@@ -43,8 +44,8 @@ function LiveAgentCard({ agent, now, showsFolder }: { agent: LiveAgent; now: num
   const status = useAgentStatusStore((state) => state.statuses[agent.paneId])
   const shownState = shownStateOf(agent, status, now)
   const usage = useResourcesStore((state) => state.snapshot?.terminals.find((terminal) => terminal.paneId === agent.paneId))
-  const role = member === undefined ? findTerminalPane(agent.paneId)?.title ?? 'Terminal' : `Team member "${member.name}"`
-  const origin = member === undefined ? null : `Summoned by ${leadOf(member).title}`
+  const role = member === undefined ? terminalLabel(findTerminalPane(agent.paneId)?.title ?? 'Terminal') : `Team member "${member.name}"`
+  const origin = member === undefined ? null : `Summoned by ${terminalLabel(leadOf(member).title)}`
   const originParts = [origin, showsFolder ? folderName(agent.cwd) : null].filter((part) => part !== null)
 
   return (

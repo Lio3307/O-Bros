@@ -563,6 +563,10 @@ input[role='switch']:disabled {
 
 .drag-label {
   position: fixed;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   top: -100px;
   left: -100px;
   padding: 4px 10px;

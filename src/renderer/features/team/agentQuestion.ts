@@ -1,3 +1,5 @@
+import { panesNamedAfterTab } from '../terminal/tabJoin'
+import { terminalLabel } from '../../../shared/terminalNames'
 import { useConfirmStore, type ConfirmOptions } from '../../state/confirmStore'
 import { useTeamStore } from '../../state/teamStore'
 import { isTerminalTab, useWorkspaceStore } from '../../state/workspaceStore'
@@ -17,9 +19,9 @@ export function whoAsks(paneId: string, fromAgent: boolean): string {
     return `Team member "${member.name}" (${member.agentName})`
   }
   for (const tab of useWorkspaceStore.getState().tabs.filter(isTerminalTab)) {
-    const pane = tab.panes[paneId]
+    const pane = panesNamedAfterTab(tab)[paneId]
     if (pane !== undefined) {
-      return fromAgent ? `The agent in "${pane.title}"` : `A command in "${pane.title}"`
+      return fromAgent ? `The agent in "${terminalLabel(pane.title)}"` : `A command in "${terminalLabel(pane.title)}"`
     }
   }
   return fromAgent ? 'An agent' : 'A command'

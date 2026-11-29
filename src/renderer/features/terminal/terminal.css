@@ -81,7 +81,9 @@
 .tab {
   display: flex;
   align-items: center;
-  flex: 0 0 160px;
+  flex: 0 1 auto;
+  min-width: 112px;
+  max-width: min(220px, 100%);
   gap: 8px;
   padding: 0 12px;
   color: var(--color-muted);
@@ -90,14 +92,24 @@
   cursor: pointer;
 }
 
+.tab-numbered {
+  flex-shrink: 0;
+  min-width: 84px;
+}
+
 .tab-active {
+  flex-shrink: 0;
   color: var(--color-strong);
   background: var(--color-terminal);
   border-top-color: var(--color-strong);
 }
 
+.tab-renaming {
+  flex: 0 0 min(220px, 100%);
+}
+
 .tab-title {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -186,6 +198,7 @@
 
 .tab-bar-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 4px;
   padding: 0 12px;
 }
@@ -199,7 +212,9 @@
 }
 
 .editable-title-input {
+  flex: 0 1 160px;
   width: 160px;
+  min-width: 0;
   padding: 2px 6px;
   color: var(--color-text);
   background: var(--color-panel);
@@ -232,14 +247,23 @@
   border-top-color: var(--color-strong);
 }
 
+.tab .editable-title-input {
+  flex: 1;
+}
+
 .pane-heading {
   display: inline-flex;
+  flex: 1;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
 .pane-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   color: var(--color-muted);
 }
@@ -251,6 +275,7 @@
 
 .pane-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
   visibility: hidden;
 }

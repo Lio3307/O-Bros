@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { MAX_TERMINAL_NAME_LENGTH, terminalLabel } from '../../../shared/terminalNames'
 import { Columns2, Rows2, SquareArrowOutUpRight, X } from 'lucide-react'
 import { isAgentCommand } from '../../../shared/agentLaunchers'
 import { useAgentCatalogStore } from '../../state/agentCatalogStore'
@@ -30,6 +32,8 @@ export function PaneFrame({ tab, paneId, isVisible, isFocusedSide }: PaneFramePr
   const launchers = useAgentLaunchersStore((state) => state.launchers)
   const registry = useAgentCatalogStore((state) => state.registry)
 
+  const [isRenaming, setIsRenaming] = useState(false)
+
   const pane = tab.panes[paneId]
   const hasSeveralPanes = Object.keys(tab.panes).length > 1
   const isFocused = hasSeveralPanes && tab.focusedPaneId === paneId
@@ -40,12 +44,13 @@ export function PaneFrame({ tab, paneId, isVisible, isFocusedSide }: PaneFramePr
       {hasSeveralPanes && (
         <div
           className="pane-header"
-          draggable
-          title="Drag to move this pane"
+          draggable={!isRenaming}
+          title={`${terminalLabel(pane.title)}
+Drag to move this pane`}
           onDragStart={(event) => {
             event.dataTransfer.setData(PANE_DRAG_TYPE, paneId)
             event.dataTransfer.effectAllowed = 'move'
-            showDragLabel(event, pane.title)
+            showDragLabel(event, terminalLabel(pane.title))
             setDraggedPane(paneId)
           }}
           onDragEnd={() => setDraggedPane(null)}
@@ -55,6 +60,9 @@ export function PaneFrame({ tab, paneId, isVisible, isFocusedSide }: PaneFramePr
             <EditableTitle
               className="pane-title"
               value={pane.title}
+              maxLength={MAX_TERMINAL_NAME_LENGTH}
+              isEditing={isRenaming}
+              onEditingChange={setIsRenaming}
               onCommit={(title) => renamePane(tab.id, paneId, title)}
             />
           </span>

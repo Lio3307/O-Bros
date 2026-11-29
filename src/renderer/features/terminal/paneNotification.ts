@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../../shared/terminalNames'
 import { agentLabelOf } from '../../../shared/agentLaunchers'
 import { describePaneNotice, type PaneNotice } from '../../../shared/paneNoticeText'
 import { lastPathSegment } from '../../../shared/paths'
@@ -26,7 +27,7 @@ function describeForPane(tab: TerminalTab, paneId: string, notice: PaneNotice): 
   const hasOwnTitle = !tab.isTitleFromAgent && tab.title !== folderName && !tab.title.startsWith('Home')
   const agentLabel = agentLabelOfPane(pane)
   const hasLookalikeBeside = Object.values(tab.panes).some((other) => other.id !== paneId && agentLabelOfPane(other) === agentLabel)
-  return describePaneNotice(notice, { agentLabel, folderName, customTabTitle: hasOwnTitle ? tab.title : null, paneTitle: hasLookalikeBeside ? pane.title : null })
+  return describePaneNotice(notice, { agentLabel, folderName, customTabTitle: hasOwnTitle ? tab.title : null, paneTitle: hasLookalikeBeside ? terminalLabel(pane.title) : null })
 }
 
 export function announceForPane(paneId: string, notice: PaneNotice): void {

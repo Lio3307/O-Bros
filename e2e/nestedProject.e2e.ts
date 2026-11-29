@@ -25,5 +25,5 @@ test('opens a folder inside an opened project as its own project, and lists its 
 
   await app.window.locator('.root-header').getByTitle(inner, { exact: true }).click()
   await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await expect(app.window.locator('.row-session', { hasText: 'PersonalRepo' })).toHaveCount(1)
+  await expect(app.window.locator('.row-session .row-name').getByText('1', { exact: true })).toHaveCount(1)
 })

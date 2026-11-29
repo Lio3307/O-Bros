@@ -10,6 +10,7 @@ import { useAgentStatusStore } from '../../state/agentStatusStore'
 import { copyPath, revealInFileExplorer } from '../files/fileActions'
 import { openTerminal } from '../../state/openTerminal'
 import { requestCloseOtherTabs, requestCloseTab } from '../../state/requestCloseTab'
+import { isTerminalNumber, MAX_TERMINAL_NAME_LENGTH, terminalLabel } from '../../../shared/terminalNames'
 import { isTerminalTab, useWorkspaceStore, type WorkspaceTab } from '../../state/workspaceStore'
 import { areBothTerminals, openTabBeside, openTerminalBeside } from '../../state/splitActions'
 import { continueInAnotherAgentItem } from '../history/continueFromTab'
@@ -34,6 +35,13 @@ function locationOf(tab: WorkspaceTab): string | null {
   return tab.kind === 'file' ? tab.path : tab.cwd
 }
 
+function tooltipOf(tab: WorkspaceTab, isMissing: boolean): string {
+  if (tab.kind === 'file') {
+    return isMissing ? `${tab.path}\nDeleted or moved outside O-BROS` : tab.path
+  }
+  return tab.cwd === null ? terminalLabel(tab.title) : `${terminalLabel(tab.title)}\n${tab.cwd}`
+}
+
 function continueItem(tab: WorkspaceTab): PopupMenuItem[] {
   const item = isTerminalTab(tab) ? continueInAnotherAgentItem(tab) : null
   return item === null ? [] : [{ ...item, hasSeparatorBefore: true }]
@@ -54,9 +62,10 @@ function splitItems(tab: WorkspaceTab): PopupMenuItem[] {
   ]
 }
 
-function contextMenuItemsFor(tab: WorkspaceTab): PopupMenuItem[] {
+function contextMenuItemsFor(tab: WorkspaceTab, startRenaming: () => void): PopupMenuItem[] {
   const location = locationOf(tab)
   return [
+    ...(isTerminalTab(tab) ? [{ label: 'Rename', onSelect: startRenaming }] : []),
     ...splitItems(tab),
     { label: 'Close', onSelect: () => requestCloseTab(tab.id) },
     { label: 'Close other tabs', onSelect: () => requestCloseOtherTabs(tab.id) },
@@ -92,6 +101,7 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
     (state) => tab.kind === 'terminal' && Object.keys(tab.panes).some((paneId) => state.statuses[paneId] !== undefined)
   )
 
+  const [isRenaming, setIsRenaming] = useState(false)
   const isModified = tab.kind === 'file' && tab.isModified
   const isMissing = useMissingFilesStore((state) => tab.kind === 'file' && state.paths.includes(tab.path))
 
@@ -102,17 +112,31 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
     }
   }
 
+  function renameOnDoubleClick(event: MouseEvent<HTMLDivElement>): void {
+    const target = event.target as Element
+    if (isTerminalTab(tab) && event.currentTarget.contains(target) && target.closest('button') === null) {
+      setIsRenaming(true)
+    }
+  }
+
   return (
     <div
-      className={cn('tab', isActive && 'tab-active', isBesideActive && 'tab-beside', isMissing && 'tab-missing')}
-      title={tab.kind === 'file' ? (isMissing ? `${tab.path}
-Deleted or moved outside O-BROS` : tab.path) : tab.title}
-      draggable
+      className={cn(
+        'tab',
+        isTerminalTab(tab) && isTerminalNumber(tab.title) && 'tab-numbered',
+        isActive && 'tab-active',
+        isRenaming && 'tab-renaming',
+        isBesideActive && 'tab-beside',
+        isMissing && 'tab-missing'
+      )}
+      title={tooltipOf(tab, isMissing)}
+      draggable={!isRenaming}
+      onDoubleClick={renameOnDoubleClick}
       onClick={() => showTab(tab.id)}
       onMouseDown={handleMouseDown}
       onContextMenu={(event) => {
         event.preventDefault()
-        onOpenMenu({ x: event.clientX, y: event.clientY, items: contextMenuItemsFor(tab) })
+        onOpenMenu({ x: event.clientX, y: event.clientY, items: contextMenuItemsFor(tab, () => setIsRenaming(true)) })
       }}
       onDragStart={(event) => {
         event.dataTransfer.setData(TAB_DRAG_TYPE, tab.id)
@@ -129,7 +153,14 @@ Deleted or moved outside O-BROS` : tab.path) : tab.title}
     >
       {tab.kind === 'terminal' ? <TerminalTabIcon tab={tab} /> : <FileTypeIcon path={tab.path} />}
       {tab.kind === 'terminal' ? (
-        <EditableTitle className="tab-title" value={tab.title} onCommit={(title) => renameTab(tab.id, title)} />
+        <EditableTitle
+          className="tab-title"
+          value={tab.title}
+          maxLength={MAX_TERMINAL_NAME_LENGTH}
+          isEditing={isRenaming}
+          onEditingChange={setIsRenaming}
+          onCommit={(title) => renameTab(tab.id, title)}
+        />
       ) : (
         <span className="tab-title">{tab.title}</span>
       )}
@@ -182,8 +213,14 @@ export function TabBar() {
   }, [activeTabId, clearAttention])
 
   useEffect(() => {
-    scrollerRef.current?.querySelector('.tab-active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
-  }, [activeTabId, tabs.length])
+    const scroller = scrollerRef.current
+    if (scroller === null) {
+      return
+    }
+    const observer = new ResizeObserver(() => scroller.querySelector('.tab-active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }))
+    observer.observe(scroller)
+    return () => observer.disconnect()
+  }, [activeTabId, tabs.length, activeTab?.title])
 
   function scrollTabsSideways(event: WheelEvent<HTMLDivElement>): void {
     if (scrollerRef.current !== null && event.deltaX === 0) {
@@ -199,7 +236,7 @@ export function TabBar() {
       x: bounds.left,
       y: bounds.bottom + 4,
       items: tabs.map((tab) => ({
-        label: tab.title,
+        label: isTerminalTab(tab) ? terminalLabel(tab.title) : tab.title,
         isActive: tab.id === activeTabId,
         onSelect: () => showTab(tab.id)
       }))

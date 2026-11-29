@@ -21,7 +21,7 @@ test.afterEach(async () => {
 })
 
 function tab(name: string): Locator {
-  return app.window.locator('.tab', { hasText: name })
+  return app.window.locator('.tab').filter({ has: app.window.getByText(name, { exact: true }) })
 }
 
 function sides(): Locator {
@@ -65,7 +65,7 @@ async function openFilesPanel(): Promise<void> {
 
 test('dragging a tab to a side shows it next to the terminal, and new files stay on the editor side', async () => {
   await openFilesPanel()
-  const terminalTab = tab('sample-project')
+  const terminalTab = tab('1')
   await openFile('first.txt')
   await terminalTab.click()
 
@@ -74,7 +74,7 @@ test('dragging a tab to a side shows it next to the terminal, and new files stay
   const [left, right] = await Promise.all([sides().nth(0).boundingBox(), sides().nth(1).boundingBox()])
   expect(left?.x).toBeLessThan(right?.x ?? 0)
   await expect(app.window.locator('.cm-content')).toContainText('first file')
-  await expect(tab('sample-project')).toHaveClass(/tab-beside/)
+  await expect(tab('1')).toHaveClass(/tab-beside/)
   await expect(app.window.locator('.split-drop-overlay')).toHaveCount(0)
   if (SHOTS !== undefined) {
     await app.window.screenshot({ path: `${SHOTS}/split-editor-terminal.png` })
@@ -106,7 +106,7 @@ test('dragging a tab to a side shows it next to the terminal, and new files stay
 test('closing one side of a split shows the other tab alone', async () => {
   await openFilesPanel()
   await openFile('first.txt')
-  await tab('sample-project').click()
+  await tab('1').click()
   await tab('first.txt').click({ button: 'right' })
   await app.window.locator('.popup-menu-item', { hasText: 'Open below' }).click()
   await expect(sides()).toHaveCount(2)
@@ -115,18 +115,18 @@ test('closing one side of a split shows the other tab alone', async () => {
 
   await tab('first.txt').locator('.tab-close').click()
   await expect(sides()).toHaveCount(0)
-  await expect(tab('sample-project')).toHaveClass(/tab-active/)
+  await expect(tab('1')).toHaveClass(/tab-active/)
 })
 
 test('a tab dropped in the middle just opens, and reordering tabs still works', async () => {
   await openFilesPanel()
   await openFile('first.txt')
-  await tab('sample-project').click()
+  await tab('1').click()
   await dropOnSide(tab('first.txt'), 'center')
   await expect(sides()).toHaveCount(0)
   await expect(tab('first.txt')).toHaveClass(/tab-active/)
 
-  await tab('first.txt').dragTo(tab('sample-project'), { force: true })
+  await tab('first.txt').dragTo(tab('1'), { force: true })
   await expect(app.window.locator('.tab').first()).toContainText('first.txt')
 })
 

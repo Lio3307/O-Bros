@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../shared/terminalNames'
 import { tabsInActiveProject } from './activeProjectTabs'
 import { askToConfirm } from './confirmStore'
 import { describeRunningAgents, runningAgentsIn, type RunningAgent } from './runningAgentPanes'
@@ -38,7 +39,7 @@ export async function requestCloseTab(tabId: string): Promise<void> {
   }
   const agents = runningAgentsOf([tab])
   const isConfirmed = await confirmClosing({
-    title: agents.length > 0 ? `Close "${tab.title}" while its agent runs?` : 'Close without saving?',
+    title: agents.length > 0 ? `Close "${terminalLabel(tab.title)}" while its agent runs?` : 'Close without saving?',
     confirmLabel: agents.length > 0 ? 'Close terminal' : 'Close anyway',
     unsavedTitles: unsavedTitlesOf([tab]),
     agents
@@ -68,7 +69,7 @@ export async function requestClosePane(tabId: string, paneId: string): Promise<v
     return
   }
   const isConfirmed = await confirmClosing({
-    title: `Close "${pane.title}" while its agent runs?`,
+    title: `Close "${terminalLabel(pane.title)}" while its agent runs?`,
     confirmLabel: 'Close pane',
     unsavedTitles: [],
     agents: runningAgentsIn([pane])

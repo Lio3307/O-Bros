@@ -80,6 +80,7 @@ function toTerminalTab(value: JsonRecord): TerminalTab | null {
     id: value.id as string,
     title,
     isTitleFromAgent: typeof value.isTitleFromAgent === 'boolean' ? value.isTitleFromAgent : isAgentProgramName(title, Object.values(panes)),
+    hasNumberTitle: value.hasNumberTitle === true,
     cwd: isNullableString(value.cwd) ? value.cwd : null,
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
     layout,

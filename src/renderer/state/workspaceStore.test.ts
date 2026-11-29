@@ -136,3 +136,40 @@ describe('setPaneAgent', () => {
     expect(terminalTabOf(tabId).title).toBe('review')
   })
 })
+
+describe('terminal numbers', () => {
+  const titles = () => useWorkspaceStore.getState().tabs.map((tab) => tab.title)
+
+  it('gives each new terminal in a tab row the lowest free number', () => {
+    openTab()
+    const second = openTab()
+    openTab()
+    expect(titles()).toEqual(['1', '2', '3'])
+
+    useWorkspaceStore.getState().closeTab(second)
+    openTab()
+    expect(titles()).toEqual(['1', '3', '2'])
+  })
+
+  it('counts split panes too, so a pane moved to its own tab never repeats a number', () => {
+    const first = openTab()
+    openTab()
+    const [firstPane] = listPaneIds(terminalTabOf(first).layout)
+    useWorkspaceStore.getState().splitPane(first, firstPane, 'horizontal')
+    expect(Object.values(terminalTabOf(first).panes).map((pane) => pane.title)).toEqual(['1', '3'])
+
+    useWorkspaceStore.getState().movePaneToNewTab(first, firstPane)
+    expect([...titles()].sort()).toEqual(['1', '2', '3'])
+  })
+
+  it('lets an agent replace an automatic number, but not a number the user typed', () => {
+    const automatic = openTab()
+    const typed = openTab()
+    useWorkspaceStore.getState().renameTab(typed, '1234')
+    for (const tabId of [automatic, typed]) {
+      const [paneId] = listPaneIds(terminalTabOf(tabId).layout)
+      useWorkspaceStore.getState().setPaneAgent(paneId, { command: 'codex', label: 'Codex' })
+    }
+    expect(titles()).toEqual(['Codex', '1234'])
+  })
+})

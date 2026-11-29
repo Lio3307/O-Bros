@@ -22,7 +22,7 @@ test.afterEach(async () => {
 })
 
 function tab(name: string) {
-  return app.window.locator('.tab', { hasText: name })
+  return app.window.locator('.tab').filter({ has: app.window.getByText(name, { exact: true }) })
 }
 
 test('asks before closing a terminal whose agent is running, and keeps it on cancel', async () => {
@@ -44,9 +44,9 @@ test('asks before closing a terminal whose agent is running, and keeps it on can
 
 test('closes a plain terminal at once', async () => {
   await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await expect(tab('sample-project')).toBeVisible()
+  await expect(tab('1')).toBeVisible()
 
-  await tab('sample-project').getByTitle('Close', { exact: false }).click()
-  await expect(tab('sample-project')).toHaveCount(0)
+  await tab('1').getByTitle('Close', { exact: false }).click()
+  await expect(tab('1')).toHaveCount(0)
   await expect(app.window.locator('.modal')).toHaveCount(0)
 })

@@ -56,6 +56,12 @@ describe('session snapshot', () => {
     expect(savedBefore('review')).toBe(false)
   })
 
+  it('remembers which numbers were automatic', () => {
+    const numbered = { ...terminalTab, title: '1', hasNumberTitle: true }
+    const restored = parseSession(serializeSession({ tabs: [numbered, { ...terminalTab, id: 'typed', title: '2' }], activeTabId: null, split: null }))
+    expect(restored?.tabs.map((tab) => tab.kind === 'terminal' && tab.hasNumberTitle)).toEqual([true, false])
+  })
+
   it('returns null for missing or broken data', () => {
     expect(parseSession(null)).toBeNull()
     expect(parseSession('not json')).toBeNull()

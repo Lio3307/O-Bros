@@ -1,3 +1,4 @@
+import { terminalLabel } from '../../../shared/terminalNames'
 import { providerOfCommand } from '../../../shared/agentLaunchers'
 import { useContinueDialogStore } from '../../state/continueDialogStore'
 import { toast } from '../../state/toastStore'
@@ -17,7 +18,7 @@ async function openDialogForTab(tab: TerminalTab, provider: ProviderId): Promise
     toast.warning('O-BROS has not found this conversation yet. Send the agent at least one message, wait a few seconds, then try again.')
     return
   }
-  useContinueDialogStore.getState().open({ sessionFilePath, sessionId: null, title: tab.title, folder: cwd, provider })
+  useContinueDialogStore.getState().open({ sessionFilePath, sessionId: null, title: terminalLabel(tab.title), folder: cwd, provider })
 }
 
 export function continueInAnotherAgentItem(tab: TerminalTab): PopupMenuItem | null {

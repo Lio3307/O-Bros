@@ -30,7 +30,7 @@ test('asks for a project folder before starting an agent, but opens a plain term
   await expect(app.window.getByText('Open a project folder to start')).toBeVisible()
 
   await app.window.getByRole('button', { name: 'Open a terminal in your home folder' }).click()
-  await expect(app.window.locator('.tab-title').first()).toHaveText('Home')
+  await expect(app.window.locator('.tab-title').first()).toHaveText('1')
 
   await answerFolderDialogWith(null)
   await app.window.getByRole('button', { name: 'ShellAgent' }).click()
