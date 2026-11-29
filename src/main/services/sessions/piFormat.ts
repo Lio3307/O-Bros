@@ -47,10 +47,6 @@ function readMessagesFromByte(filePath: string, startByte: number) {
   return readMessagesFrom(filePath, startByte, messageOf)
 }
 
-async function readMessages(filePath: string): Promise<SessionMessage[]> {
-  return (await readMessagesFromByte(filePath, 0)).messages
-}
-
 export function piFamilyFormat(agent: HistoryAgent): TranscriptFormat {
   return {
     provider: agent,
@@ -60,7 +56,6 @@ export function piFamilyFormat(agent: HistoryAgent): TranscriptFormat {
     isAppendOnly: true,
     canDelete: true,
     readHeader,
-    readMessages,
     readMessagesFrom: readMessagesFromByte
   }
 }

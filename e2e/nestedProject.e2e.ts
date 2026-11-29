@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -13,9 +14,7 @@ test('opens a folder inside an opened project as its own project, and lists its 
   app = await launchApp({ separateHome: true })
   const inner = join(app.projectFolder, 'PersonalRepo')
   await mkdir(inner)
-  await app.application.evaluate(({ dialog }, chosen) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
-  }, inner)
+  await chooseInDialog(app, inner)
 
   await app.window.getByTitle('Open a folder').click()
 

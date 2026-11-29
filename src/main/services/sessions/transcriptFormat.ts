@@ -27,8 +27,11 @@ export interface TranscriptFormat {
   fileMightHold?: (filePath: string, sessionId: string) => boolean
   canDelete: boolean
   readHeader: (filePath: string) => Promise<TranscriptHeader>
-  readMessages: (filePath: string) => Promise<SessionMessage[]>
   readMessagesFrom: (filePath: string, startByte: number) => Promise<ReadMessages>
+}
+
+export async function readAllMessages(format: TranscriptFormat, filePath: string): Promise<SessionMessage[]> {
+  return (await format.readMessagesFrom(filePath, 0)).messages
 }
 
 export function fileNameHolds(filePath: string, sessionId: string): boolean {

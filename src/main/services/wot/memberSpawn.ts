@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../../shared/errorText'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { providerOfCommand, type AgentLauncher } from '../../../shared/agentLaunchers'
@@ -203,7 +204,7 @@ async function deliverFirstTask(member: TeamMember, task: string): Promise<void>
     }
   } catch (error) {
     if (members.has(member.id)) {
-      removeMember(member.id, `its task could not be typed in: ${error instanceof Error ? error.message : String(error)}`)
+      removeMember(member.id, `its task could not be typed in: ${errorMessageOf(error)}`)
     }
   } finally {
     startingIds.delete(member.id)

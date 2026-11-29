@@ -1,3 +1,4 @@
+import { tabLocation } from './projectTabs'
 import { useMissingFilesStore } from '../../state/missingFilesStore'
 import { ChevronDown, Columns2, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
@@ -31,10 +32,6 @@ interface OpenMenu {
   anchor?: Element
 }
 
-function locationOf(tab: WorkspaceTab): string | null {
-  return tab.kind === 'file' ? tab.path : tab.cwd
-}
-
 function tooltipOf(tab: WorkspaceTab, isMissing: boolean): string {
   if (tab.kind === 'file') {
     return isMissing ? `${tab.path}\nDeleted or moved outside O-BROS` : tab.path
@@ -63,7 +60,7 @@ function splitItems(tab: WorkspaceTab): PopupMenuItem[] {
 }
 
 function contextMenuItemsFor(tab: WorkspaceTab, startRenaming: () => void): PopupMenuItem[] {
-  const location = locationOf(tab)
+  const location = tabLocation(tab)
   return [
     ...(isTerminalTab(tab) ? [{ label: 'Rename', onSelect: startRenaming }] : []),
     ...splitItems(tab),

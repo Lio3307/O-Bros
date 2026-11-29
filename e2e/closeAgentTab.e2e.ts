@@ -1,3 +1,4 @@
+import { showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -8,12 +9,7 @@ let app: RunningApp
 
 test.beforeEach(async () => {
   app = await launchApp()
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
 })
 

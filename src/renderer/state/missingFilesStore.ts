@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import { isSameData } from '../../shared/sameData'
-import { useWorkspaceStore } from './workspaceStore'
+import { useWorkspaceStore, type WorkspaceTab } from './workspaceStore'
+
+export function openFilePaths(tabs: WorkspaceTab[]): string[] {
+  return tabs.flatMap((tab) => (tab.kind === 'file' ? [tab.path] : []))
+}
 
 interface MissingFilesState {
   paths: string[]
@@ -11,7 +15,7 @@ export const useMissingFilesStore = create<MissingFilesState>()((set, get) => ({
   paths: [],
 
   check: async () => {
-    const filePaths = useWorkspaceStore.getState().tabs.flatMap((tab) => (tab.kind === 'file' ? [tab.path] : []))
+    const filePaths = openFilePaths(useWorkspaceStore.getState().tabs)
     const missing = filePaths.length === 0 ? [] : await window.api.files.missing(filePaths)
     if (!isSameData(missing, get().paths)) {
       set({ paths: missing })

@@ -1,6 +1,5 @@
+import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { countActivity, expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -34,21 +33,6 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
-function savedOutput(command: string, fileName: string): string {
-  return isWindows ? `${command} 2>&1 | Out-File -Encoding ascii ${fileName}` : `${command} > ${fileName} 2>&1`
-}
-
-async function typeInTerminal(command: string): Promise<void> {
-  const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
-  await terminalInput.focus()
-  await app.window.keyboard.type(command)
-  await app.window.keyboard.press('Enter')
-}
-
 test('asks the user before an agent commits, and blocks it when refused', async () => {
   test.setTimeout(120_000)
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
@@ -56,22 +40,22 @@ test('asks the user before an agent commits, and blocks it when refused', async 
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
 
-  await typeInTerminal(savedOutput('git init -q', 'init-proof.txt'))
-  await expect.poll(() => readProof('init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
+  await typeInTerminal(app, savedOutput('git init -q', 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
 
-  await typeInTerminal(savedOutput(`git ${IDENTITY} commit --allow-empty -m first-commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"`, 'first-proof.txt'))
+  await typeInTerminal(app, savedOutput(`git ${IDENTITY} commit --allow-empty -m first-commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"`, 'first-proof.txt'))
   await expect(app.window.getByText('Allow it to commit?')).toBeVisible({ timeout: 30_000 })
   await app.window.getByRole('button', { name: 'Allow' }).click()
-  await expect.poll(() => readProof('first-proof.txt'), { timeout: 30_000 }).toContain('first-commit')
+  await expect.poll(() => readProof(app, 'first-proof.txt'), { timeout: 30_000 }).toContain('first-commit')
 
-  await typeInTerminal(savedOutput(`git ${IDENTITY} commit --allow-empty -m second-commit`, 'second-proof.txt'))
+  await typeInTerminal(app, savedOutput(`git ${IDENTITY} commit --allow-empty -m second-commit`, 'second-proof.txt'))
   await expect(app.window.getByText('Allow it to commit?')).toBeVisible({ timeout: 30_000 })
   await app.window.getByRole('button', { name: 'Cancel' }).click()
-  await expect.poll(() => readProof('second-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await expect.poll(() => readProof(app, 'second-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
 
-  await typeInTerminal(savedOutput('git log --format=fuller', 'log-proof.txt'))
-  await expect.poll(() => readProof('log-proof.txt'), { timeout: 30_000 }).toContain('first-commit')
-  const log = await readProof('log-proof.txt')
+  await typeInTerminal(app, savedOutput('git log --format=fuller', 'log-proof.txt'))
+  await expect.poll(() => readProof(app, 'log-proof.txt'), { timeout: 30_000 }).toContain('first-commit')
+  const log = await readProof(app, 'log-proof.txt')
   expect(log).not.toContain('second-commit')
   expect(log).toContain('Author:     Project Owner <owner@example.com>')
   expect(log).toContain('Commit:     Project Owner <owner@example.com>')
@@ -92,9 +76,9 @@ test('asks for the commit name and email the first time an agent commits', async
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
 
-  await typeInTerminal(savedOutput('git init -q', 'init-proof.txt'))
-  await expect.poll(() => readProof('init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
-  await typeInTerminal(savedOutput('git commit --allow-empty -m asked-identity', 'commit-proof.txt'))
+  await typeInTerminal(app, savedOutput('git init -q', 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
+  await typeInTerminal(app, savedOutput('git commit --allow-empty -m asked-identity', 'commit-proof.txt'))
 
   await app.window.getByRole('button', { name: 'Allow' }).click()
   await app.window.getByPlaceholder('Your name').fill('First Time')
@@ -102,9 +86,9 @@ test('asks for the commit name and email the first time an agent commits', async
   await app.window.getByPlaceholder('you@example.com').fill('first@example.com')
   await app.window.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => readProof('commit-proof.txt'), { timeout: 30_000 }).toContain('asked-identity')
-  await typeInTerminal(savedOutput('git log --format=fuller', 'log-proof.txt'))
-  await expect.poll(() => readProof('log-proof.txt'), { timeout: 30_000 }).toContain('Author:     First Time <first@example.com>')
+  await expect.poll(() => readProof(app, 'commit-proof.txt'), { timeout: 30_000 }).toContain('asked-identity')
+  await typeInTerminal(app, savedOutput('git log --format=fuller', 'log-proof.txt'))
+  await expect.poll(() => readProof(app, 'log-proof.txt'), { timeout: 30_000 }).toContain('Author:     First Time <first@example.com>')
 })
 
 test('refuses agent commits, branches and worktrees by default without asking', async () => {
@@ -117,31 +101,31 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
 
-  await typeInTerminal(savedOutput(`git init -q; git ${IDENTITY} commit --allow-empty -m base`, 'init-proof.txt'))
-  await expect.poll(() => readProof('init-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput(`git init -q; git ${IDENTITY} commit --allow-empty -m base`, 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
 
-  await typeInTerminal(savedOutput(`git ${IDENTITY} commit --allow-empty -m by-agent`, 'commit-proof.txt'))
-  await expect.poll(() => readProof('commit-proof.txt').then((text) => text.split(/\s+/).join(' ')), { timeout: 30_000 }).toContain('does not let agents commit')
-  await typeInTerminal(savedOutput(`git ${IDENTITY} -c alias.zz=commit zz --allow-empty -m through-alias`, 'alias-proof.txt'))
-  await expect.poll(() => readProof('alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput('git config alias.yy commit; git yy --allow-empty -m through-saved-alias', 'saved-alias-proof.txt'))
-  await expect.poll(() => readProof('saved-alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput(`git config alias.xx '!git commit --allow-empty -m through-shell-alias'; git xx`, 'shell-alias-proof.txt'))
-  await expect.poll(() => readProof('shell-alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput(`git config alias.lg 'log --format="%h keep this together" -1'; git lg`, 'read-alias-proof.txt'))
-  await expect.poll(() => readProof('read-alias-proof.txt'), { timeout: 30_000 }).not.toBe('')
-  expect(await readProof('read-alias-proof.txt')).not.toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput('git update-ref refs/heads/plumbing HEAD', 'plumbing-proof.txt'))
-  await expect.poll(() => readProof('plumbing-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput('git checkout -b agent-branch', 'branch-proof.txt'))
-  await expect.poll(() => readProof('branch-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
-  await typeInTerminal(savedOutput('git worktree add ../agent-tree', 'tree-proof.txt'))
-  await expect.poll(() => readProof('tree-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput(`git ${IDENTITY} commit --allow-empty -m by-agent`, 'commit-proof.txt'))
+  await expect.poll(() => readProof(app, 'commit-proof.txt').then((text) => text.split(/\s+/).join(' ')), { timeout: 30_000 }).toContain('does not let agents commit')
+  await typeInTerminal(app, savedOutput(`git ${IDENTITY} -c alias.zz=commit zz --allow-empty -m through-alias`, 'alias-proof.txt'))
+  await expect.poll(() => readProof(app, 'alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput('git config alias.yy commit; git yy --allow-empty -m through-saved-alias', 'saved-alias-proof.txt'))
+  await expect.poll(() => readProof(app, 'saved-alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput(`git config alias.xx '!git commit --allow-empty -m through-shell-alias'; git xx`, 'shell-alias-proof.txt'))
+  await expect.poll(() => readProof(app, 'shell-alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput(`git config alias.lg 'log --format="%h keep this together" -1'; git lg`, 'read-alias-proof.txt'))
+  await expect.poll(() => readProof(app, 'read-alias-proof.txt'), { timeout: 30_000 }).not.toBe('')
+  expect(await readProof(app, 'read-alias-proof.txt')).not.toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput('git update-ref refs/heads/plumbing HEAD', 'plumbing-proof.txt'))
+  await expect.poll(() => readProof(app, 'plumbing-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput('git checkout -b agent-branch', 'branch-proof.txt'))
+  await expect.poll(() => readProof(app, 'branch-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await typeInTerminal(app, savedOutput('git worktree add ../agent-tree', 'tree-proof.txt'))
+  await expect.poll(() => readProof(app, 'tree-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
   if (isWindows) {
-    await typeInTerminal(savedOutput('git commit --allow-empty -m "first`nsecond"', 'cut-proof.txt'))
-    await expect.poll(() => readProof('cut-proof.txt'), { timeout: 30_000 }).toContain('Windows cut this git command')
-    await typeInTerminal(savedOutput(`git ${IDENTITY} commit --allow-empty -m 'odd"quote'`, 'quote-proof.txt'))
-    await expect.poll(() => readProof('quote-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+    await typeInTerminal(app, savedOutput('git commit --allow-empty -m "first`nsecond"', 'cut-proof.txt'))
+    await expect.poll(() => readProof(app, 'cut-proof.txt'), { timeout: 30_000 }).toContain('Windows cut this git command')
+    await typeInTerminal(app, savedOutput(`git ${IDENTITY} commit --allow-empty -m 'odd"quote'`, 'quote-proof.txt'))
+    await expect.poll(() => readProof(app, 'quote-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
   }
   await expect(app.window.getByText('Allow it to commit?')).toHaveCount(0)
 
@@ -151,8 +135,8 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   await plainTerminal.focus()
   await app.window.keyboard.type(savedOutput(`git ${IDENTITY} commit --allow-empty -m by-me`, 'mine-proof.txt'))
   await app.window.keyboard.press('Enter')
-  await expect.poll(() => readProof('mine-proof.txt'), { timeout: 30_000 }).toContain('by-me')
-  expect(await readProof('mine-proof.txt')).not.toContain('GIT_BLOCKED')
+  await expect.poll(() => readProof(app, 'mine-proof.txt'), { timeout: 30_000 }).toContain('by-me')
+  expect(await readProof(app, 'mine-proof.txt')).not.toContain('GIT_BLOCKED')
 
   await expect.poll(() => countActivity(app, ['tried to commit', 'denied']), { timeout: 15_000 }).toBeGreaterThan(0)
 })

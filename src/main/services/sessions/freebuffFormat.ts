@@ -36,11 +36,11 @@ export function freebuffMessageOf(entry: unknown): SessionMessage | null {
   return text.length > 0 ? { role, text } : null
 }
 
-async function readChat(filePath: string): Promise<{ messages: SessionMessage[]; sizeBytes: number }> {
+async function readChat(filePath: string): Promise<ReadMessages> {
   const text = await readFile(filePath, 'utf8')
   const entries: unknown = JSON.parse(text)
   const messages = Array.isArray(entries) ? entries.flatMap((entry) => freebuffMessageOf(entry) ?? []) : []
-  return { messages, sizeBytes: Buffer.byteLength(text) }
+  return { messages, endByte: Buffer.byteLength(text) }
 }
 
 async function readHeader(filePath: string): Promise<TranscriptHeader> {
@@ -48,15 +48,6 @@ async function readHeader(filePath: string): Promise<TranscriptHeader> {
   const { messages } = await readChat(filePath).catch(() => ({ messages: [] }))
   const firstUser = messages.find((message) => message.role === 'user')
   return { sessionId, title: firstUser === undefined ? 'Untitled session' : firstUser.text.slice(0, MAX_TITLE_LENGTH), projectPath: null }
-}
-
-async function readMessages(filePath: string): Promise<SessionMessage[]> {
-  return (await readChat(filePath)).messages
-}
-
-async function readMessagesFrom(filePath: string): Promise<ReadMessages> {
-  const { messages, sizeBytes } = await readChat(filePath)
-  return { messages, endByte: sizeBytes }
 }
 
 export const freebuffFormat: TranscriptFormat = {
@@ -67,6 +58,5 @@ export const freebuffFormat: TranscriptFormat = {
   isAppendOnly: false,
   canDelete: false,
   readHeader,
-  readMessages,
-  readMessagesFrom
+  readMessagesFrom: readChat
 }

@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -49,9 +50,7 @@ test('shows the folder again by itself when it is back', async () => {
 test('Locate points the project at the folder where it is now', async () => {
   const movedTo = await mkdtemp(join(tmpdir(), 'o-bros-moved-'))
   await mkdir(join(movedTo, 'api'))
-  await app.application.evaluate(({ dialog }, chosen) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
-  }, movedTo)
+  await chooseInDialog(app, movedTo)
 
   await missingNotice().getByRole('button', { name: 'Locate…' }).click()
 

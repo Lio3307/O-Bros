@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { readAllMessages } from './transcriptFormat'
 import { geminiFormat, isGeminiChatFile } from './geminiFormat'
 
 const createdFolders: string[] = []
@@ -62,7 +63,7 @@ describe('geminiFormat', () => {
       null
     )
 
-    expect(await geminiFormat.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(geminiFormat, filePath)).toEqual([
       { role: 'user', text: 'Explain @src/app.ts' },
       { role: 'assistant', text: 'It starts the server.' }
     ])
@@ -81,7 +82,7 @@ describe('geminiFormat', () => {
     const filePath = await writeChat('session-2026-01-01T00-00-old1.json', JSON.stringify(chat), null)
 
     expect((await geminiFormat.readHeader(filePath)).sessionId).toBe('old-1')
-    expect(await geminiFormat.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(geminiFormat, filePath)).toEqual([
       { role: 'user', text: 'Hello' },
       { role: 'assistant', text: 'Hi' }
     ])

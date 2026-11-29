@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../shared/errorText'
 import { app } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -38,6 +39,6 @@ export function saveWindowColors(colors: WindowColors): void {
   try {
     writeFileSync(colorsFilePath(), text, 'utf8')
   } catch (error) {
-    writeLog('error', `Could not save the window colors: ${error instanceof Error ? error.message : String(error)}`)
+    writeLog('error', `Could not save the window colors: ${errorMessageOf(error)}`)
   }
 }

@@ -165,11 +165,6 @@
   text-align: left;
 }
 
-.change-counts {
-  font-size: 11px;
-  color: var(--color-muted);
-}
-
 .diff {
   display: flex;
   flex-direction: column;

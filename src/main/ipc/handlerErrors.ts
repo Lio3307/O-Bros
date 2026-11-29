@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../shared/errorText'
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
 import { devServerUrl } from '../runMode'
@@ -33,7 +34,7 @@ export function reportHandlerErrors(): void {
       try {
         return await listener(event, ...args)
       } catch (error) {
-        const message = `${channel}: ${error instanceof Error ? error.message : String(error)}`
+        const message = `${channel}: ${errorMessageOf(error)}`
         writeLog('error', message)
         if (devServerUrl() !== null && !event.sender.isDestroyed()) {
           event.sender.send(IpcChannel.appHandlerError, message)

@@ -64,7 +64,7 @@ export function handoffMarker(threadId: string, partNumber: number): string {
   return `${MARKER_PREFIX}${threadId.slice(0, THREAD_ID_PREFIX_LENGTH)}-${partNumber}]`
 }
 
-export function threadOfSession(threads: HistoryThread[], sessionId: string): HistoryThread | null {
+export function threadOfSession<Thread extends { parts: { sessionId: string | null }[] }>(threads: Thread[], sessionId: string): Thread | null {
   return threads.find((thread) => thread.parts.some((part) => part.sessionId === sessionId)) ?? null
 }
 

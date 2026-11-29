@@ -31,7 +31,7 @@ export function comparablePath(path: string, ignoreCase: boolean): string {
   return ignoreCase ? normalized.toLowerCase() : normalized
 }
 
-function isDriveSegment(segment: string): boolean {
+export function isDriveSegment(segment: string): boolean {
   return segment.length === 2 && segment.charAt(1) === ':'
 }
 

@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -22,9 +23,7 @@ test('moves an agent conversation folder to a chosen folder and back', async () 
     const home = app.homeFolder
     const sessionsFolder = join(home, '.cline', 'data', 'sessions')
     const chosenFolder = join(home, '..', 'other-drive', 'chat-history')
-    await app.application.evaluate(({ dialog }, folder) => {
-      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
-    }, chosenFolder)
+    await chooseInDialog(app, chosenFolder)
 
     await app.window.getByTitle('Settings').click()
     await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()

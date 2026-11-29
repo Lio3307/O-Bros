@@ -6,7 +6,7 @@ import type { HistoryCandidate, HistoryReader } from './historyReader'
 import { hitIn } from './searchHit'
 import { abilitiesOf } from './sessionAbilities'
 import { findSourceOf, listSourceFiles, readAllSessionSources, type SourceFile } from './sessionSources'
-import { fileNameHolds } from './transcriptFormat'
+import { fileNameHolds, readAllMessages } from './transcriptFormat'
 
 const MAX_SEARCHED_FILE_BYTES = 30 * 1024 * 1024
 const FILES_PER_BATCH = 4
@@ -40,7 +40,7 @@ function candidateOf(file: SourceFile): HistoryCandidate {
 }
 
 async function findInFile(file: SourceFile, query: string): Promise<SessionSearchHit | null> {
-  return hitIn(await file.source.format.readMessages(file.filePath), query, () => summarizeSessionFile(file))
+  return hitIn(await readAllMessages(file.source.format, file.filePath), query, () => summarizeSessionFile(file))
 }
 
 export const transcriptFileHistory: HistoryReader = {
@@ -52,7 +52,7 @@ export const transcriptFileHistory: HistoryReader = {
     return files.map(candidateOf)
   },
 
-  readMessages: async (key) => findSourceOf(await readAllSessionSources(), key).format.readMessages(key),
+  readMessages: async (key) => readAllMessages(findSourceOf(await readAllSessionSources(), key).format, key),
 
   search: async (query, maxHits) => {
     const files = (await listSourceFiles(await readAllSessionSources()))

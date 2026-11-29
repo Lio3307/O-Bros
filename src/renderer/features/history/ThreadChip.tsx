@@ -1,10 +1,11 @@
+import { threadOfSession } from '../../../shared/historyThreads'
 import { Link2 } from 'lucide-react'
 import { useHistoryStore } from '../../state/historyStore'
 import { Chip } from '../../ui/Chip'
 
 export function ThreadChip({ sessionId }: { sessionId: string }) {
-  const thread = useHistoryStore((state) => state.threads.find((candidate) => candidate.parts.some((part) => part.sessionId === sessionId)))
-  if (thread === undefined) {
+  const thread = useHistoryStore((state) => threadOfSession(state.threads, sessionId))
+  if (thread === null) {
     return null
   }
   const position = thread.parts.findIndex((part) => part.sessionId === sessionId) + 1

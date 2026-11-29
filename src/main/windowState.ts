@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../shared/errorText'
 import { app, screen, type BrowserWindow } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -56,7 +57,7 @@ function saveWindowState(window: BrowserWindow, normalBounds: Bounds | null): vo
   try {
     writeFileSync(stateFilePath(), JSON.stringify(state), 'utf8')
   } catch (error) {
-    writeLog('error', `Could not save the window size: ${error instanceof Error ? error.message : String(error)}`)
+    writeLog('error', `Could not save the window size: ${errorMessageOf(error)}`)
   }
 }
 

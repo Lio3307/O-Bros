@@ -1,3 +1,5 @@
+import { showShellAgent } from './appSetup'
+import { typeLine } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -11,23 +13,13 @@ let app: RunningApp
 
 test.beforeEach(async () => {
   app = await launchApp()
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
 })
 
 test.afterEach(async () => {
   await app.close()
 })
-
-async function typeLine(text: string): Promise<void> {
-  await app.window.keyboard.type(text)
-  await app.window.keyboard.press('Enter')
-}
 
 function focusedTerminalIsShown(): Promise<boolean> {
   return app.window.evaluate(() => {
@@ -48,7 +40,7 @@ test('shows on the agent icon whether it is working, done or asking a question',
   await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
   await app.window.waitForTimeout(SHELL_START_MS)
 
-  await typeLine(SLOW_OUTPUT)
+  await typeLine(app, SLOW_OUTPUT)
   await expect(tabIcon).toHaveClass(/agent-status-working/, { timeout: 5000 })
   await expect(rowIcon).toHaveClass(/agent-status-working/)
   await expect(tabIcon).toHaveAttribute('title', 'ShellAgent is working')
@@ -57,12 +49,12 @@ test('shows on the agent icon whether it is working, done or asking a question',
   await expect(tabIcon.locator('.agent-status-badge svg')).toBeVisible()
   await expect(rowIcon).toHaveClass(/agent-status-done/)
 
-  await typeLine(QUESTION)
+  await typeLine(app, QUESTION)
   await expect(tabIcon).toHaveClass(/agent-status-asking/, { timeout: 10_000 })
   await expect(tabIcon.locator('.agent-status-badge')).toHaveText('?')
   await expect(tabIcon).toHaveAttribute('title', 'ShellAgent is asking you a question')
 
-  await typeLine('y')
+  await typeLine(app, 'y')
   await expect(tabIcon).toHaveClass(/agent-status-done/, { timeout: 15_000 })
 })
 
@@ -78,7 +70,7 @@ test('shows the question sign again when the same approval comes back right afte
   await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
   await app.window.waitForTimeout(SHELL_START_MS)
 
-  await typeLine(SAME_APPROVAL_TWICE)
+  await typeLine(app, SAME_APPROVAL_TWICE)
   await expect(tabIcon).toHaveClass(/agent-status-asking/, { timeout: 10_000 })
   await app.window.keyboard.press('Enter')
   await expect(tabIcon).not.toHaveClass(/agent-status-asking/, { timeout: 5000 })
@@ -131,7 +123,7 @@ test('notifies once when an agent finishes in another tab, not again after switc
   await expect(agentTab.locator('.agent-status-icon')).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
   await app.window.waitForTimeout(SHELL_START_MS)
 
-  await typeLine(SLOW_OUTPUT)
+  await typeLine(app, SLOW_OUTPUT)
   await app.window.getByTitle('New terminal').click()
   await expect(agentTab.locator('.agent-status-icon')).toHaveClass(/agent-status-done/, { timeout: 20_000 })
   await expect.poll(shownNotifications).toEqual(['ShellAgent finished its reply'])
@@ -146,7 +138,7 @@ test('notifies once when an agent finishes in another tab, not again after switc
   expect(await shownNotifications()).toEqual(['ShellAgent finished its reply'])
 
   await agentTab.click()
-  await typeLine(SLOW_OUTPUT)
+  await typeLine(app, SLOW_OUTPUT)
   await app.window.locator('.tab').last().click()
   await expect.poll(shownNotifications, { timeout: 30_000 }).toEqual(['ShellAgent finished its reply', 'ShellAgent finished its reply'])
 })
@@ -157,7 +149,7 @@ test('the monitor shows the same state as the tab icon, even right after you typ
   const tabIcon = app.window.locator('.tab .agent-status-icon').first()
   await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
   await app.window.waitForTimeout(SHELL_START_MS)
-  await typeLine(SLOW_OUTPUT)
+  await typeLine(app, SLOW_OUTPUT)
   await expect(tabIcon).toHaveClass(/agent-status-done/, { timeout: 25_000 })
 
   await app.window.keyboard.type('x')

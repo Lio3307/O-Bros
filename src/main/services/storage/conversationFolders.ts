@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../../shared/errorText'
 import { dialog } from 'electron'
 import { mkdir, statfs } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
@@ -101,7 +102,7 @@ async function runMove(action: () => Promise<void>, doneMessage: string): Promis
     if (error instanceof FolderMoveRefusal) {
       return refused(error.message)
     }
-    const detail = error instanceof Error ? error.message : String(error)
+    const detail = errorMessageOf(error)
     return refused(`Moving stopped and your files were put back where they were. ${detail}`)
   }
 }

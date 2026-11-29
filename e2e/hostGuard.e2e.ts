@@ -1,3 +1,4 @@
+import { showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -30,12 +31,7 @@ test.beforeEach(async () => {
   expect(built.status).toBe(0)
   const pathKey = Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ?? 'PATH'
   app = await launchApp({ environment: { [pathKey]: `${fakeFolder}${delimiter}${process.env[pathKey] ?? ''}` } })
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: 'powershell -NoLogo' }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, 'powershell -NoLogo')
 })
 
 test.afterEach(async () => {

@@ -1,6 +1,5 @@
+import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -48,10 +47,6 @@ function savedOutput(command: string, fileName: string): string {
   return isWindows ? `${command} 2>&1 | Out-File -Encoding utf8 ${fileName}` : `${command} > ${fileName} 2>&1`
 }
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
 let commandNumber = 0
 
 async function run(command: string): Promise<string> {
@@ -63,12 +58,12 @@ async function run(command: string): Promise<string> {
   await terminalInput.focus()
   await app.window.keyboard.type(savedOutput(command, fileName) + finishedMark)
   await app.window.keyboard.press('Enter')
-  await expect.poll(() => readProof(doneFile), { timeout: 60_000 }).not.toBe('')
-  return readProof(fileName)
+  await expect.poll(() => readProof(app, doneFile), { timeout: 60_000 }).not.toBe('')
+  return readProof(app, fileName)
 }
 
 async function calls(): Promise<{ args: string[]; task: string }[]> {
-  const text = await readProof('fake-calls.jsonl')
+  const text = await readProof(app, 'fake-calls.jsonl')
   return text
     .split('\n')
     .filter((line) => line !== '')

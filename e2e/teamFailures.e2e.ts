@@ -1,6 +1,5 @@
+import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -64,10 +63,6 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
 function oneLine(text: string): string {
   return text.split(/\s+/).join(' ')
 }
@@ -88,8 +83,8 @@ async function runInTerminal(command: string, proofFile: string, terminalInput =
   await terminalInput.focus()
   await app.window.keyboard.type(saved)
   await app.window.keyboard.press('Enter')
-  await expect.poll(() => readProof(doneFile), { timeout: 120_000 }).not.toBe('')
-  return oneLine(await readProof(proofFile))
+  await expect.poll(() => readProof(app, doneFile), { timeout: 120_000 }).not.toBe('')
+  return oneLine(await readProof(app, proofFile))
 }
 
 test('reports an agent that exits at start instead of typing the task into a shell', async () => {
@@ -112,7 +107,7 @@ test('a member the user interrupts with Ctrl+C becomes exited and refuses new me
   test.setTimeout(180_000)
   const spawned = await runInTerminal('wot spawn codex --interactive --name helper --task "first job"', 'spawn-proof.txt')
   expect(spawned).toContain('OK: Summoned team member "helper"')
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
 
   const memberRow = app.window.locator('.session-member-row', { hasText: 'helper' })
   await memberRow.click()
@@ -125,7 +120,7 @@ test('a member the user interrupts with Ctrl+C becomes exited and refuses new me
   await app.window.getByRole('button', { name: 'Back' }).click()
   const send = await runInTerminal('wot send helper "second job"', 'send-proof.txt')
   expect(send).toContain('is not running anymore')
-  expect(await readProof('fake-agent-received.txt')).toBe('first job')
+  expect(await readProof(app, 'fake-agent-received.txt')).toBe('first job')
 })
 
 test('asks before stopping a member from its row, and keeps it on cancel', async () => {
@@ -151,7 +146,7 @@ test('asks before stopping a member from its row, and keeps it on cancel', async
 test('another terminal cannot see or stop a member it did not summon', async () => {
   test.setTimeout(180_000)
   await runInTerminal('wot spawn codex --interactive --name helper --task "first job"', 'spawn-proof.txt')
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
 
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.waitForTimeout(2000)
@@ -162,13 +157,13 @@ test('another terminal cannot see or stop a member it did not summon', async () 
   expect(await runInTerminal('wot send helper "hijack"', 'other-send.txt', otherTerminal)).toContain("belongs to another terminal's team")
 
   await expect(app.window.locator('.session-member', { hasText: 'helper' })).toHaveCount(1)
-  expect(await readProof('fake-agent-received.txt')).toBe('first job')
+  expect(await readProof(app, 'fake-agent-received.txt')).toBe('first job')
 })
 
 test('tells the lead that the user stopped its member in O-BROS', async () => {
   test.setTimeout(180_000)
   await runInTerminal('wot spawn codex --interactive --name helper --task "first job"', 'spawn-proof.txt')
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
   const member = app.window.locator('.session-member', { hasText: 'helper' })
   await member.hover()
   await member.getByTitle('Stop "helper"').click()
@@ -201,8 +196,8 @@ test('refuses unknown options and passes options after -- to the agent', async (
 
   const spawned = await runInTerminal("wot spawn codex --interactive --name docs --task 'hi' -- --no-daemon 'two words'", 'spawn-proof.txt')
   expect(spawned).toContain('OK: Summoned team member "docs"')
-  await expect.poll(() => readProof('fake-agent-args.json'), { timeout: 30_000 }).toBe(JSON.stringify(['--no-daemon', 'two words']))
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 30_000 }).toBe('hi')
+  await expect.poll(() => readProof(app, 'fake-agent-args.json'), { timeout: 30_000 }).toBe(JSON.stringify(['--no-daemon', 'two words']))
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 30_000 }).toBe('hi')
 })
 
 test('the tab shows its team members in a dropdown and opens one from there', async () => {

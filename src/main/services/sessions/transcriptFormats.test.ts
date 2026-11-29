@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { readAllMessages } from './transcriptFormat'
 import { claudeFormat } from './claudeFormat'
 import { codexFormat } from './codexFormat'
 import { freebuffFormat } from './freebuffFormat'
@@ -41,7 +42,7 @@ describe('claudeFormat', () => {
       { type: 'system', message: { content: 'ignored' } }
     ])
 
-    expect(await claudeFormat.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(claudeFormat, filePath)).toEqual([
       { role: 'user', text: 'hello' },
       { role: 'assistant', text: 'hi' }
     ])
@@ -85,7 +86,7 @@ describe('codexFormat', () => {
   it('returns only real user and assistant messages', async () => {
     const filePath = await writeTranscript('rollout-2026.jsonl', lines)
 
-    expect(await codexFormat.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(codexFormat, filePath)).toEqual([
       { role: 'user', text: 'Add a health route' },
       { role: 'assistant', text: 'Done.' }
     ])
@@ -104,7 +105,7 @@ describe('piFamilyFormat', () => {
     const format = piFamilyFormat('pi')
 
     expect(await format.readHeader(filePath)).toEqual({ sessionId: 'uuid-1', title: 'Fix the cart', projectPath: 'E:/work/shop' })
-    expect(await format.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(format, filePath)).toEqual([
       { role: 'user', text: 'Fix the cart' },
       { role: 'assistant', text: 'Fixed it.' }
     ])
@@ -132,7 +133,7 @@ describe('freebuffFormat', () => {
     expect(freebuffFormat.isTranscriptFile('chat-messages.json')).toBe(true)
     expect(freebuffFormat.isTranscriptFile('run-state.json')).toBe(false)
     expect(await freebuffFormat.readHeader(filePath)).toEqual({ sessionId: '2026-11-05T10-00-00.000Z', title: 'Add a search box', projectPath: null })
-    expect(await freebuffFormat.readMessages(filePath)).toEqual([
+    expect(await readAllMessages(freebuffFormat, filePath)).toEqual([
       { role: 'user', text: 'Add a search box' },
       { role: 'assistant', text: 'Added it.' }
     ])

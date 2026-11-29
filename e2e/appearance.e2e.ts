@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -43,9 +44,7 @@ test('shows a wallpaper behind see-through panels, keeps menus solid, and goes b
   app = await launchApp({ separateHome: true })
   const wallpaperPath = join(dirname(app.projectFolder), 'sunset.svg')
   await writeFile(wallpaperPath, WALLPAPER_SVG, 'utf8')
-  await app.application.evaluate(({ dialog }, chosen) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
-  }, wallpaperPath)
+  await chooseInDialog(app, wallpaperPath)
 
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByTitle('Plain terminal in the selected folder').click()

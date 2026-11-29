@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../shared/errorText'
 import type { IPty } from '@lydell/node-pty'
 import { writeLog } from './logging/logFile'
 
@@ -17,7 +18,7 @@ export function createSafeResize(terminal: ResizableTerminal, waitsForOutput = p
     try {
       resizeNow(columns, rows)
     } catch (error) {
-      writeLog('warning', `A terminal could not be resized: ${error instanceof Error ? error.message : String(error)}`)
+      writeLog('warning', `A terminal could not be resized: ${errorMessageOf(error)}`)
     }
   }
 

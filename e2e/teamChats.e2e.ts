@@ -1,6 +1,5 @@
+import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
@@ -68,21 +67,6 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
-function savedOutput(command: string, fileName: string): string {
-  return isWindows ? `${command} 2>&1 | Out-File -Encoding ascii ${fileName}` : `${command} > ${fileName} 2>&1`
-}
-
-async function typeInTerminal(command: string): Promise<void> {
-  const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
-  await terminalInput.focus()
-  await app.window.keyboard.type(command)
-  await app.window.keyboard.press('Enter')
-}
-
 async function openStoragePage(): Promise<void> {
   await app.window.getByTitle('Settings').click()
   await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
@@ -100,10 +84,10 @@ test('marks a team member conversation in History and deletes it from Storage', 
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
-  await typeInTerminal(savedOutput('wot spawn codex --interactive --name reviewer --task "Review the notes file please"', 'spawn-proof.txt'))
-  await expect.poll(() => readProof('fake-codex-received.txt'), { timeout: 60_000 }).toBe('Review the notes file please')
-  await typeInTerminal(savedOutput('wot stop reviewer', 'stop-proof.txt'))
-  await expect.poll(() => readProof('stop-proof.txt'), { timeout: 30_000 }).toContain('Stopped "reviewer"')
+  await typeInTerminal(app, savedOutput('wot spawn codex --interactive --name reviewer --task "Review the notes file please"', 'spawn-proof.txt'))
+  await expect.poll(() => readProof(app, 'fake-codex-received.txt'), { timeout: 60_000 }).toBe('Review the notes file please')
+  await typeInTerminal(app, savedOutput('wot stop reviewer', 'stop-proof.txt'))
+  await expect.poll(() => readProof(app, 'stop-proof.txt'), { timeout: 30_000 }).toContain('Stopped "reviewer"')
 
   await app.window.getByTitle('History').click()
   await expect(app.window.locator('.session-item .chip')).toHaveText('Team member · reviewer', { timeout: 15_000 })

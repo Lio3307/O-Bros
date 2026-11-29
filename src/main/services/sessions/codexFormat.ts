@@ -60,10 +60,6 @@ function readMessagesFromByte(filePath: string, startByte: number) {
   return readMessagesFrom(filePath, startByte, readableMessage)
 }
 
-async function readMessages(filePath: string): Promise<SessionMessage[]> {
-  return (await readMessagesFromByte(filePath, 0)).messages
-}
-
 export const codexFormat: TranscriptFormat = {
   provider: 'codex',
   transcriptsFolderName: 'sessions',
@@ -72,6 +68,5 @@ export const codexFormat: TranscriptFormat = {
   isAppendOnly: true,
   canDelete: true,
   readHeader,
-  readMessages,
   readMessagesFrom: readMessagesFromByte
 }

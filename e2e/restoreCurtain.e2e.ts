@@ -1,5 +1,6 @@
+import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { mkdir, readFile, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -67,10 +68,6 @@ async function restartWith(panes: SavedPane[], afterRestart = 'ask'): Promise<vo
   await app.window.reload()
 }
 
-function argsOf(name: string): Promise<string> {
-  return readFile(join(app.projectFolder, name), 'utf8').catch(() => '')
-}
-
 test.beforeEach(async () => {
   app = await launchApp({ separateHome: true, binFiles: WRAPPERS })
 })
@@ -101,7 +98,7 @@ test('a terminal that ran an agent offers to resume its conversation after a res
 
   await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
   await expect(curtains).toHaveCount(0)
-  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume found-by-folder')
+  await expect.poll(() => readProof(app, 'claude-args.txt'), { timeout: 30_000 }).toContain('--resume found-by-folder')
 })
 
 test('the conversation saved with a terminal wins over a newer one, and Gemini CLI comes back to its exact conversation', async () => {
@@ -119,17 +116,17 @@ test('the conversation saved with a terminal wins over a newer one, and Gemini C
   await expect(claudeCurtain.getByRole('button', { name: 'Resume conversation' })).toBeEnabled({ timeout: 20_000 })
   const geminiCurtain = app.window.locator('.restore-curtain', { hasText: 'Translate the error messages' })
   await geminiCurtain.getByRole('button', { name: 'Resume conversation' }).click()
-  await expect.poll(() => argsOf('gemini-args.txt'), { timeout: 30_000 }).toContain('--resume ' + geminiSessionId)
+  await expect.poll(() => readProof(app, 'gemini-args.txt'), { timeout: 30_000 }).toContain('--resume ' + geminiSessionId)
 
   await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
-  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume saved-with-pane')
+  await expect.poll(() => readProof(app, 'claude-args.txt'), { timeout: 30_000 }).toContain('--resume saved-with-pane')
 })
 
 test('Resume automatically brings the conversation back without asking', async () => {
   test.setTimeout(90_000)
   await writeClaudeConversation('auto-session', 'Keep going on the parser', 60_000)
   await restartWith([{ id: 'claude-pane', agentCommand: 'claude' }], 'resume')
-  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume auto-session')
+  await expect.poll(() => readProof(app, 'claude-args.txt'), { timeout: 30_000 }).toContain('--resume auto-session')
   await expect(app.window.locator('.restore-curtain')).toHaveCount(0)
 })
 
@@ -142,8 +139,8 @@ test('an agent started from O-BROS gets a conversation id that O-BROS keeps with
   await app.window.reload()
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByRole('button', { name: 'Claude' }).first().click()
-  await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--session-id ')
-  const chosenId = (await argsOf('claude-args.txt')).split('--session-id ')[1].trim()
+  await expect.poll(() => readProof(app, 'claude-args.txt'), { timeout: 30_000 }).toContain('--session-id ')
+  const chosenId = (await readProof(app, 'claude-args.txt')).split('--session-id ')[1].trim()
   await expect
     .poll(() => app.window.evaluate(() => localStorage.getItem('o-bros.session') ?? ''), { timeout: 10_000 })
     .toContain(`"conversationId":"${chosenId}"`)

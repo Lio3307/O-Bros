@@ -1,14 +1,5 @@
-import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { readDirectoryIfExists } from '../fileSystem'
-
-async function fileSizeOrZero(filePath: string): Promise<number> {
-  try {
-    return (await stat(filePath)).size
-  } catch {
-    return 0
-  }
-}
+import { fileSizeOrZero, readDirectoryIfExists } from '../fileSystem'
 
 export async function directorySize(directoryPath: string): Promise<number> {
   const entries = await readDirectoryIfExists(directoryPath)

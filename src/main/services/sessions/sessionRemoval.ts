@@ -1,9 +1,10 @@
-import { access, rm, stat } from 'node:fs/promises'
+import { rm } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { shell } from 'electron'
 import { describeRemovalFailure, READ_ONLY_SESSION_CODE } from '../../../shared/sessionRemovalResult'
 import { isOlderThanDays } from '../../../shared/sessionStorage'
 import type { ProviderId, RemoveSessionsResult } from '../../../shared/types'
+import { fileSizeOrZero, pathExists } from '../fileSystem'
 import { writeLog } from '../logging/logFile'
 import { findSourceOf, listSourceFiles, readAllSessionSources, readSessionSources, type SessionSource } from './sessionSources'
 
@@ -12,22 +13,13 @@ interface FileToRemove {
   sizeBytes: number
 }
 
-async function stillExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
-  }
-}
-
 async function discardFile(filePath: string, permanently: boolean): Promise<void> {
   if (permanently) {
     await rm(filePath, { force: true })
   } else {
     await shell.trashItem(filePath)
   }
-  if (await stillExists(filePath)) {
+  if (await pathExists(filePath)) {
     throw Object.assign(new Error('The file is still there after deleting it.'), { code: 'STILL_THERE' })
   }
 }
@@ -59,14 +51,6 @@ async function discardAll(files: FileToRemove[], permanently: boolean): Promise<
   }
 }
 
-async function sizeOf(filePath: string): Promise<number> {
-  try {
-    return (await stat(filePath)).size
-  } catch {
-    return 0
-  }
-}
-
 function withReadOnlyRefused(result: RemoveSessionsResult, refusedCount: number): RemoveSessionsResult {
   if (refusedCount === 0) {
     return result
@@ -82,7 +66,7 @@ function canDeleteFile(sources: SessionSource[], key: string): boolean {
 export async function removeSessions(keys: string[], permanently: boolean): Promise<RemoveSessionsResult> {
   const sources = await readAllSessionSources()
   const deletable = keys.filter((key) => canDeleteFile(sources, key))
-  const files = await Promise.all(deletable.map(async (filePath) => ({ filePath, sizeBytes: await sizeOf(filePath) })))
+  const files = await Promise.all(deletable.map(async (filePath) => ({ filePath, sizeBytes: await fileSizeOrZero(filePath) })))
   return withReadOnlyRefused(await discardAll(files, permanently), keys.length - deletable.length)
 }
 

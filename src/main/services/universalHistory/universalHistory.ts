@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../../shared/errorText'
 import { app, dialog, shell } from 'electron'
 import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -54,7 +55,7 @@ function queueSave(waitForQuietMs: number): Promise<unknown> {
     } finally {
       isSaving = false
     }
-  }).catch((error: unknown) => writeLog('error', `Universal history: ${error instanceof Error ? error.message : String(error)}`))
+  }).catch((error: unknown) => writeLog('error', `Universal history: ${errorMessageOf(error)}`))
 }
 
 export function saveUniversalHistoryNow(): Promise<unknown> {
@@ -139,7 +140,7 @@ export async function moveUniversalHistory(): Promise<ConversationMoveResult> {
       await saveSettings({ ...(await loadSettings()), historyFolder: target })
     } catch (error) {
       await rm(target, { recursive: true, force: true })
-      const detail = error instanceof Error ? error.message : String(error)
+      const detail = errorMessageOf(error)
       return refused(`Moving stopped; your history stays in ${current}. ${detail}`)
     }
     await rm(current, { recursive: true, force: true }).catch(() => undefined)

@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -20,9 +21,7 @@ async function answerSaveDialogWith(filePath: string): Promise<void> {
 }
 
 async function answerOpenDialogWith(filePath: string): Promise<void> {
-  await app.application.evaluate(({ dialog }, chosenPath) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosenPath] })
-  }, filePath)
+  await chooseInDialog(app, filePath)
 }
 
 async function openBackupPage(): Promise<void> {

@@ -1,4 +1,4 @@
-import { useMissingFilesStore } from './state/missingFilesStore'
+import { openFilePaths, useMissingFilesStore } from './state/missingFilesStore'
 import { startConversationPinning } from './features/terminal/conversationPinning'
 import { useWorkspaceStore } from './state/workspaceStore'
 import { useLiveRefresh } from './ui/useLiveRefresh'
@@ -115,7 +115,7 @@ function useCloseRequests(): void {
 
 function useMissingFileCheck(): void {
   const check = useMissingFilesStore((state) => state.check)
-  const fileTabPaths = useWorkspaceStore((state) => state.tabs.flatMap((tab) => (tab.kind === 'file' ? [tab.path] : [])).join('|'))
+  const fileTabPaths = useWorkspaceStore((state) => openFilePaths(state.tabs).join('|'))
   useEffect(() => {
     void check()
   }, [check, fileTabPaths])

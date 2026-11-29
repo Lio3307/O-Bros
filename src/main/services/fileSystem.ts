@@ -53,6 +53,14 @@ export async function pathExists(path: string): Promise<boolean> {
   }
 }
 
+export async function fileSizeOrZero(filePath: string): Promise<number> {
+  try {
+    return (await stat(filePath)).size
+  } catch {
+    return 0
+  }
+}
+
 export async function entryExists(path: string): Promise<boolean> {
   try {
     await lstat(path)

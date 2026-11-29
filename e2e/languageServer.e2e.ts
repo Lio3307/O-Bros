@@ -5,6 +5,7 @@ import { launchApp, type RunningApp } from './launchApp'
 
 const SERVER_COMMAND = 'typescript-language-server'
 const SERVER_TIMEOUT_MS = 45_000
+const HOVER_TIMEOUT_MS = 5000
 
 async function isServerInstalled(): Promise<boolean> {
   const names = process.platform === 'win32' ? [`${SERVER_COMMAND}.cmd`, `${SERVER_COMMAND}.exe`] : [SERVER_COMMAND]
@@ -48,10 +49,11 @@ test('gives TypeScript code intelligence from the installed language server', as
     await expect(app.window.locator('.cm-lintRange-error').first()).toBeVisible({ timeout: SERVER_TIMEOUT_MS })
     await expect(app.window.getByTitle('Problems in open files').locator('.problem-count').first()).toHaveText('1')
 
-    await app.window.locator('.cm-line').filter({ hasText: "greetUser('Ada')" }).getByText('greetUser').hover()
-    await expect(app.window.locator('.cm-tooltip', { hasText: 'greetUser(name: string): string' }).first()).toBeVisible({
-      timeout: SERVER_TIMEOUT_MS
-    })
+    await expect(async () => {
+      await app.window.locator('.cm-line').first().hover()
+      await app.window.locator('.cm-line').filter({ hasText: "greetUser('Ada')" }).getByText('greetUser').hover()
+      await expect(app.window.locator('.cm-tooltip', { hasText: 'greetUser(name: string): string' }).first()).toBeVisible({ timeout: HOVER_TIMEOUT_MS })
+    }).toPass({ timeout: SERVER_TIMEOUT_MS })
 
     await app.window.locator('.cm-content').click()
     await app.window.keyboard.press('ControlOrMeta+End')

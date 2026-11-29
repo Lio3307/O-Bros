@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -332,9 +333,7 @@ test('README screenshots', async () => {
 
   const wallpaper = join(dirname(app.projectFolder), 'dusk.svg')
   await writeFile(wallpaper, WALLPAPER, 'utf8')
-  await app.application.evaluate(({ dialog }, chosen) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
-  }, wallpaper)
+  await chooseInDialog(app, wallpaper)
   await openSettingsPage(page, 'Appearance')
   await page.getByRole('button', { name: 'Your image', exact: true }).click()
   await page.getByRole('button', { name: 'Choose image…' }).click()

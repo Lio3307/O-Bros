@@ -1,3 +1,4 @@
+import { chooseInDialog } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -28,9 +29,7 @@ test('saves conversations into <agent>-resume, moves the folder and keeps only r
     await writeCodexSession(home, 'old-chat', 'Old question', 120)
     const chosenParent = join(home, '..', 'big-drive')
     await mkdir(chosenParent)
-    await app.application.evaluate(({ dialog }, folder) => {
-      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
-    }, chosenParent)
+    await chooseInDialog(app, chosenParent)
 
     await app.window.getByTitle('Settings').click()
     await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()

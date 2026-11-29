@@ -1,3 +1,4 @@
+import { typeLine } from './terminalHelpers'
 import { expect, test, type Locator } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -21,11 +22,6 @@ async function openTerminalInProject(): Promise<void> {
   const input = app.window.locator('.xterm-helper-textarea').last()
   await input.waitFor({ state: 'attached' })
   await input.focus()
-}
-
-async function typeLine(text: string): Promise<void> {
-  await app.window.keyboard.type(text)
-  await app.window.keyboard.press('Enter')
 }
 
 async function readTrimmed(fileName: string): Promise<string> {
@@ -76,7 +72,7 @@ test('refuses a shortcut that is already used and keeps the old one', async () =
 
 test('closing one pane leaves the other terminal running with its state', async () => {
   await openTerminalInProject()
-  await typeLine(isWindows ? "$env:PANE_STATE='alive'" : 'export PANE_STATE=alive')
+  await typeLine(app, isWindows ? "$env:PANE_STATE='alive'" : 'export PANE_STATE=alive')
 
   await app.window.keyboard.press('Control+Shift+D')
   await expect(app.window.locator('.pane-frame')).toHaveCount(2)
@@ -84,7 +80,7 @@ test('closing one pane leaves the other terminal running with its state', async 
   await expect(app.window.locator('.pane-frame')).toHaveCount(1)
 
   await app.window.locator('.xterm-helper-textarea').first().focus()
-  await typeLine(isWindows ? '$env:PANE_STATE | Out-File -Encoding ascii state.txt' : 'echo $PANE_STATE > state.txt')
+  await typeLine(app, isWindows ? '$env:PANE_STATE | Out-File -Encoding ascii state.txt' : 'echo $PANE_STATE > state.txt')
 
   await expect.poll(() => readTrimmed('state.txt'), { timeout: 20_000 }).toBe('alive')
 })

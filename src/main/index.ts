@@ -1,3 +1,4 @@
+import { errorStackOf } from '../shared/errorText'
 import { app, BrowserWindow, Menu } from 'electron'
 import { join } from 'node:path'
 import { buildApplicationMenu } from './applicationMenu'
@@ -91,12 +92,8 @@ app.whenReady().then(() => {
   })
 })
 
-function describeFailure(failure: unknown): string {
-  return failure instanceof Error ? (failure.stack ?? failure.message) : String(failure)
-}
-
-process.on('uncaughtExceptionMonitor', (error) => writeLog('error', 'Uncaught error: ' + describeFailure(error)))
-process.on('unhandledRejection', (reason) => writeLog('error', 'Unhandled rejection: ' + describeFailure(reason)))
+process.on('uncaughtExceptionMonitor', (error) => writeLog('error', 'Uncaught error: ' + errorStackOf(error)))
+process.on('unhandledRejection', (reason) => writeLog('error', 'Unhandled rejection: ' + errorStackOf(reason)))
 app.on('child-process-gone', (_event, details) =>
   writeLog('error', 'A helper process stopped: ' + details.type + ' (' + details.reason + ')')
 )

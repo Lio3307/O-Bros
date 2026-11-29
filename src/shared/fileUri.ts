@@ -1,8 +1,6 @@
-const FILE_SCHEME = 'file://'
+import { isDriveSegment } from './paths'
 
-function isDriveSegment(segment: string): boolean {
-  return segment.length === 2 && segment.charAt(1) === ':'
-}
+const FILE_SCHEME = 'file://'
 
 export function filePathToUri(path: string): string {
   const segments = path.split('\\').join('/').split('/')

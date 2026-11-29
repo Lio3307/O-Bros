@@ -1,3 +1,4 @@
+import { errorMessageOf } from '../../../shared/errorText'
 import { parentPort, workerData } from 'node:worker_threads'
 import { historySources } from './historySources'
 import { syncHistory } from './historySync'
@@ -7,7 +8,7 @@ async function run(job: HistorySyncJob): Promise<HistorySyncResult> {
   try {
     return { savedCount: await syncHistory(job.folder, await historySources(), job.keepDays, job.now, job.waitForQuietMs) }
   } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) }
+    return { error: errorMessageOf(error) }
   }
 }
 

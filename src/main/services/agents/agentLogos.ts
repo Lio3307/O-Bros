@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { programOf } from '../../../shared/agentLaunchers'
 import { parseAgentLogoIndex, type AgentLogo, type AgentLogoEntry } from '../../../shared/agentLogos'
 import { loadAcpRegistry } from './acpRegistryClient'
-import { loadAgentIcon } from './agentIcons'
+import { loadAgentIcon, svgDataUrl } from './agentIcons'
 
 const LOGO_FOLDER = join(__dirname, '../../resources/agents/logos')
 const INDEX_PATH = join(LOGO_FOLDER, 'index.json')
@@ -20,10 +20,6 @@ function loadIndex(): Promise<Record<string, AgentLogoEntry>> {
       .catch(() => ({}))
   }
   return indexLoad
-}
-
-function svgDataUrl(svg: string): string {
-  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`
 }
 
 async function bundledLogo(entry: AgentLogoEntry): Promise<AgentLogo | null> {

@@ -1,12 +1,12 @@
+import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
 
-const isWindows = process.platform === 'win32'
 const AGENT_CREDIT = 'Co-Authored-By: Claude <noreply@anthropic.com>'
 
 const FAKE_CLAUDE_SOURCE = `
@@ -34,32 +34,17 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
-function savedOutput(command: string, fileName: string): string {
-  return isWindows ? `${command} 2>&1 | Out-File -Encoding ascii ${fileName}` : `${command} > ${fileName} 2>&1`
-}
-
 async function expectPromptOrExplain(text: string, proofFile: string): Promise<void> {
   try {
     await expect(app.window.getByText(text)).toBeVisible({ timeout: 60_000 })
   } catch (error) {
     const screen = await app.window.locator('.workspace .xterm-rows').first().innerText().catch(() => '')
     console.log(`--- ${proofFile} ---
-${await readProof(proofFile)}
+${await readProof(app, proofFile)}
 --- terminal ---
 ${screen}`)
     throw error
   }
-}
-
-async function typeInTerminal(command: string): Promise<void> {
-  const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
-  await terminalInput.focus()
-  await app.window.keyboard.type(command)
-  await app.window.keyboard.press('Enter')
 }
 
 test('keeps agents out of the history, even when started by hand in a plain terminal', async () => {
@@ -68,30 +53,30 @@ test('keeps agents out of the history, even when started by hand in a plain term
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
-  await typeInTerminal(savedOutput('git init -q; git init -q --bare ../remote.git; git remote add origin ../remote.git', 'init-proof.txt'))
-  await expect.poll(() => readProof('init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
+  await typeInTerminal(app, savedOutput('git init -q; git init -q --bare ../remote.git; git remote add origin ../remote.git', 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
 
-  await typeInTerminal(savedOutput('node tools/claude-code/cli.js by-agent', 'agent-proof.txt'))
+  await typeInTerminal(app, savedOutput('node tools/claude-code/cli.js by-agent', 'agent-proof.txt'))
   await expectPromptOrExplain('Allow it to commit?', 'agent-proof.txt')
   await app.window.getByRole('button', { name: 'Allow' }).click()
-  await expect.poll(() => readProof('agent-proof.txt'), { timeout: 30_000 }).toContain('by-agent')
+  await expect.poll(() => readProof(app, 'agent-proof.txt'), { timeout: 30_000 }).toContain('by-agent')
 
-  await typeInTerminal(savedOutput(`git -c user.name=Me -c user.email=me@example.com commit --allow-empty -m mine -m "${AGENT_CREDIT}"`, 'mine-proof.txt'))
-  await expect.poll(() => readProof('mine-proof.txt'), { timeout: 30_000 }).toContain('mine')
+  await typeInTerminal(app, savedOutput(`git -c user.name=Me -c user.email=me@example.com commit --allow-empty -m mine -m "${AGENT_CREDIT}"`, 'mine-proof.txt'))
+  await expect.poll(() => readProof(app, 'mine-proof.txt'), { timeout: 30_000 }).toContain('mine')
   await expect(app.window.getByText('Allow it to commit?')).toHaveCount(0)
 
-  await typeInTerminal(savedOutput('git log --format=fuller', 'log-proof.txt'))
-  await expect.poll(() => readProof('log-proof.txt'), { timeout: 30_000 }).toContain('by-agent')
-  const log = await readProof('log-proof.txt')
+  await typeInTerminal(app, savedOutput('git log --format=fuller', 'log-proof.txt'))
+  await expect.poll(() => readProof(app, 'log-proof.txt'), { timeout: 30_000 }).toContain('by-agent')
+  const log = await readProof(app, 'log-proof.txt')
   const agentCommit = log.slice(log.indexOf('by-agent') - 400, log.indexOf('by-agent') + 200)
   expect(agentCommit).toContain('Author:     Project Owner <owner@example.com>')
   expect(log).toContain('Author:     Me <me@example.com>')
   expect(log.split('Co-Authored-By').length - 1).toBe(1)
 
-  await typeInTerminal(savedOutput('git push -u origin HEAD', 'push-proof.txt'))
+  await typeInTerminal(app, savedOutput('git push -u origin HEAD', 'push-proof.txt'))
   await expectPromptOrExplain('These commits would show an agent on GitHub:', 'push-proof.txt')
   await app.window.getByRole('button', { name: 'Cancel' }).click()
-  await expect.poll(() => readProof('push-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+  await expect.poll(() => readProof(app, 'push-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
 
   await expectActivity(app, ['claude', 'tried to commit', 'allowed'])
   await expectActivity(app, ['claude', 'started'])

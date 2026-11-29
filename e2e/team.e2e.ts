@@ -1,12 +1,12 @@
+import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
 let app: RunningApp
 
-const isWindows = process.platform === 'win32'
 const BUTTON_DOUBLE_CLICK_GUARD_MS = 400
 
 const FAKE_AGENT_SOURCE = `
@@ -52,14 +52,6 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function readProof(fileName: string): Promise<string> {
-  return readFile(join(app.projectFolder, fileName), 'utf8').catch(() => '')
-}
-
-function savedOutput(command: string, fileName: string): string {
-  return isWindows ? `${command} 2>&1 | Out-File -Encoding ascii ${fileName}` : `${command} > ${fileName} 2>&1`
-}
-
 async function installSharedSkill(): Promise<void> {
   await app.window.getByTitle('Settings').click()
   await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
@@ -69,13 +61,6 @@ async function installSharedSkill(): Promise<void> {
   await app.window.getByTitle('Projects').click()
 }
 
-async function typeInTerminal(command: string): Promise<void> {
-  const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
-  await terminalInput.focus()
-  await app.window.keyboard.type(command)
-  await app.window.keyboard.press('Enter')
-}
-
 test('an agent summons a hidden team member, reads it and stops it', async () => {
   test.setTimeout(120_000)
   await installSharedSkill()
@@ -83,12 +68,12 @@ test('an agent summons a hidden team member, reads it and stops it', async () =>
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
-  await typeInTerminal(savedOutput('wot status', 'status-proof.txt'))
-  await expect.poll(() => readProof('status-proof.txt'), { timeout: 30_000 }).toContain('O-BROS is running')
+  await typeInTerminal(app, savedOutput('wot status', 'status-proof.txt'))
+  await expect.poll(() => readProof(app, 'status-proof.txt'), { timeout: 30_000 }).toContain('O-BROS is running')
 
-  await typeInTerminal(savedOutput('wot spawn fake --name helper --task "hello team"', 'spawn-proof.txt'))
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello team')
-  await expect.poll(() => readProof('spawn-proof.txt'), { timeout: 10_000 }).toContain('Summoned team member "helper"')
+  await typeInTerminal(app, savedOutput('wot spawn fake --name helper --task "hello team"', 'spawn-proof.txt'))
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello team')
+  await expect.poll(() => readProof(app, 'spawn-proof.txt'), { timeout: 10_000 }).toContain('Summoned team member "helper"')
 
   await expect(app.window.locator('.rail-badge')).toHaveText('1')
   const leadGroup = app.window.locator('.session-group', { has: app.window.locator('.row-session') })
@@ -109,11 +94,11 @@ test('an agent summons a hidden team member, reads it and stops it', async () =>
   await expect(app.window.locator('.live-card', { hasText: 'Team member "helper"' })).toBeVisible({ timeout: 10_000 })
 
   await app.window.getByTitle('Projects').click()
-  await typeInTerminal(savedOutput('wot read helper', 'read-proof.txt'))
-  await expect.poll(() => readProof('read-proof.txt'), { timeout: 30_000 }).toContain('DONE: received hello team')
+  await typeInTerminal(app, savedOutput('wot read helper', 'read-proof.txt'))
+  await expect.poll(() => readProof(app, 'read-proof.txt'), { timeout: 30_000 }).toContain('DONE: received hello team')
 
-  await typeInTerminal(savedOutput('wot stop helper', 'stop-proof.txt'))
-  await expect.poll(() => readProof('stop-proof.txt'), { timeout: 30_000 }).toContain('Stopped "helper"')
+  await typeInTerminal(app, savedOutput('wot stop helper', 'stop-proof.txt'))
+  await expect.poll(() => readProof(app, 'stop-proof.txt'), { timeout: 30_000 }).toContain('Stopped "helper"')
   await expect(app.window.locator('.rail-badge')).toHaveCount(0)
 
   await expectActivity(app, ['joined the team as "helper"'])
@@ -126,8 +111,8 @@ test('tells the agent when the requested agent is unknown', async () => {
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
-  await typeInTerminal(savedOutput('wot spawn superbot --name x --task hi', 'unknown-proof.txt'))
-  await expect.poll(() => readProof('unknown-proof.txt'), { timeout: 30_000 }).toContain('is not an agent O-BROS knows')
+  await typeInTerminal(app, savedOutput('wot spawn superbot --name x --task hi', 'unknown-proof.txt'))
+  await expect.poll(() => readProof(app, 'unknown-proof.txt'), { timeout: 30_000 }).toContain('is not an agent O-BROS knows')
 })
 
 test('keeps team features off until the skill is installed, and shows its version', async () => {
@@ -135,8 +120,8 @@ test('keeps team features off until the skill is installed, and shows its versio
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
-  await typeInTerminal(savedOutput('wot status', 'off-proof.txt'))
-  await expect.poll(() => readProof('off-proof.txt'), { timeout: 30_000 }).toContain('WOT_NOT_INSTALLED')
+  await typeInTerminal(app, savedOutput('wot status', 'off-proof.txt'))
+  await expect.poll(() => readProof(app, 'off-proof.txt'), { timeout: 30_000 }).toContain('WOT_NOT_INSTALLED')
 
   await app.window.getByTitle('Settings').click()
   await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
@@ -153,8 +138,8 @@ test('stops team members when the terminal that summoned them closes', async () 
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
-  await typeInTerminal(savedOutput('wot spawn fake --name helper --task "hello team"', 'spawn-proof.txt'))
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello team')
+  await typeInTerminal(app, savedOutput('wot spawn fake --name helper --task "hello team"', 'spawn-proof.txt'))
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello team')
   await expect(app.window.locator('.rail-badge')).toHaveText('1')
 
   await app.window.getByTitle('Close tab').first().click()
@@ -181,15 +166,15 @@ test('wot spawn returns at once while a slow agent is still starting, and the ta
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
   const startedAt = Date.now()
-  await typeInTerminal(savedOutput('wot spawn slow --name late --task "hello later"', 'spawn-proof.txt'))
-  await expect.poll(() => readProof('spawn-proof.txt'), { timeout: 15_000 }).toContain('It is starting now')
+  await typeInTerminal(app, savedOutput('wot spawn slow --name late --task "hello later"', 'spawn-proof.txt'))
+  await expect.poll(() => readProof(app, 'spawn-proof.txt'), { timeout: 15_000 }).toContain('It is starting now')
   expect(Date.now() - startedAt).toBeLessThan(15_000)
 
-  await typeInTerminal(savedOutput('wot wait late --timeout 3', 'wait-proof.txt'))
-  await expect.poll(() => readProof('wait-proof.txt'), { timeout: 20_000 }).toContain('STILL_WORKING')
+  await typeInTerminal(app, savedOutput('wot wait late --timeout 3', 'wait-proof.txt'))
+  await expect.poll(() => readProof(app, 'wait-proof.txt'), { timeout: 20_000 }).toContain('STILL_WORKING')
 
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello later')
-  await typeInTerminal('wot stop late')
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello later')
+  await typeInTerminal(app, 'wot stop late')
 })
 
 test('a member summoned first gets the task sent while it is still starting', async () => {
@@ -205,15 +190,15 @@ test('a member summoned first gets the task sent while it is still starting', as
   await app.window.getByTitle('Plain terminal in the selected folder').click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
 
-  await typeInTerminal(savedOutput('wot spawn slow --name early', 'spawn-proof.txt'))
-  await expect.poll(() => readProof('spawn-proof.txt'), { timeout: 15_000 }).toContain('Write its task and send it')
+  await typeInTerminal(app, savedOutput('wot spawn slow --name early', 'spawn-proof.txt'))
+  await expect.poll(() => readProof(app, 'spawn-proof.txt'), { timeout: 15_000 }).toContain('Write its task and send it')
 
-  await typeInTerminal(savedOutput('wot send early "the real task"', 'send-proof.txt'))
-  await expect.poll(() => readProof('send-proof.txt'), { timeout: 10_000 }).toContain('is still starting')
+  await typeInTerminal(app, savedOutput('wot send early "the real task"', 'send-proof.txt'))
+  await expect.poll(() => readProof(app, 'send-proof.txt'), { timeout: 10_000 }).toContain('is still starting')
 
-  await typeInTerminal(savedOutput('wot wait early --timeout 3', 'wait-proof.txt'))
-  await expect.poll(() => readProof('wait-proof.txt'), { timeout: 20_000 }).toContain('STILL_WORKING')
+  await typeInTerminal(app, savedOutput('wot wait early --timeout 3', 'wait-proof.txt'))
+  await expect.poll(() => readProof(app, 'wait-proof.txt'), { timeout: 20_000 }).toContain('STILL_WORKING')
 
-  await expect.poll(() => readProof('fake-agent-received.txt'), { timeout: 60_000 }).toBe('the real task')
-  await typeInTerminal('wot stop early')
+  await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('the real task')
+  await typeInTerminal(app, 'wot stop early')
 })

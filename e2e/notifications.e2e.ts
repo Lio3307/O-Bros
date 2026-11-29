@@ -1,3 +1,5 @@
+import { showShellAgent } from './appSetup'
+import { typeLine } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -35,11 +37,6 @@ function catchNotices(): Promise<void> {
       }
     } as unknown as typeof Notification
   })
-}
-
-async function typeLine(text: string): Promise<void> {
-  await app.window.keyboard.type(text)
-  await app.window.keyboard.press('Enter')
 }
 
 async function openPlainTerminal(): Promise<void> {
@@ -128,12 +125,7 @@ test('two panes that look alike: the notice names the pane, and clicking it goes
 
 test('a busy workspace stays quiet while you switch between tabs and split panes without running anything long', async () => {
   test.setTimeout(180_000)
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
   await catchNotices()
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   const tabs = app.window.locator('.tab')
@@ -147,16 +139,16 @@ test('a busy workspace stays quiet while you switch between tabs and split panes
   const commands = ['node tool.js', 'dir', 'echo hello']
   for (const [index, command] of commands.entries()) {
     await panes.nth(index).locator('.xterm').click()
-    await typeLine(command)
+    await typeLine(app, command)
   }
   for (let count = 0; count < 3; count++) {
     await openPlainTerminal()
-    await typeLine('dir')
+    await typeLine(app, 'dir')
   }
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
   await expect(tabs).toHaveCount(5)
   await app.window.waitForTimeout(6000)
-  await typeLine('echo hi')
+  await typeLine(app, 'echo hi')
   await app.window.waitForTimeout(8000)
 
   for (let round = 0; round < 24; round++) {

@@ -29,7 +29,7 @@ function isTrustedIconUrl(url: string): boolean {
   }
 }
 
-function toDataUrl(svg: string): string {
+export function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`
 }
 
@@ -51,7 +51,7 @@ async function readOrDownloadIcon(agentId: string): Promise<string | null> {
   const filePath = join(folder, safeFileName(agentId))
   const saved = await readFile(filePath, 'utf8').catch(() => null)
   if (saved !== null && saved.includes(SVG_MARK)) {
-    return toDataUrl(saved)
+    return svgDataUrl(saved)
   }
   const downloaded = await downloadIcon(agent.iconUrl).catch(() => null)
   if (downloaded === null) {
@@ -59,7 +59,7 @@ async function readOrDownloadIcon(agentId: string): Promise<string | null> {
   }
   await mkdir(folder, { recursive: true })
   await writeFile(filePath, downloaded).catch(() => undefined)
-  return toDataUrl(downloaded)
+  return svgDataUrl(downloaded)
 }
 
 export function loadAgentIcon(agentId: string): Promise<string | null> {

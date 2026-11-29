@@ -1,3 +1,4 @@
+import { showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -22,12 +23,7 @@ function runningTitle(label: string): RegExp {
 
 test('a launched agent shows its own icon and name, and dims after a restart', async () => {
   app = await launchApp()
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
 
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
@@ -48,12 +44,7 @@ test('a launched agent shows its own icon and name, and dims after a restart', a
 test('a launched agent turns grey after you quit it and the terminal stays open', async () => {
   test.setTimeout(90_000)
   app = await launchApp()
-  await app.window.evaluate((launchers) => {
-    localStorage.setItem('o-bros.agentLaunchers', launchers)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['shell-agent']))
-  }, JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
   await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
   await expect(tabIcon()).toHaveAttribute('title', runningTitle('ShellAgent'))

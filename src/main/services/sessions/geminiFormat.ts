@@ -11,10 +11,8 @@ const PROJECT_ROOT_FILE = '.project_root'
 const ID_LENGTH_IN_FILE_NAME = 8
 const ROLE_OF_TYPE: Record<string, SessionMessage['role']> = { user: 'user', gemini: 'assistant' }
 
-interface GeminiChat {
+interface GeminiChat extends ReadMessages {
   sessionId: string | null
-  messages: SessionMessage[]
-  sizeBytes: number
 }
 
 export function isGeminiChatFile(fileName: string): boolean {
@@ -63,7 +61,7 @@ function recordsOf(text: string, isOldFormat: boolean): Record<string, unknown>[
   })
 }
 
-export function parseGeminiChat(text: string, isOldFormat: boolean): Omit<GeminiChat, 'sizeBytes'> {
+export function parseGeminiChat(text: string, isOldFormat: boolean): Omit<GeminiChat, 'endByte'> {
   let sessionId: string | null = null
   const messagesById = new Map<string, SessionMessage>()
   let unnamedCount = 0
@@ -83,7 +81,7 @@ export function parseGeminiChat(text: string, isOldFormat: boolean): Omit<Gemini
 
 async function readChat(filePath: string): Promise<GeminiChat> {
   const text = await readFile(filePath, 'utf8')
-  return { ...parseGeminiChat(text, filePath.endsWith(OLD_FILE_EXTENSION)), sizeBytes: Buffer.byteLength(text) }
+  return { ...parseGeminiChat(text, filePath.endsWith(OLD_FILE_EXTENSION)), endByte: Buffer.byteLength(text) }
 }
 
 async function projectPathOf(filePath: string): Promise<string | null> {
@@ -114,15 +112,6 @@ async function readHeader(filePath: string): Promise<TranscriptHeader> {
   }
 }
 
-async function readMessages(filePath: string): Promise<SessionMessage[]> {
-  return (await readChat(filePath)).messages
-}
-
-async function readMessagesFrom(filePath: string): Promise<ReadMessages> {
-  const { messages, sizeBytes } = await readChat(filePath)
-  return { messages, endByte: sizeBytes }
-}
-
 export const geminiFormat: TranscriptFormat = {
   provider: 'gemini',
   transcriptsFolderName: 'tmp',
@@ -132,6 +121,5 @@ export const geminiFormat: TranscriptFormat = {
   fileMightHold,
   canDelete: true,
   readHeader,
-  readMessages,
-  readMessagesFrom
+  readMessagesFrom: readChat
 }
