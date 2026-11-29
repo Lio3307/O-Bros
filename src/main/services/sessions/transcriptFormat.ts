@@ -24,10 +24,15 @@ export interface TranscriptFormat {
   folderDepthToTranscripts: number
   isTranscriptFile: (fileName: string) => boolean
   isAppendOnly: boolean
+  fileMightHold?: (filePath: string, sessionId: string) => boolean
   canDelete: boolean
   readHeader: (filePath: string) => Promise<TranscriptHeader>
   readMessages: (filePath: string) => Promise<SessionMessage[]>
   readMessagesFrom: (filePath: string, startByte: number) => Promise<ReadMessages>
+}
+
+export function fileNameHolds(filePath: string, sessionId: string): boolean {
+  return filePath.includes(sessionId)
 }
 
 export function isJsonLinesFile(fileName: string): boolean {

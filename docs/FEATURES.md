@@ -148,8 +148,8 @@ wot (work of teams) lets the agent you talk to summon other agents.
 
 ## History
 
-- Lists your Claude, Codex, OpenCode, Kilo, Pi, oh-my-pi (omp) and Freebuff conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows its size and only the actions its agent supports:
-  - Claude, Codex, Pi and omp: Resume, Continue in another agent and Delete. Pi saves in `~/.pi/agent/sessions` (or `PI_CODING_AGENT_DIR`), omp in `~/.omp/agent/sessions`.
+- Lists your Claude, Codex, Gemini CLI, OpenCode, Kilo, Pi, oh-my-pi (omp) and Freebuff conversations, newest first, grouped by Today, Yesterday and Earlier. Each row shows its size and only the actions its agent supports:
+  - Claude, Codex, Gemini CLI, Pi and omp: Resume, Continue in another agent and Delete. Gemini CLI saves in `~/.gemini/tmp/<project>/chats` (`GEMINI_CLI_HOME` replaces your home folder), and Resume runs `gemini --resume <id>`. Pi saves in `~/.pi/agent/sessions` (or `PI_CODING_AGENT_DIR`), omp in `~/.omp/agent/sessions`.
   - OpenCode and Kilo: Resume. They keep conversations in a database (`~/.local/share/opencode/opencode.db`, `~/.local/share/kilo/kilo.db` or `KILO_DB`) that O-BROS opens read-only, so delete them in the agent. Subagent and archived sessions are left out.
   - Freebuff: read and search only, from `~/.config/manicode/projects/<folder>/chats` (or `FREEBUFF_CONFIG_DIR`). It has no resume flag, and it saves only the folder name, so the row shows no folder.
 - How each agent resumes comes from `resources/agents/agent-sessions.json`.

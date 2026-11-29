@@ -1,5 +1,5 @@
 {
-  "description": "How each agent CLI starts, resumes and continues its conversations, so O-BROS can bring a terminal back to the conversation it had after a restart. The key is the program people type. startWithId starts a new conversation with an id O-BROS chooses; resume continues one conversation by its id; continueLast continues the agent's most recent conversation in the current folder. {id} is replaced by the conversation id. transcripts names the conversation format O-BROS can read (claude, codex, opencode, kilo, pi, omp or freebuff), used to show the conversation's title and to find the id when O-BROS did not choose it. Leave a field out when the agent does not support it. Check each flag with '<agent> --help' before adding it; the versions below were checked. checkedFrom names the documentation used for an agent that was not installed when it was added.",
+  "description": "How each agent CLI starts, resumes and continues its conversations, so O-BROS can bring a terminal back to the conversation it had after a restart. The key is the program people type. startWithId starts a new conversation with an id O-BROS chooses; resume continues one conversation by its id; continueLast continues the agent's most recent conversation in the current folder. {id} is replaced by the conversation id. transcripts names the conversation format O-BROS can read (claude, codex, opencode, kilo, pi, omp, freebuff or gemini), used to show the conversation's title and to find the id when O-BROS did not choose it. Leave a field out when the agent does not support it. Check each flag with '<agent> --help' before adding it; the versions below were checked. checkedFrom names the documentation used for an agent that was not installed when it was added.",
   "agents": {
     "claude": {
       "checkedVersion": "2.1.318",
@@ -30,10 +30,15 @@
     },
     "gemini": {
       "checkedVersion": "0.49.0",
+      "resume": [
+        "--resume",
+        "{id}"
+      ],
       "continueLast": [
         "--resume",
         "latest"
-      ]
+      ],
+      "transcripts": "gemini"
     },
     "opencode": {
       "checkedVersion": "2.1.3",

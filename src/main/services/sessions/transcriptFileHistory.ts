@@ -6,6 +6,7 @@ import type { HistoryCandidate, HistoryReader } from './historyReader'
 import { hitIn } from './searchHit'
 import { abilitiesOf } from './sessionAbilities'
 import { findSourceOf, listSourceFiles, readAllSessionSources, type SourceFile } from './sessionSources'
+import { fileNameHolds } from './transcriptFormat'
 
 const MAX_SEARCHED_FILE_BYTES = 30 * 1024 * 1024
 const FILES_PER_BATCH = 4
@@ -33,7 +34,7 @@ function candidateOf(file: SourceFile): HistoryCandidate {
     agent: file.source.format.provider,
     lastActiveAt: file.modifiedAt,
     sizeBytes: file.sizeBytes,
-    mightBe: (sessionId) => file.filePath.includes(sessionId),
+    mightBe: (sessionId) => (file.source.format.fileMightHold ?? fileNameHolds)(file.filePath, sessionId),
     summarize: () => summarizeSessionFile(file)
   }
 }

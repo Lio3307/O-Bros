@@ -48,12 +48,32 @@ async function writeFreebuffChat(): Promise<void> {
   await writeFile(join(folder, 'chat-messages.json'), JSON.stringify(messages), 'utf8')
 }
 
+const GEMINI_SESSION_ID = 'gemini-uuid-0000-4000-8000-000000000001'
+
+async function writeGeminiChat(): Promise<void> {
+  const projectFolder = home('.gemini', 'tmp', 'sample-project')
+  await mkdir(join(projectFolder, 'chats'), { recursive: true })
+  await writeFile(join(projectFolder, '.project_root'), app.projectFolder.toLowerCase(), 'utf8')
+  const records = [
+    { sessionId: GEMINI_SESSION_ID, projectHash: 'hash', startTime: new Date().toISOString(), lastUpdated: new Date().toISOString(), kind: 'main' },
+    { id: 'u1', type: 'user', content: [{ text: 'Rename the settings page' }], timestamp: new Date().toISOString() },
+    { id: 'g1', type: 'gemini', content: 'Renamed', timestamp: new Date().toISOString() },
+    { id: 'g1', type: 'gemini', content: 'Renamed it to Preferences.', timestamp: new Date().toISOString() }
+  ]
+  const text = records.map((record) => JSON.stringify(record)).join('\n') + '\n'
+  await writeFile(join(projectFolder, 'chats', 'session-2026-11-22T10-00-gemini-u.jsonl'), text, 'utf8')
+}
+
+function geminiArgs(): Promise<string> {
+  return readFile(join(app.projectFolder, 'gemini-args.txt'), 'utf8').catch(() => '')
+}
+
 function piArgs(): Promise<string> {
   return readFile(join(app.projectFolder, 'pi-args.txt'), 'utf8').catch(() => '')
 }
 
 test.beforeEach(async () => {
-  app = await launchApp({ separateHome: true, binFiles: { 'pi.cmd': '@echo %*> pi-args.txt\r\n' } })
+  app = await launchApp({ separateHome: true, binFiles: { 'pi.cmd': '@echo %*> pi-args.txt\r\n', 'gemini.cmd': '@echo %*> gemini-args.txt\r\n' } })
 })
 
 test.afterEach(async () => {
@@ -85,4 +105,22 @@ test('History shows Pi, Kilo and Freebuff conversations, with only the actions e
   await pi.hover()
   await pi.getByTitle(/^Resume this session/).click()
   await expect.poll(piArgs, { timeout: 30_000 }).toContain('--session pi-uuid-1')
+})
+
+test('History shows Gemini CLI conversations, opens them, and resumes the exact one', async () => {
+  test.setTimeout(90_000)
+  await writeGeminiChat()
+  await app.window.getByTitle('History', { exact: true }).click()
+
+  const gemini = app.window.locator('.session-item', { hasText: 'Rename the settings page' })
+  await expect(gemini).toBeVisible({ timeout: 20_000 })
+  await expect(gemini.getByTitle('Delete this session')).toHaveCount(1)
+
+  await gemini.locator('.session-title').click()
+  await expect(app.window.getByText('Renamed it to Preferences.')).toBeVisible()
+  await expect(app.window.getByText('Renamed', { exact: true })).toHaveCount(0)
+
+  await gemini.hover()
+  await gemini.getByTitle(/^Resume this session/).click()
+  await expect.poll(geminiArgs, { timeout: 30_000 }).toContain('--resume ' + GEMINI_SESSION_ID)
 })

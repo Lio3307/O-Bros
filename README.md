@@ -39,7 +39,7 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 - **Files and editor.** A file tree with a right-click menu, name and text search, quick open (`Ctrl+P`) and a CodeMirror editor with code intelligence from the language servers you have installed (completions, hover, errors, go to definition), linting and formatting for JavaScript and TypeScript, auto save and 14 languages.
 - **Git changes.** Stage, unstage, discard and commit, switch branches, fetch, and read diffs.
 - **Team of agents (wot).** Ask your agent to bring in another one by name ("ask gemini to review this"). It summons any agent CLI installed on your computer; members show under the terminal that summoned them in Projects, where you can watch and stop them.
-- **Session history and Resume.** Browse, search and resume your Claude, Codex, OpenCode, Kilo, Pi, omp and Freebuff conversations, with only the actions each agent supports (other agents keep their own history).
+- **Session history and Resume.** Browse, search and resume your Claude, Codex, Gemini CLI, OpenCode, Kilo, Pi, omp and Freebuff conversations, with only the actions each agent supports (other agents keep their own history).
 - **Development helpers.** Run `package.json` scripts, see problems from the linter, see and stop listening ports, and get a notification when a long command finishes.
 - **Resource Manager.** See how much memory and CPU each terminal and the app use.
 - **Storage and memory.** One settings page that shows what is safe to clear (app cache, leftover temp files, terminal history, recent files) and clears it with a button.
@@ -72,7 +72,7 @@ If your agent asks in other words, the tab shows a check instead of **?**; pleas
 | Pi | yes | yes | yes | yes | yes | no |
 | oh-my-pi (omp) | yes | yes | yes | yes | yes | no |
 | Freebuff | yes | no, use `/history` in Freebuff | no | yes | yes | no |
-| Gemini CLI | no | continues the latest one after a restart | no | no | no | no |
+| Gemini CLI | yes | yes | yes | yes | yes | no |
 | Any other agent | no, it keeps its own history | no | no | no | no | no |
 
 Where each agent saves its conversations:
@@ -86,8 +86,9 @@ Where each agent saves its conversations:
 | Pi | `~/.pi/agent/sessions`, or `PI_CODING_AGENT_DIR` |
 | oh-my-pi (omp) | `~/.omp/agent/sessions` |
 | Freebuff | `~/.config/manicode/projects/<folder>/chats`, or `FREEBUFF_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/chats`, or `GEMINI_CLI_HOME` in place of your home folder |
 
-O-BROS only reads these. It never changes an agent's database, and Delete moves a conversation file to the Recycle Bin or Trash. Kilo, Pi, omp and Freebuff were added from their documentation and source; if one of them saves somewhere else on your computer, please open an issue.
+O-BROS only reads these. It never changes an agent's database, and Delete moves a conversation file to the Recycle Bin or Trash. Kilo, Pi, omp and Freebuff were added from their documentation and source, and Gemini CLI from the code of version 0.49.0; if one of them saves somewhere else on your computer, please open an issue.
 
 To add an agent, see the `TranscriptFormat` and `HistoryReader` files in `src/main/services/sessions` and its flags in `resources/agents/agent-sessions.json`.
 
@@ -181,7 +182,7 @@ If `npm install` leaves Electron without its binary, run `node node_modules/elec
 O-BROS has no account, no analytics, no crash reporting and no server of its own. Nothing about you, your projects or your conversations is sent to the people who make O-BROS.
 
 - **What leaves your computer**, and only to the service it belongs to: your own Claude and Codex logins go to Anthropic and OpenAI to read your plan usage, an OpenRouter key (if you have one) goes to OpenRouter for its balance, a custom provider's key goes to the address you entered when you press **Test connection**, `git` talks to your own remotes, and O-BROS asks GitHub whether a new version exists and downloads the public list of agents and their logos.
-- **What stays on your computer**: your settings, open tabs and window size, a short activity log, copies of your Claude, Codex, Pi, omp and Freebuff conversations (the universal history, so they can be resumed), images you paste into a terminal (deleted after 7 days), the app log, and API keys you paste for custom providers, which are encrypted with your system's protection.
+- **What stays on your computer**: your settings, open tabs and window size, a short activity log, copies of your Claude, Codex, Gemini CLI, Pi, omp and Freebuff conversations (the universal history, so they can be resumed), images you paste into a terminal (deleted after 7 days), the app log, and API keys you paste for custom providers, which are encrypted with your system's protection.
 - **What O-BROS never does**: it never asks for or stores your password, never copies or rewrites your agents' login files, never sends a login anywhere except the provider that issued it, and never logs one.
 
 Uninstalling leaves O-BROS's data folder in place, so your settings come back if you reinstall. Delete it yourself to remove everything. Every file and every connection is listed in [Privacy and security](docs/PRIVACY-AND-SECURITY.md).

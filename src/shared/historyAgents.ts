@@ -1,4 +1,4 @@
-export const HISTORY_AGENTS = ['claude', 'codex', 'opencode', 'kilo', 'pi', 'omp', 'freebuff'] as const
+export const HISTORY_AGENTS = ['claude', 'codex', 'opencode', 'kilo', 'pi', 'omp', 'freebuff', 'gemini'] as const
 
 export type HistoryAgent = (typeof HISTORY_AGENTS)[number]
 

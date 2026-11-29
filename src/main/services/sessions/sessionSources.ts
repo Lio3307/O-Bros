@@ -8,6 +8,7 @@ import { readDirectoryIfExists } from '../fileSystem'
 import { claudeFormat } from './claudeFormat'
 import { codexFormat } from './codexFormat'
 import { freebuffFormat } from './freebuffFormat'
+import { geminiFormat } from './geminiFormat'
 import { piFamilyFormat } from './piFormat'
 import type { TranscriptFile, TranscriptFormat } from './transcriptFormat'
 
@@ -38,7 +39,8 @@ const formatByProvider: Record<ProviderId, TranscriptFormat> = {
 const AGENT_FOLDERS: AgentFolder[] = [
   { format: piFamilyFormat('pi'), agentFolder: () => process.env.PI_CODING_AGENT_DIR ?? join(homedir(), '.pi', 'agent') },
   { format: piFamilyFormat('omp'), agentFolder: () => join(homedir(), '.omp', 'agent') },
-  { format: freebuffFormat, agentFolder: () => process.env.FREEBUFF_CONFIG_DIR ?? join(homedir(), '.config', 'manicode') }
+  { format: freebuffFormat, agentFolder: () => process.env.FREEBUFF_CONFIG_DIR ?? join(homedir(), '.config', 'manicode') },
+  { format: geminiFormat, agentFolder: () => join(process.env.GEMINI_CLI_HOME ?? homedir(), '.gemini') }
 ]
 
 async function listTranscriptFiles(directoryPath: string, format: TranscriptFormat, remainingDepth: number): Promise<TranscriptFile[]> {

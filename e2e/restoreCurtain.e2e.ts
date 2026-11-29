@@ -44,6 +44,18 @@ async function writeClaudeConversation(sessionId: string, text: string, ageMs: n
   await utimes(filePath, modified, modified)
 }
 
+async function writeGeminiConversation(sessionId: string, text: string): Promise<void> {
+  const projectFolder = join(app.homeFolder ?? '', '.gemini', 'tmp', 'restore-test')
+  await mkdir(join(projectFolder, 'chats'), { recursive: true })
+  await writeFile(join(projectFolder, '.project_root'), app.projectFolder.toLowerCase(), 'utf8')
+  const records = [
+    { sessionId, startTime: new Date().toISOString(), kind: 'main' },
+    { id: 'u1', type: 'user', content: [{ text }] }
+  ]
+  const fileName = `session-2026-11-22T10-00-${sessionId.slice(0, 8)}.jsonl`
+  await writeFile(join(projectFolder, 'chats', fileName), records.map((record) => JSON.stringify(record)).join('\n') + '\n', 'utf8')
+}
+
 async function restartWith(panes: SavedPane[], afterRestart = 'ask'): Promise<void> {
   await app.window.evaluate(
     ({ session, choice }) => {
@@ -92,10 +104,12 @@ test('a terminal that ran an agent offers to resume its conversation after a res
   await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume found-by-folder')
 })
 
-test('the conversation saved with a terminal wins over a newer one, and an agent that only continues its latest gets Continue latest', async () => {
+test('the conversation saved with a terminal wins over a newer one, and Gemini CLI comes back to its exact conversation', async () => {
   test.setTimeout(90_000)
+  const geminiSessionId = 'abcd1234-0000-4000-8000-000000000001'
   await writeClaudeConversation('saved-with-pane', 'The task this pane had', 300_000)
   await writeClaudeConversation('newer-elsewhere', 'Another terminal did this', 10_000)
+  await writeGeminiConversation(geminiSessionId, 'Translate the error messages')
   await restartWith([
     { id: 'claude-pane', agentCommand: 'claude', conversationId: 'saved-with-pane' },
     { id: 'gemini-pane', agentCommand: 'gemini' }
@@ -103,9 +117,9 @@ test('the conversation saved with a terminal wins over a newer one, and an agent
 
   const claudeCurtain = app.window.locator('.restore-curtain', { hasText: 'The task this pane had' })
   await expect(claudeCurtain.getByRole('button', { name: 'Resume conversation' })).toBeEnabled({ timeout: 20_000 })
-  const geminiCurtain = app.window.locator('.restore-curtain', { hasText: 'latest conversation' })
-  await geminiCurtain.getByRole('button', { name: 'Continue latest' }).click()
-  await expect.poll(() => argsOf('gemini-args.txt'), { timeout: 30_000 }).toContain('--resume latest')
+  const geminiCurtain = app.window.locator('.restore-curtain', { hasText: 'Translate the error messages' })
+  await geminiCurtain.getByRole('button', { name: 'Resume conversation' }).click()
+  await expect.poll(() => argsOf('gemini-args.txt'), { timeout: 30_000 }).toContain('--resume ' + geminiSessionId)
 
   await claudeCurtain.getByRole('button', { name: 'Resume conversation' }).click()
   await expect.poll(() => argsOf('claude-args.txt'), { timeout: 30_000 }).toContain('--resume saved-with-pane')

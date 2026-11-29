@@ -301,7 +301,7 @@ export function HistoryPanel() {
   const shownSessions: SessionSummary[] = searchHits ?? visibleSessions
   const emptyText = isTeamOnly
     ? 'No team member conversations here.'
-    : 'No sessions found yet. History shows Claude, Codex, OpenCode, Kilo, Pi, omp and Freebuff conversations, the ones O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
+    : 'No sessions found yet. History shows Claude, Codex, Gemini CLI, OpenCode, Kilo, Pi, omp and Freebuff conversations, the ones O-BROS can read; other agents keep their history in their own folders (Settings → Storage and memory).'
 
   return (
     <div className="panel-content">
