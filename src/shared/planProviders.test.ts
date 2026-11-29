@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPlanProviderOnComputer, PLAN_PROVIDERS, planProviderNote, planProviderOf, planUsageRowOf } from './planProviders'
+import { agentsWithoutMeter, isPlanProviderOnComputer, PLAN_PROVIDERS, planProviderNote, planProviderOf, planUsageRowOf } from './planProviders'
 import type { UsageFacts } from './usageSupport'
 
 const FACTS: UsageFacts = {
@@ -23,6 +23,11 @@ describe('plan providers', () => {
       'codex',
       'clinepass'
     ])
+  })
+
+  it('finds the installed agents that have no usage meter', () => {
+    const installed = ['claude', 'cline', 'gemini', 'opencode'].map((command) => ({ name: command, command }))
+    expect(agentsWithoutMeter(installed).map((agent) => agent.command)).toEqual(['gemini', 'opencode'])
   })
 
   it('says how to sign in, or that a signed-in account has no plan with limits', () => {

@@ -69,7 +69,7 @@ Language servers are programs you installed (for example typescript-language-ser
 
 Nothing else leaves your computer. There is no analytics and no crash reporting. Update checks only ask GitHub which version is the latest; they send no information about you or your projects. If the ACP Registry cannot be reached, o-bros uses its built-in list of agents and nothing breaks.
 
-Usage requests identify themselves honestly as `o-bros` and its version number, nothing about you. The two usage endpoints are not documented by the providers, so they may change or be restricted.
+Usage requests identify themselves honestly as `o-bros` and its version number, nothing about you. The usage endpoints are not documented by the providers, so they may change or be restricted.
 
 ## What o-bros never does
 

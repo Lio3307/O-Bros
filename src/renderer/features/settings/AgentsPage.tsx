@@ -8,6 +8,7 @@ import { CommandSearch } from './agents/CommandSearch'
 import { CustomAgentForm } from './agents/CustomAgentForm'
 import { FoundAgents } from './agents/FoundAgents'
 import { LauncherRow } from './agents/LauncherRow'
+import { UsageMeterSupport } from './agents/UsageMeterSupport'
 import { UsageVisibility } from './agents/UsageVisibility'
 import { useAgentCatalog } from './agents/useAgentCatalog'
 import './settings.css'
@@ -59,6 +60,7 @@ export function AgentsPage() {
       </div>
 
       <UsageVisibility />
+      <UsageMeterSupport commands={commands} registry={registry} />
       <FoundAgents commands={commands} registry={registry} scan={scan} />
       <CommandSearch commands={commands} />
     </SettingsPageLayout>

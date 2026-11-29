@@ -1,3 +1,4 @@
+import type { AgentSuggestion } from './acpRegistry'
 import type { ProviderId } from './types'
 import type { UsageFacts } from './usageSupport'
 
@@ -10,6 +11,7 @@ export interface PlanProviderInfo {
   logoCommand: string
   cliCommand: string
   limits: string
+  needs: string
   signIn: string
   isSignedIn: (facts: UsageFacts) => boolean
 }
@@ -22,6 +24,7 @@ export const PLAN_PROVIDERS: PlanProviderInfo[] = [
     logoCommand: 'claude',
     cliCommand: 'claude',
     limits: '5-hour and weekly',
+    needs: 'Claude Code signed in with a Pro, Max, Team or Enterprise plan. A login kept in the macOS Keychain cannot be read.',
     signIn: 'run claude and sign in with your Claude plan',
     isSignedIn: (facts) => facts.claudeHasLoginFile
   },
@@ -32,6 +35,7 @@ export const PLAN_PROVIDERS: PlanProviderInfo[] = [
     logoCommand: 'codex',
     cliCommand: 'codex',
     limits: '5-hour and weekly',
+    needs: 'Codex signed in with a ChatGPT plan, not an API key.',
     signIn: 'run codex and sign in with your ChatGPT plan',
     isSignedIn: (facts) => facts.codexLoginMode === 'chatgpt'
   },
@@ -42,6 +46,7 @@ export const PLAN_PROVIDERS: PlanProviderInfo[] = [
     logoCommand: 'grok',
     cliCommand: 'grok',
     limits: 'the current period',
+    needs: 'Grok signed in with SuperGrok or X Premium.',
     signIn: 'run grok login',
     isSignedIn: (facts) => facts.grokHasLogin
   },
@@ -52,6 +57,7 @@ export const PLAN_PROVIDERS: PlanProviderInfo[] = [
     logoCommand: 'cline',
     cliCommand: 'cline',
     limits: '5-hour, weekly and monthly',
+    needs: 'Cline signed in to an account with ClinePass.',
     signIn: 'run cline auth',
     isSignedIn: (facts) => facts.clineHasLogin
   }
@@ -65,6 +71,10 @@ export function planProviderName(id: string): string {
 
 export function planProviderOf(id: string): PlanProviderInfo | undefined {
   return PLAN_PROVIDERS.find((provider) => provider.id === id)
+}
+
+export function agentsWithoutMeter(installedAgents: AgentSuggestion[]): AgentSuggestion[] {
+  return installedAgents.filter((agent) => !PLAN_PROVIDERS.some((provider) => provider.cliCommand === agent.command))
 }
 
 export function isPlanProviderOnComputer(provider: PlanProviderInfo, installedCommands: string[], facts: UsageFacts | null): boolean {

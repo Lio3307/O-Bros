@@ -35,7 +35,7 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 ## What you get
 
 - **Real terminals** with tabs and splits (xterm.js and node-pty). Start `claude`, `codex` or a plain shell in any project folder.
-- **Accounts and usage.** Shows every agent CLI you have installed and how it signs in (account or API key). Claude and Codex accounts can be switched, and their 5-hour and weekly usage shows in the status bar.
+- **Accounts and usage.** Shows every agent CLI you have installed and how it signs in (account or API key). Claude and Codex accounts can be switched, and their 5-hour and weekly usage shows in the status bar, along with Grok and ClinePass limits (see [which agents have a usage meter](#usage-meter-which-agents-show-plan-limits)).
 - **Files and editor.** A file tree with a right-click menu, name and text search, quick open (`Ctrl+P`) and a CodeMirror editor with code intelligence from the language servers you have installed (completions, hover, errors, go to definition), linting and formatting for JavaScript and TypeScript, auto save and 14 languages.
 - **Git changes.** Stage, unstage, discard and commit, switch branches, fetch, and read diffs.
 - **Team of agents (wot).** Ask your agent to bring in another one by name ("ask gemini to review this"). It summons any agent CLI installed on your computer; members show under the terminal that summoned them in Projects, where you can watch and stop them.
@@ -63,7 +63,7 @@ If your agent asks in other words, the tab shows a check instead of **?**; pleas
 
 **History and more** need to read an agent's own files, so they work only with these agents:
 
-| Agent | History: read and search | Resume | Delete from History | Continue in another agent | Universal history copy | Account switching and usage |
+| Agent | History: read and search | Resume | Delete from History | Continue in another agent | Universal history copy | Account switching |
 |---|---|---|---|---|---|---|
 | Claude Code | yes | yes | yes | yes | yes | yes |
 | Codex | yes | yes | yes | yes | yes | yes |
@@ -91,6 +91,21 @@ Where each agent saves its conversations:
 O-BROS only reads these. It never changes an agent's database, and Delete moves a conversation file to the Recycle Bin or Trash. Kilo, Pi, omp and Freebuff were added from their documentation and source, and Gemini CLI from the code of version 0.49.0; if one of them saves somewhere else on your computer, please open an issue.
 
 To add an agent, see the `TranscriptFormat` and `HistoryReader` files in `src/main/services/sessions` and its flags in `resources/agents/agent-sessions.json`.
+
+### Usage meter: which agents show plan limits
+
+The meter at the bottom of the window shows how much of your plan you have used and when it resets. It works only for these agents:
+
+| Agent | Limits shown | What you need |
+|---|---|---|
+| Claude Code | 5-hour and weekly | Signed in with a Pro, Max, Team or Enterprise plan. A login kept in the macOS Keychain cannot be read |
+| Codex | 5-hour and weekly | Signed in with a ChatGPT plan, not an API key |
+| Grok | The current period | Signed in with SuperGrok or X Premium (`grok login`) |
+| Cline | 5-hour, weekly and monthly | Signed in to an account with ClinePass (`cline auth`) |
+
+**No meter:** every other agent, including Gemini CLI, OpenCode, Kilo, Pi, omp and Freebuff. They still work normally in O-BROS. **API keys and custom providers** have no meter either, whichever agent uses them.
+
+Settings → Agents has the same list, and says why each of your other installed agents has no meter. To choose which meters appear, use **Plan limits in the status bar** on the same page. Only the numbers the provider reports are shown, never an estimate, and they refresh every 5 minutes.
 
 ## Download
 
@@ -181,7 +196,7 @@ If `npm install` leaves Electron without its binary, run `node node_modules/elec
 
 O-BROS has no account, no analytics, no crash reporting and no server of its own. Nothing about you, your projects or your conversations is sent to the people who make O-BROS.
 
-- **What leaves your computer**, and only to the service it belongs to: your own Claude and Codex logins go to Anthropic and OpenAI to read your plan usage, an OpenRouter key (if you have one) goes to OpenRouter for its balance, a custom provider's key goes to the address you entered when you press **Test connection**, `git` talks to your own remotes, and O-BROS asks GitHub whether a new version exists and downloads the public list of agents and their logos.
+- **What leaves your computer**, and only to the service it belongs to: your own Claude, Codex, Grok and Cline logins (the ones you have) each go to their own provider to read your plan usage, a custom provider's key goes to the address you entered when you press **Test connection**, `git` talks to your own remotes, and O-BROS asks GitHub whether a new version exists and downloads the public list of agents and their logos.
 - **What stays on your computer**: your settings, open tabs and window size, a short activity log, copies of your Claude, Codex, Gemini CLI, Pi, omp and Freebuff conversations (the universal history, so they can be resumed), images you paste into a terminal (deleted after 7 days), the app log, and API keys you paste for custom providers, which are encrypted with your system's protection.
 - **What O-BROS never does**: it never asks for or stores your password, never copies or rewrites your agents' login files, never sends a login anywhere except the provider that issued it, and never logs one.
 

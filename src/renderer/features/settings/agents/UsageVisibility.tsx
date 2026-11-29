@@ -16,8 +16,6 @@ const TONE_OF_STATE: Record<ReturnType<typeof planUsageRowOf>['state'], StatusTo
   unavailable: 'neutral'
 }
 
-const READABLE_AGENTS = new Intl.ListFormat('en').format(PLAN_PROVIDERS.map((provider) => provider.name))
-
 function useReadingOf(provider: PlanProviderInfo): PlanReadingFacts {
   const account = useAccountsStore((state) => (provider.kind === 'account' ? selectActiveAccount(state, provider.id as ProviderId) : null))
   const accountUsage = useUsageStore((state) => (account === null ? undefined : state.usageByAccountId[account.id]))
@@ -78,7 +76,6 @@ export function UsageVisibility() {
           ))}
         </div>
       )}
-      <p className="muted">O-BROS can read limits for {READABLE_AGENTS}. Other agents do not report them, and an API key is paid per use, so it has no limit to show.</p>
     </SettingsSection>
   )
 }
