@@ -13,6 +13,7 @@ import {
 } from './terminalFacts'
 import { attachRunPane, isRunMember, type RunProcess } from './wot/memberRuns'
 import { endProcessTreesNow } from './processTree'
+import { createSafeResize } from './safeResize'
 import { withWotEnvironment } from './wot/wotEnvironment'
 import { identityEnvironment } from '../../shared/commitIdentity'
 import { runOnceArguments, shellKindOf } from '../../shared/shellCommand'
@@ -131,6 +132,7 @@ export async function createTerminal(owner: WebContents, request: PtyCreateReque
     cwd: request.cwd ?? homedir(),
     env: environment
   })
+  terminal.resize = createSafeResize(terminal)
   runningTerminals.set(request.id, terminal)
   const agentCommand = agentCommandOf(request)
   const startedAt = Date.now()

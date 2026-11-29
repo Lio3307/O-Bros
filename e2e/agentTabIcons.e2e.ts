@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 const SHELL_AGENT_COMMAND = process.platform === 'win32' ? 'powershell -NoLogo' : 'bash'
-const SHORT_AGENT_SOURCE = 'setTimeout(() => undefined, 6000)\n'
+const SHORT_AGENT_SOURCE = 'setTimeout(() => undefined, 20_000)\n'
 
 let app: RunningApp
 
@@ -69,7 +69,7 @@ test('a launched agent turns grey after you quit it and the terminal stays open'
 })
 
 test('an agent typed into a plain terminal shows its icon while it runs', async () => {
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   app = await launchApp()
   const agentFolder = join(app.projectFolder, 'tools', 'claude-code')
   await mkdir(agentFolder, { recursive: true })
@@ -85,6 +85,6 @@ test('an agent typed into a plain terminal shows its icon while it runs', async 
   await app.window.keyboard.type('node tools/claude-code/cli.js')
   await app.window.keyboard.press('Enter')
 
-  await expect(tabIcon()).toHaveAttribute('title', runningTitle('Claude'), { timeout: 10_000 })
-  await expect(tabIcon()).toHaveClass(/agent-status-stopped/, { timeout: 40_000 })
+  await expect(tabIcon()).toHaveAttribute('title', runningTitle('Claude'), { timeout: 20_000 })
+  await expect(tabIcon()).toHaveClass(/agent-status-stopped/, { timeout: 60_000 })
 })

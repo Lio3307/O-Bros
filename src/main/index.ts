@@ -101,7 +101,7 @@ app.on('child-process-gone', (_event, details) =>
   writeLog('error', 'A helper process stopped: ' + details.type + ' (' + details.reason + ')')
 )
 
-app.on('before-quit', () => {
+app.on('will-quit', () => {
   stopStartingTerminals()
   closeWarmPowerShell()
   stopWotServer()

@@ -2,15 +2,20 @@ import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
 const SHOTS = process.env.APPEARANCE_SHOTS
+const FAKE_CLINE: Record<string, string> = process.platform === 'win32' ? { 'cline.cmd': '@echo off\r\n' } : { cline: '#!/bin/sh\n' }
 
 let app: RunningApp
+
+function planBlock(name: string) {
+  return app.window.locator('.provider-block').filter({ has: app.window.locator('.provider-title').getByText(name, { exact: true }) })
+}
 
 test.afterEach(async () => {
   await app.close()
 })
 
 test('Provider accounts shows plan limits of Grok and ClinePass next to Claude and Codex, and says what to do when one is not readable', async () => {
-  app = await launchApp({ separateHome: true })
+  app = await launchApp({ separateHome: true, binFiles: FAKE_CLINE })
   await app.application.evaluate(({ ipcMain }) => {
     const threeDays = Date.now() + 3 * 24 * 60 * 60 * 1000
     ipcMain.removeHandler('usage:plans')
@@ -39,14 +44,11 @@ test('Provider accounts shows plan limits of Grok and ClinePass next to Claude a
   await app.window.locator('.side-panel').getByRole('button', { name: 'Provider accounts' }).click()
   await app.window.getByRole('button', { name: 'Rescan' }).click()
 
-  const grok = app.window.locator('.provider-block', { hasText: 'How much of your Grok plan' })
+  const grok = planBlock('Grok')
   await expect(grok).toContainText('SuperGrok')
   await expect(grok).toContainText('Monthly')
   await expect(grok).toContainText('42%')
-  const clinePass = app.window.locator('.provider-block', { hasText: 'How much of your ClinePass plan' })
-  if ((await clinePass.count()) > 0) {
-    await expect(clinePass).toContainText('Not signed in · run cline auth')
-  }
+  await expect(planBlock('ClinePass')).toContainText('Not signed in · run cline auth')
   if (SHOTS !== undefined) {
     await grok.scrollIntoViewIfNeeded()
     await app.window.screenshot({ path: `${SHOTS}/provider-plans.png` })

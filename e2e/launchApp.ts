@@ -73,6 +73,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<RunningApp
     projectFolder,
     homeFolder,
     close: async () => {
+      await window.evaluate('window.api.app.confirmClose()').catch(() => undefined)
       await application.close()
       await rm(workFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
     }
