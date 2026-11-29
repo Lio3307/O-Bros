@@ -22,8 +22,7 @@ export function CustomAgentForm({ onDone }: { onDone: () => void }) {
     <section className="add-account-form">
       <h2 className="settings-subtitle">Add a custom agent</h2>
       <p className="muted">
-        For an agent CLI that is not in the lists below, such as your own tool. The command runs in a new terminal in
-        the selected folder, so you can include arguments.
+        For an agent that is not listed below. The command can include arguments.
       </p>
       <div className="add-account-row">
         <input

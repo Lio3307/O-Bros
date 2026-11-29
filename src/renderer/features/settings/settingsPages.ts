@@ -9,6 +9,7 @@ import {
   Keyboard,
   Palette,
   Braces,
+  ShieldCheck,
   SquareTerminal,
   UserRound,
   UsersRound,
@@ -33,6 +34,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     pages: [
       { page: 'accounts', label: 'Provider accounts', Icon: UserRound },
       { page: 'agents', label: 'Agents', Icon: Bot },
+      { page: 'agentPermissions', label: 'Agent permissions', Icon: ShieldCheck },
       { page: 'team', label: 'Team (wot)', Icon: UsersRound }
     ]
   },

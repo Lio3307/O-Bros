@@ -1,0 +1,27 @@
+.more-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  list-style: none;
+  cursor: pointer;
+}
+
+.more-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-details > summary:hover {
+  color: var(--color-strong);
+}
+
+.more-details[open] > summary .disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.more-details-content {
+  margin-top: 6px;
+  color: var(--color-muted);
+}

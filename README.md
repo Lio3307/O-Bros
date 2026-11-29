@@ -105,7 +105,7 @@ The meter at the bottom of the window shows how much of your plan you have used 
 
 **No meter:** every other agent, including Gemini CLI, OpenCode, Kilo, Pi, omp and Freebuff. They still work normally in O-BROS. **API keys and custom providers** have no meter either, whichever agent uses them.
 
-Settings → Agents has the same list, and says why each of your other installed agents has no meter. To choose which meters appear, use **Plan limits in the status bar** on the same page. Only the numbers the provider reports are shown, never an estimate, and they refresh every 5 minutes.
+Settings → Agents → **Usage meter** turns each meter on or off. Open **Which agents are supported?** there to see this list, and why your other installed agents have no meter. Only the numbers the provider reports are shown, never an estimate, and they refresh every 5 minutes.
 
 ## Download
 

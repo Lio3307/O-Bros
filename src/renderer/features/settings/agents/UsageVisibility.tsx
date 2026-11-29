@@ -9,6 +9,7 @@ import { AgentIcon } from '../../../ui/AgentIcon'
 import { SettingsSection } from '../../../ui/SettingsSection'
 import { StatusDot, type StatusTone } from '../../../ui/StatusDot'
 import { listUsageWindows } from '../../../ui/usageText'
+import { UsageMeterSupport, type UsageMeterSupportProps } from './UsageMeterSupport'
 
 const TONE_OF_STATE: Record<ReturnType<typeof planUsageRowOf>['state'], StatusTone> = {
   showing: 'success',
@@ -57,15 +58,15 @@ function PlanLimitRow({ provider }: { provider: PlanProviderInfo }) {
   )
 }
 
-export function UsageVisibility() {
+export function UsageVisibility({ commands, registry }: UsageMeterSupportProps) {
   const facts = useUsageStore((state) => state.facts)
   const installedCommands = useInstalledCommandsStore((state) => state.commands) ?? []
   const onComputer = PLAN_PROVIDERS.filter((provider) => isPlanProviderOnComputer(provider, installedCommands, facts))
 
   return (
     <SettingsSection
-      title="Plan limits in the status bar"
-      description="How much of your plan is left, shown at the bottom of the window. An agent appears there once O-BROS can read its limits, and you can turn it off here."
+      title="Usage meter"
+      description="Shows how much of your plan you have used, in the status bar. API keys and custom providers have no meter."
       actions={<AccountsRefreshButton variant="labeled" label="Rescan" />}
     >
       {onComputer.length === 0 && <p className="muted">No agent with a plan O-BROS can read is on this computer.</p>}
@@ -76,6 +77,7 @@ export function UsageVisibility() {
           ))}
         </div>
       )}
+      <UsageMeterSupport commands={commands} registry={registry} />
     </SettingsSection>
   )
 }

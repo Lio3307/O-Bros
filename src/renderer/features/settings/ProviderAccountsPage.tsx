@@ -36,13 +36,13 @@ const providerSections: ProviderSection[] = [
   {
     provider: 'claude',
     title: 'Claude',
-    description: 'Optional. o-bros uses your normal Claude login. Add accounts only to switch between them quickly.',
+    description: 'Your normal Claude login works as it is. Add an account only to switch between several.',
     signInCommand: 'claude auth login'
   },
   {
     provider: 'codex',
     title: 'Codex',
-    description: 'Optional. o-bros uses your normal Codex login. Add accounts only to switch between them quickly.',
+    description: 'Your normal Codex login works as it is. Add an account only to switch between several.',
     signInCommand: 'codex login'
   }
 ]
@@ -85,7 +85,6 @@ function ProviderBlock({ section }: { section: ProviderSection }) {
   const [isNaming, setIsNaming] = useState(false)
   const [accountName, setAccountName] = useState('')
   const accounts = allAccounts.filter((account) => account.provider === section.provider)
-  const hasExtraAccounts = accounts.some((account) => !account.isSystemDefault)
   const canCreate = accountFolderSuffix(accountName) !== ''
 
   function cancelNaming(): void {
@@ -116,10 +115,7 @@ function ProviderBlock({ section }: { section: ProviderSection }) {
       </header>
 
       <div className="accounts-heading">
-        <div>
-          <h2 className="settings-subtitle">Accounts</h2>
-          <p className="muted">Found on this computer. New accounts are added here too.</p>
-        </div>
+        <h2 className="settings-subtitle">Accounts</h2>
         <Button variant="outline" onClick={() => setIsNaming(true)}>
           <Plus size={14} /> Add account
         </Button>
@@ -166,11 +162,6 @@ function ProviderBlock({ section }: { section: ProviderSection }) {
         {accounts.map((account) => (
           <AccountCard key={account.id} account={account} isActive={account.id === activeAccount?.id} now={now} />
         ))}
-        {accounts.length > 0 && !hasExtraAccounts && (
-          <p className="account-note">
-            No extra {section.title} accounts. o-bros uses your system default login until you add one here.
-          </p>
-        )}
       </div>
     </section>
   )
@@ -197,13 +188,7 @@ export function ProviderAccountsPage() {
   return (
     <SettingsPageLayout
       title="Provider accounts"
-      description={
-        <>
-          o-bros reads the logins of the agent CLIs installed on this computer and never stores or shows credentials.
-          Claude and Codex can have several accounts: adding one creates an empty folder in your home directory and opens
-          a terminal where the official CLI signs you in. The other agents are listed with the login they use.
-        </>
-      }
+      description="The logins your agents use. O-BROS does not change your agents' logins or show their keys and tokens."
       actions={
         <>
           <LastUpdatedText />

@@ -88,13 +88,7 @@ function InstalledAgentsSection() {
   return (
     <SettingsSection
       title="Agents on this computer"
-      description={
-        <>
-          wot works with every agent CLI installed on this computer. O-BROS found the
-          ones below, and any of them can join a team as a member. To let an agent bring in others, install wot for it
-          above. Install another agent CLI and it shows up here.
-        </>
-      }
+      description="Any of these can join a team, with or without wot installed."
     >
       {agents === null && <p className="muted"><LoadingText text="Looking for agents on this computer…" /></p>}
       {agents !== null && agents.length === 0 && (
@@ -121,15 +115,8 @@ function HowToUseSection() {
   return (
     <SettingsSection
       title="How to use it"
-      description={
-        <>
-          Start an agent that has wot from O-BROS and ask it, in your own words, to bring in another agent by name, for
-          example: &quot;ask {reviewer} to review src/login.ts&quot; or &quot;use {helper} to write tests for this file
-          while you fix the bug&quot;. You do not have to say &quot;wot&quot;; naming the agent is enough. The agent
-          checks which agents are installed, summons them, waits for their answers and stops them when they are done. If
-          you ask for an agent that is not installed, it tells you and lists the ones you have instead of installing it.
-        </>
-      }
+      description={`Ask an agent that has wot, in your own words: "ask ${reviewer} to review src/login.ts". Naming the other agent is enough.`}
+      details={`Another example: "use ${helper} to write tests for this file while you fix the bug". The agent starts its helpers, waits for their answers and stops them. It never installs an agent you do not have. wot works only in O-BROS terminals, with up to six members at once, and members cannot bring in others. You can watch and stop them in the Team view, and you are notified when one asks a question.`}
     />
   )
 }
@@ -155,25 +142,12 @@ export function TeamSettingsPage() {
   return (
     <SettingsPageLayout
       title="Team (wot)"
-      description={
-        <>
-          wot (work of teams) is optional. When you install it for an agent, that agent can bring in any other agent
-          CLI installed on this computer, whichever ones you use. They run in hidden terminals that you can watch and stop in the Team view. Nothing
-          changes until you install it.
-        </>
-      }
+      description="wot (work of teams) lets one agent bring in others to help. Nothing changes until you install it."
     >
       <SettingsSection
         title="Install for your agents"
-        description={
-          <>
-            wot is a skill: a text file with instructions that the agent reads. Choose the agents that should have it.
-            Each row shows which of your agents read that folder: Claude Code reads its own folder, and most other agents
-            (for example Codex, Gemini CLI, GitHub Copilot CLI or OpenCode) read the shared folder of the Agent Skills
-            standard. The file contains no passwords or tokens. Restart an agent
-            that is already running so it notices the change.
-          </>
-        }
+        description="Choose which agents can bring in others. Restart an agent that is already running."
+        details="wot is a text file with instructions, called a skill. It contains no passwords or tokens. Claude Code reads its own skills folder, and most other agents read a shared one. Each row shows which of your agents use that folder."
       >
         <div className="table">
           {targets === null && <p className="panel-empty"><LoadingText text="Looking for skill folders…" /></p>}
@@ -188,18 +162,6 @@ export function TeamSettingsPage() {
       <HowToUseSection />
 
       <TeamMemorySetting />
-
-      <SettingsSection
-        title="Good to know"
-        description={
-          <>
-            wot only works while O-BROS is open, and only for agents started from an O-BROS terminal. Outside O-BROS, or
-            before you install it here, the agent tells you what is missing. Team members cannot summon more agents, and
-            at most six can run at the same time. When a member asks a question, you get a notification and a red number on
-            the Team button.
-          </>
-        }
-      />
     </SettingsPageLayout>
   )
 }

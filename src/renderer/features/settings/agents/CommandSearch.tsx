@@ -21,7 +21,7 @@ export function CommandSearch({ commands }: { commands: string[] | null }) {
   return (
     <SettingsSection
       title="Find any command"
-      description="For an agent O-BROS does not know yet: type part of its command name. This searches every program in your PATH, not only agents."
+      description="For an agent O-BROS does not know. Searches every program in your PATH."
     >
       <input
         className="field field-search"

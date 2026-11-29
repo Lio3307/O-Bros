@@ -32,13 +32,8 @@ export function RepositorySearchSetting() {
   return (
     <SettingsSection
       title="How deep to look for repositories"
-      description={
-        <>
-          The Git page lists the repositories inside your project folders, up to this many folder levels down. 3 finds{' '}
-          <span className="mono">C:\xampp\htdocs\app</span>; 5 also finds <span className="mono">C:\Users\you\source\repos\app</span>.
-          Deeper searches of a whole drive take longer, and each search stops after 20 seconds or 100 repositories.
-        </>
-      }
+      description="How many folder levels the Git page searches. Deeper searches take longer."
+      details="3 levels finds C:\xampp\htdocs\app, and 5 also finds C:\Users\you\source\repos\app. Each search stops after 20 seconds or 100 repositories."
     >
       <SegmentedControl
         className="settings-segmented"

@@ -16,13 +16,8 @@ export function BackupPage() {
     >
       <SettingsSection
         title="Export"
-        description={
-          <>
-            Saves your color theme, editor settings, shortcuts, agent buttons, terminal options,
-            agent and git options, and the name and email for commits made by agents. Open tabs and recent files are not
-            included. Accounts, logins and tokens are never included.
-          </>
-        }
+        description="Saves your settings, including your commit name and email. Logins, keys and tokens are never included."
+        details="Includes themes, editor and terminal settings, shortcuts, agent buttons and permissions. Open tabs and recent files are left out."
         actions={
           <Button variant="outline" onClick={() => exportSettings(includeProjectFolders)}>
             <Download size={14} /> Export settings…
@@ -41,13 +36,8 @@ export function BackupPage() {
 
       <SettingsSection
         title="Import"
-        description={
-          <>
-            Loads a file made with Export. O-BROS checks the file first and shows what it contains before changing
-            anything. Settings in the file replace yours, and project folders are added only if they exist on this
-            computer.
-          </>
-        }
+        description="Replaces your settings with the ones in a file. You see what it contains before anything changes."
+        details="Project folders are added only if they exist on this computer."
         actions={
           <Button variant="outline" onClick={() => importSettings()}>
             <Upload size={14} /> Import settings…

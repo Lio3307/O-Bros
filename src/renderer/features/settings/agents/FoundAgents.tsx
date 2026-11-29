@@ -23,7 +23,8 @@ export function FoundAgents({ commands, registry, scan }: AgentCatalog) {
   return (
     <SettingsSection
       title="Found on this computer"
-      description={`${summary} O-BROS checks your PATH for the agents in ${catalogName}. A second name for the same program, such as opencode2 or kilocode, counts once.`}
+      description={summary}
+      details={`O-BROS checks your PATH for the agents in ${catalogName}. A second name for the same program, such as opencode2 or kilocode, counts once.`}
       actions={
         <Button variant="outline" onClick={scan}>
           <Search size={14} /> Scan again

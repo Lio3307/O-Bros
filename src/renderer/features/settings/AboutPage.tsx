@@ -27,11 +27,8 @@ export function AboutPage() {
   return (
     <SettingsPageLayout
       title="About and updates"
-      description={
-        <>
-          o-bros {status?.currentVersion ?? ''}. O-BROS checks GitHub for a new version 30 seconds after it starts and every 6 hours, and tells you when there is one. Nothing is downloaded or installed unless you press a button.
-        </>
-      }
+      description={`O-BROS ${status?.currentVersion ?? ''}. Nothing is downloaded or installed unless you press a button.`}
+      details="O-BROS checks GitHub for a new version 30 seconds after it starts and every 6 hours, and tells you when there is one."
       actions={
         <>
           <Button variant="outline" onClick={() => window.api.app.openLogFolder()}>

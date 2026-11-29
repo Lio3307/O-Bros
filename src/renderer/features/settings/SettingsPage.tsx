@@ -6,6 +6,7 @@ import { AgentsPage } from './AgentsPage'
 import { BackupPage } from './backup/BackupPage'
 import { EditorSettingsPage } from './EditorSettingsPage'
 import { IntegrationsPage } from './integrations/IntegrationsPage'
+import { AgentPermissionsPage } from './permissions/AgentPermissionsPage'
 import { ProjectFoldersPage } from './ProjectFoldersPage'
 import { ProviderAccountsPage } from './ProviderAccountsPage'
 import { ShortcutsPage } from './ShortcutsPage'
@@ -17,6 +18,7 @@ import { TerminalSettingsPage } from './TerminalSettingsPage'
 const pageByName: Record<SettingsPageId, () => ReactElement> = {
   accounts: () => <ProviderAccountsPage />,
   agents: () => <AgentsPage />,
+  agentPermissions: () => <AgentPermissionsPage />,
   folders: () => <ProjectFoldersPage />,
   editor: () => <EditorSettingsPage />,
   languageServers: () => <LanguageServersPage />,

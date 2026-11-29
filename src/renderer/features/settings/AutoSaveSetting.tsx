@@ -30,12 +30,7 @@ export function AutoSaveSetting() {
   return (
     <SettingsSection
       title="Auto save"
-      description={
-        <>
-          Saves a file after you stop typing for the delay below. Auto save does not format the file, so your cursor
-          never jumps. Use Ctrl+S when you want format on save to run.
-        </>
-      }
+      description="Saves after you stop typing, without formatting the file."
     >
       <label className="toggle-row">
         <input type="checkbox" role="switch" checked={isEnabled} onChange={(event) => setEnabled(event.target.checked)} />

@@ -8,7 +8,6 @@ import { CommandSearch } from './agents/CommandSearch'
 import { CustomAgentForm } from './agents/CustomAgentForm'
 import { FoundAgents } from './agents/FoundAgents'
 import { LauncherRow } from './agents/LauncherRow'
-import { UsageMeterSupport } from './agents/UsageMeterSupport'
 import { UsageVisibility } from './agents/UsageVisibility'
 import { useAgentCatalog } from './agents/useAgentCatalog'
 import './settings.css'
@@ -25,13 +24,7 @@ export function AgentsPage() {
   return (
     <SettingsPageLayout
       title="Agents"
-      description={
-        <>
-          Keep the agent CLIs you use here, and tick up to {MAX_SHOWN_AGENTS} to show as buttons at the top of
-          Projects. A button runs its command in a new terminal in the selected folder. Agents with several accounts
-          (Claude and Codex) use the account you picked in Provider accounts.
-        </>
-      }
+      description={`Add the agents you use. Show up to ${MAX_SHOWN_AGENTS} as start buttons in Projects.`}
       actions={
         <>
           <Button variant="outline" onClick={reset}>
@@ -59,8 +52,7 @@ export function AgentsPage() {
         ))}
       </div>
 
-      <UsageVisibility />
-      <UsageMeterSupport commands={commands} registry={registry} />
+      <UsageVisibility commands={commands} registry={registry} />
       <FoundAgents commands={commands} registry={registry} scan={scan} />
       <CommandSearch commands={commands} />
     </SettingsPageLayout>

@@ -124,12 +124,7 @@ function RunningServers() {
   return (
     <SettingsSection
       title="Running now"
-      description={
-        <>
-          A server starts when you open a file it understands and stops a minute after you close its last file. Each one
-          uses memory: the TypeScript server often needs 200 to 500 MB for a large project.
-        </>
-      }
+      description="Servers start with a matching file and stop a minute after its last one closes. TypeScript often needs 200 to 500 MB for a large project."
     >
       {running.length === 0 && <p className="muted">No language server is running.</p>}
       {running.length > 0 && (
@@ -176,14 +171,8 @@ export function LanguageServersPage() {
   return (
     <SettingsPageLayout
       title="Language servers"
-      description={
-        <>
-          Language servers give the editor real code intelligence: completions from your whole project and its packages,
-          type information on hover, errors as you type, go to definition (F12), find references (Shift+F12) and
-          parameter hints (Ctrl+Shift+Space). O-BROS finds the servers installed in the selected project or on this
-          computer and starts the right one for the file you open. You can turn one off or give your own command.
-        </>
-      }
+      description="Add project-wide completions, errors and navigation to the editor."
+      details="They also show types on hover and parameter hints (Ctrl+Shift+Space). O-BROS looks for servers in the selected project and on this computer, and starts the right one for the file you open."
       actions={
         <Button variant="outline" onClick={() => setLookCount(lookCount + 1)}>
           Look again

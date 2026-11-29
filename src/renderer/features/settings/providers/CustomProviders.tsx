@@ -125,16 +125,8 @@ export function CustomProviders() {
   return (
     <SettingsSection
       title="Custom providers"
-      description={
-        <>
-          Your own model endpoint, such as a company proxy, OpenRouter or a local server. Pick it for an agent in Settings
-          → Agents and that agent starts with it: Anthropic-compatible providers set ANTHROPIC_BASE_URL,
-          ANTHROPIC_AUTH_TOKEN and ANTHROPIC_MODEL (Claude Code reads these), OpenAI-compatible ones set OPENAI_BASE_URL,
-          OPENAI_API_KEY and OPENAI_MODEL. Agents that read neither keep their own settings. The context window is for
-          your reference; the max output is passed to Claude Code. Providers are part of the settings export, their keys
-          are not.
-        </>
-      }
+      description="Your own model endpoint, such as a company proxy or a local server. Pick it for an agent in Settings → Agents."
+      details="Anthropic-compatible providers set ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN and ANTHROPIC_MODEL. OpenAI-compatible ones set OPENAI_BASE_URL, OPENAI_API_KEY and OPENAI_MODEL. Agents that read neither keep their own settings. The context window is only for your reference, and the max output is passed to Claude Code. A settings export includes providers but not their keys."
       actions={
         editingId === null ? (
           <Button variant="outline" onClick={() => setEditingId(NEW_PROVIDER)}>

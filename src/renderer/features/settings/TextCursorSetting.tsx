@@ -31,7 +31,7 @@ export function TextCursorSetting() {
   return (
     <SettingsSection
       title="Text cursor"
-      description="The blinking mark where you type in the editor. The terminal draws its own cursor, which programs such as Vim or your agent can change."
+      description="How the cursor looks in the editor. The terminal has its own cursor."
     >
       <CursorPreview shape={settings.cursorShape} color={shownColor} blinks={settings.cursorBlinks} />
       <div className="settings-row">

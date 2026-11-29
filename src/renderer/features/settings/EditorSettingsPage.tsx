@@ -49,12 +49,7 @@ export function EditorSettingsPage() {
   return (
     <SettingsPageLayout
       title="Editor"
-      description={
-        <>
-          Languages, the Oxc linter and the Oxc formatter. Changes apply to files you open afterwards. Turning a
-          language off opens its files as plain text, which uses less memory.
-        </>
-      }
+      description="Some changes apply only to files you open afterwards."
     >
       <ColorThemeSetting />
 
@@ -64,7 +59,8 @@ export function EditorSettingsPage() {
 
       <SettingsSection
         title="Vim mode"
-        description="Edit files the Vim way: normal, insert and visual modes, motions and text objects, counts, registers, marks, macros, search and : commands. :w saves, :q closes the tab, :wq and :x do both, and :q! closes without saving. The current mode shows at the bottom of the editor."
+        description="Edit with Vim keys. :w saves and :q closes the tab."
+        details="Includes normal, insert and visual modes, motions, text objects, counts, registers, marks, macros and search. :wq and :x save and close, and :q! closes without saving. The current mode shows at the bottom of the editor."
       >
         <label className="toggle-row">
           <input type="checkbox" role="switch" checked={settings.vimMode} onChange={(event) => settings.setVimMode(event.target.checked)} />
@@ -100,7 +96,8 @@ export function EditorSettingsPage() {
 
       <SettingsSection
         title="Languages"
-        description="Colors come with O-BROS and load only when you open a matching file. A file is recognized by its name, or by its first line when the name says nothing."
+        description="Turn a language off to open its files as plain text, which uses less memory."
+        details="O-BROS recognizes a file by its name, or by its first line when the name says nothing. Colors load only when you open a matching file."
       >
         <div className="table">
           {LANGUAGES.map((language) => (

@@ -1,4 +1,4 @@
-import type { AgentGitPolicy } from '../../../shared/agentGitPolicy'
+import type { AgentGitPolicy } from '../../../../shared/agentGitPolicy'
 
 export const AGENT_POLICY_OPTIONS: { value: AgentGitPolicy; label: string }[] = [
   { value: 'block', label: 'Never allow' },

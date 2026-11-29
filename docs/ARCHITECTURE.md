@@ -187,7 +187,7 @@ flowchart TB
 
     GJS --> DEC["decideGit (main)<br/>who started it? walks the process tree<br/>push: do the commits carry agent traces?"]
     DEC -- "you, nothing to warn about" --> REAL
-    DEC -- "an agent, or warnings" --> UI["confirmAgentGit (renderer)<br/>applies Settings → Terminal policy"]
+    DEC -- "an agent, or warnings" --> UI["confirmAgentGit (renderer)<br/>applies Settings → Agent permissions policy"]
 
     UI -- "Never allow (default)" --> NO["GIT_BLOCKED<br/>the agent is told to ask you"]
     UI -- "Ask me, a team member,<br/>or warnings" --> ASK["You get a question<br/>no answer in 100 s = no"]
@@ -212,7 +212,7 @@ flowchart TB
 `resources/wot/host-guard` puts `gh` and `glab` (and `.cmd` versions) first on every O-BROS terminal's `PATH`. Unlike the git wrapper, they hand every call to `host-guard.cjs`, which finds the real program further down the `PATH` (on Windows only an `.exe`, so arguments never pass through `cmd.exe` again) and asks `POST /host-check`.
 
 - `src/shared/hostGuard.ts` decides what changes something: the first words after the group (`pr merge`, `repo deploy-key add`), API calls by method and fields, `auth token` and `--show-token`, and `config get token`. `auth status` and `auth git-credential` (git's credential helper) always run.
-- `hostDecision.ts` (main) lets reading commands through at once. For the rest it finds out whether an agent started it, and `confirmAgentHost.ts` (renderer) applies Settings → Integrations → Agents and gh or glab (default Ask me) with the same rules as git (`agentGitPolicy.ts`).
+- `hostDecision.ts` (main) lets reading commands through at once. For the rest it finds out whether an agent started it, and `confirmAgentHost.ts` (renderer) applies Settings → Agent permissions → Agents and gh or glab (default Ask me) with the same rules as git (`agentGitPolicy.ts`).
 - Unless the user lets agents add themselves as co-author, credit lines are removed from every argument, and a `--body-file` or `--notes-file` with credit lines becomes `--body` or `--notes` with the cleaned text.
 - When gh or glab is not installed, the wrapper says so and points to Settings → Integrations.
 

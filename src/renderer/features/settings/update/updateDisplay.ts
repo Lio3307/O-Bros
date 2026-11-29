@@ -35,7 +35,7 @@ export function describeUpdate(status: UpdateStatus | null): UpdateDisplay {
       return {
         tone: 'success',
         title: 'You are up to date',
-        detail: `o-bros ${currentVersion} is the newest version.`,
+        detail: `O-BROS ${currentVersion} is the newest version.`,
         tag: 'Latest',
         showsProgress: false
       }
@@ -60,7 +60,7 @@ export function describeUpdate(status: UpdateStatus | null): UpdateDisplay {
         tone: 'success',
         title: latestVersion === '' ? 'Update ready to install' : `Version ${latestVersion} is ready to install`,
         detail:
-          'Restart closes o-bros, installs the update and opens it again. Running terminals stop, and your tabs come back in the same folders.',
+          'Restart closes O-BROS, installs the update and opens it again. Running terminals stop, and your tabs come back in the same folders.',
         tag: 'Ready',
         showsProgress: false
       }
@@ -76,7 +76,7 @@ export function describeUpdate(status: UpdateStatus | null): UpdateDisplay {
       return {
         tone: 'neutral',
         title: 'Not checked yet',
-        detail: `o-bros ${currentVersion} is installed. Press Check for updates to look on GitHub.`,
+        detail: `O-BROS ${currentVersion} is installed. Press Check for updates to look on GitHub.`,
         tag: null,
         showsProgress: false
       }

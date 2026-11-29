@@ -14,7 +14,7 @@ export function ProjectFoldersPage() {
   return (
     <SettingsPageLayout
       title="Project folders"
-      description="o-bros only reads and edits files inside the folders listed here."
+      description="O-BROS only reads and edits files inside these folders."
       actions={
         <>
           <Button variant="outline" onClick={() => addRoot()}>

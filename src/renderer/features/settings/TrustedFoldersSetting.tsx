@@ -18,7 +18,7 @@ export function TrustedFoldersSetting() {
   return (
     <SettingsSection
       title="Trusted folders"
-      description="O-BROS asks before using a folder whose own settings can run programs. These are the ones you said yes to. If you stop trusting one, its Git panel and its own language server turn off again."
+      description="Folders you allowed to run programs from their own settings. If you stop trusting one, its Git panel and its own language server turn off."
     >
       <div className="table">
         {folders.length === 0 && <p className="panel-empty">No trusted folders yet.</p>}

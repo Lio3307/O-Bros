@@ -174,7 +174,7 @@ function AgentRow({ folder, report, deletesElsewhere, targetFolder, isOpen, isBu
               <span className="muted">
                 {deletesElsewhere
                   ? `Old conversations of every ${agentNameOf(folder.program)} account are deleted from its first row.`
-                  : `O-BROS can only read and delete Claude and Codex conversations. Use ${name}'s own commands to clean this folder.`}
+                  : `Cleaning up by age works only for Claude and Codex. Use History if it shows Delete for ${name}, or ${name}'s own commands.`}
               </span>
             </div>
           )}

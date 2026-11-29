@@ -49,12 +49,7 @@ export function HardwareAccelerationSetting() {
   return (
     <SettingsSection
       title="Graphics card"
-      description={
-        <>
-          O-BROS uses the graphics card to draw the window, which keeps scrolling and animations smooth. Turning it off
-          saves about 35 MB of memory (measured: 202 MB down to 167 MB at rest), but the window can feel slower. The change takes effect after a restart.
-        </>
-      }
+      description="Keeps scrolling and animations smooth. Turning it off saves about 35 MB of memory but can feel slower. Needs a restart."
       actions={
         needsRestart && (
           <Button variant="primary" onClick={() => void restartAfterConfirm()}>

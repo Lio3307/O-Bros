@@ -1,7 +1,7 @@
-import { isValidCommitIdentity } from '../../../shared/commitIdentity'
-import { useAgentCommitStore } from '../../state/agentCommitStore'
-import { SettingsSection } from '../../ui/SettingsSection'
-import './settingsControls.css'
+import { isValidCommitIdentity } from '../../../../shared/commitIdentity'
+import { useAgentCommitStore } from '../../../state/agentCommitStore'
+import { SettingsSection } from '../../../ui/SettingsSection'
+import '../settingsControls.css'
 
 export function AgentCommitSetting() {
   const identity = useAgentCommitStore((state) => state.identity)
@@ -14,14 +14,9 @@ export function AgentCommitSetting() {
 
   return (
     <SettingsSection
-      title="Commits made by agents"
-      description={
-        <>
-          When an agent started from O-BROS (or a team member) commits, the commit is made with this name and email, not
-          with your global git settings. Use your GitHub account so the commit shows as yours. If this is empty, O-BROS
-          asks you the first time an agent commits. To keep your email private, use your GitHub noreply address.
-        </>
-      }
+      title="Commit author"
+      description="The name and email on commits made by agents. Use your GitHub account's so they show as yours."
+      details="This replaces your global git settings for those commits. If it is empty, O-BROS asks the first time an agent commits. To keep your email private, use your GitHub noreply address."
     >
       <div className="commit-identity-fields">
         <input
@@ -47,8 +42,7 @@ export function AgentCommitSetting() {
         <span>Let agents add themselves as co-author (a &quot;Co-Authored-By&quot; line in the message)</span>
       </label>
       <p className="muted">
-        When this is off, O-BROS removes &quot;Co-Authored-By&quot; and &quot;Generated with&quot; lines from commits that
-        agents make, and from the pull requests, issues, comments and releases they write with gh or glab.
+        When this is off, O-BROS removes co-author and &quot;Generated with&quot; lines from agents&apos; commits and from what they write with gh or glab.
       </p>
     </SettingsSection>
   )

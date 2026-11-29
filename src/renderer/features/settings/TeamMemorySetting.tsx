@@ -17,13 +17,8 @@ export function TeamMemorySetting() {
   return (
     <SettingsSection
       title="Free memory automatically"
-      description={
-        <>
-          Every team member is a running agent that uses memory. O-BROS can stop a member once it has finished its turn
-          and stayed idle. A member that is asking a question is never stopped this way. Its conversation stays saved
-          unless you tick the last option, so nothing is lost. You can always stop members yourself in the Team view or in Storage and memory.
-        </>
-      }
+      description="Finished members keep using memory until they stop. A member waiting for your answer is never stopped for being idle."
+      details="Stopping a member keeps its conversation unless you turn on the last option. You can also stop members yourself in the Team view or in Storage and memory."
     >
       <p className="muted">Stop a member that finished and stayed idle:</p>
       <SegmentedControl
@@ -47,9 +42,8 @@ export function TeamMemorySetting() {
           onChange={(event) => setPolicy({ deleteChatWhenStopped: event.target.checked })}
         />
         <span>
-          Move a member's conversation to the Recycle Bin or Trash when it stops. Works for Claude and Codex members,
-          whose conversations O-BROS can read; other agents keep theirs. You can no longer resume it; your files are not
-          touched.
+          Move a member's conversation to the Recycle Bin or Trash when it stops (Claude and Codex only). You can no longer
+          resume it. Your files are not touched.
         </span>
       </label>
     </SettingsSection>

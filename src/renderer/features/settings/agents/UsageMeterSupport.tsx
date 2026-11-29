@@ -4,7 +4,7 @@ import { usageSupportFor } from '../../../../shared/usageSupport'
 import { useUsageStore } from '../../../state/usageStore'
 import { AgentIcon } from '../../../ui/AgentIcon'
 import { Chip } from '../../../ui/Chip'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { MoreDetails } from '../../../ui/MoreDetails'
 
 interface SupportRowProps {
   command: string
@@ -21,40 +21,31 @@ function SupportRow({ command, name, detail, hasMeter }: SupportRowProps) {
         <span className="plan-limit-name">{name}</span>
         <span className="plan-limit-state muted">{detail}</span>
       </div>
-      <Chip tone={hasMeter ? 'success' : 'neutral'}>{hasMeter ? 'Has a meter' : 'No meter'}</Chip>
+      <Chip tone={hasMeter ? 'success' : 'neutral'}>{hasMeter ? 'Supported' : 'No meter'}</Chip>
     </div>
   )
 }
 
-interface UsageMeterSupportProps {
+export interface UsageMeterSupportProps {
   commands: string[] | null
   registry: AcpAgent[]
 }
 
 export function UsageMeterSupport({ commands, registry }: UsageMeterSupportProps) {
   const facts = useUsageStore((state) => state.facts)
-  const withoutMeter = facts === null ? [] : agentsWithoutMeter(buildAgentSuggestions(registry, commands ?? [], []))
+  const withoutMeter = agentsWithoutMeter(buildAgentSuggestions(registry, commands ?? [], []))
 
   return (
-    <SettingsSection
-      title="Which agents have a usage meter"
-      description="Every agent O-BROS can show plan limits for, even if you do not have it, then the other agents on this computer and why they have no meter. An agent without a meter still works normally. API keys and custom providers have no meter."
-    >
+    <MoreDetails label="Which agents are supported?">
       <div className="plan-limit-list">
         {PLAN_PROVIDERS.map((provider) => (
-          <SupportRow
-            key={provider.id}
-            command={provider.logoCommand}
-            name={provider.name}
-            detail={`Shows: ${provider.limits}. Needs: ${provider.needs}`}
-            hasMeter
-          />
+          <SupportRow key={provider.id} command={provider.logoCommand} name={provider.name} detail={`Limits: ${provider.limits}. Needs ${provider.needs}`} hasMeter />
         ))}
         {facts !== null &&
           withoutMeter.map((agent) => (
             <SupportRow key={agent.command} command={agent.command} name={agent.name} detail={usageSupportFor(agent.command, facts).detail} hasMeter={false} />
           ))}
       </div>
-    </SettingsSection>
+    </MoreDetails>
   )
 }

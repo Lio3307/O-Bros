@@ -5,7 +5,6 @@ import { toast } from '../../../state/toastStore'
 import { SettingsPageLayout } from '../../../ui/SettingsPageLayout'
 import { SettingsSection } from '../../../ui/SettingsSection'
 import { useLiveRefresh } from '../../../ui/useLiveRefresh'
-import { AgentHostSetting } from './AgentHostSetting'
 import { IntegrationCard } from './IntegrationCard'
 import './integrations.css'
 
@@ -29,11 +28,11 @@ export function IntegrationsPage() {
   return (
     <SettingsPageLayout
       title="Integrations"
-      description="Connect the code hosts that O-BROS and the agents in your terminals use for pull requests, issues and checks."
+      description="Connect GitHub and GitLab for pull requests, issues and checks."
     >
       <SettingsSection
         title="Code hosts"
-        description="Each host works through its official command-line tool and the sign-in that tool keeps on this computer. O-BROS never sees, stores or sends your token."
+        description="Uses each host's official command-line tool and its own sign-in. O-BROS never sees your token."
       >
         <div className="integration-list">
           {INTEGRATIONS.map((info) => (
@@ -48,8 +47,6 @@ export function IntegrationsPage() {
           ))}
         </div>
       </SettingsSection>
-
-      <AgentHostSetting />
     </SettingsPageLayout>
   )
 }

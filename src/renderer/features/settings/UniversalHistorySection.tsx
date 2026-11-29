@@ -104,7 +104,8 @@ export function UniversalHistorySection() {
   return (
     <SettingsSection
       title="Universal history"
-      description="O-BROS's own small text copy of your Claude and Codex conversations, so another agent can continue them. Your messages and the answers, not tool output."
+      description="O-BROS's own text copy of your conversations, so another agent can continue them."
+      details="Copies Claude, Codex, Gemini CLI, Pi, omp and Freebuff conversations: your messages and the answers, not tool output."
       actions={
         <>
           <Button variant="outline" disabled={isBusy} onClick={() => void saveNow()}>

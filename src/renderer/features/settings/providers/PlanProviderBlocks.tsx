@@ -51,8 +51,7 @@ export function PlanProviderBlocks() {
               <AgentIcon command={provider.logoCommand} size={18} /> {provider.name}
             </span>
             <p className="muted">
-              How much of your {provider.name} plan you have used ({provider.limits}), read from the {provider.cliCommand} sign-in on this computer. {provider.name} has one
-              login, so there are no accounts to switch.
+              Your {provider.name} plan limits ({provider.limits}). It has one login, so there is nothing to switch.
             </p>
           </header>
           <div className="account-list">

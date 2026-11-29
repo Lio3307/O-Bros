@@ -45,6 +45,12 @@ Technical decisions and their rationale live in `docs/decisions.md`. Read it bef
   Evidence: User request with a screenshot of the rounded lint tooltip.
   Status: User-directed; implementation awaiting feedback.
 
+- Scope: src/renderer/features/settings
+  Convention: Keep notes short. A page or section `description` is one or two short sentences that help the user choose; anything else goes in its `details` prop, shown under More details (`src/renderer/ui/MoreDetails.tsx`). Never hide what gets deleted, what leaves the computer or what an agent may do. Say each thing in one place. Anything that limits what agents may do goes on Agent permissions.
+  Reason: The user found long notes in Settings confusing.
+  Evidence: User request; `src/renderer/features/settings/permissions/AgentPermissionsPage.tsx`.
+  Status: User-directed; implementation awaiting feedback.
+
 - Scope: whole repository
   Convention: Agent-agnostic. Never design, word, test or document a feature for Claude and Codex only. Build agent lists from detection (ACP registry, PATH, launchers) and write examples with names from the installed list or "your agent". When a feature really is limited to some agents (History reads Claude, Codex, Pi, omp and Freebuff files and the OpenCode and Kilo databases, read-only for the databases and Freebuff; each `SessionSummary` carries `abilities` (resume command, can delete, can continue) so the UI never checks agent names; add an agent with a `TranscriptFormat` in `src/main/services/sessions` or a `HistoryReader`, plus its flags in `resources/agents/agent-sessions.json`; plan usage limits and account switching exist only for them), say so in the UI and say what other agents do instead.
   Reason: O-BROS users run whatever agents they have installed.

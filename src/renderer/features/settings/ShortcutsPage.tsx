@@ -167,7 +167,7 @@ export function ShortcutsPage() {
         </Button>
       }
     >
-      <SettingsSection title="App" description="Work everywhere in O-BROS. They need Ctrl, Cmd or Alt, so normal typing in a terminal is never taken over.">
+      <SettingsSection title="App" description="Work everywhere. Each one needs Ctrl, Cmd or Alt.">
         <div className="table">
           {SHORTCUT_ACTIONS.map((action) => (
             <AppShortcutRow key={action} action={action} />
@@ -176,7 +176,7 @@ export function ShortcutsPage() {
       </SettingsSection>
       <SettingsSection
         title="Code editor"
-        description="Work while you type in a file, like in VS Code. Inside the editor they come first, so a key also used by the app, such as Ctrl+Shift+D, does the editor action there and the app action everywhere else."
+        description="Work while you type in a file. They win over an app shortcut with the same keys."
       >
         <div className="table">
           {EDITOR_SHORTCUT_ACTIONS.map((action) => (

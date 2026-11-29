@@ -93,12 +93,13 @@ test('asks before an agent changes GitHub with gh, removes its credit lines, and
   await expectActivity(app, ['tried to run gh pr merge', 'denied'])
 })
 
-test('refuses agent gh changes without asking when set to Never allow on the Integrations page', async () => {
+test('refuses agent gh changes without asking when set to Never allow on the Agent permissions page', async () => {
   test.setTimeout(120_000)
   await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Integrations' }).click()
-  await app.window.getByRole('button', { name: 'Never allow' }).click()
-  await expect(app.window.getByText('Agents are refused right away')).toBeVisible()
+  await app.window.locator('.side-panel').getByRole('button', { name: 'Agent permissions' }).click()
+  const hostSection = app.window.locator('.settings-section').filter({ has: app.window.getByRole('heading', { name: 'GitHub and GitLab' }) })
+  await hostSection.getByRole('button', { name: 'Never allow' }).click()
+  await expect(hostSection.getByText('Agents are refused right away')).toBeVisible()
   await app.window.getByTitle('Projects', { exact: true }).click()
   await startShellAgent()
 

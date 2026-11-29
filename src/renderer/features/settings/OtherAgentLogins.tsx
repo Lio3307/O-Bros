@@ -70,13 +70,8 @@ export function OtherAgentLogins() {
   return (
     <SettingsSection
       title="Other agents"
-      description={
-        <>
-          The other agent CLIs installed on this computer and how each one signs in. o-bros reads only the account name,
-          the login type and the provider names from their files, and only whether an API key variable is set, never a key or token itself, and never changes them. API key variables are read when O-BROS starts, so restart it after you set one. Each
-          agent keeps one login, so switching accounts here is only possible for Claude and Codex.
-        </>
-      }
+      description="How your other agents sign in. After setting an API key variable, restart O-BROS."
+      details="O-BROS reads only the account name, login type and provider names. For API key variables it checks only whether they are set, never the key. Each agent keeps one login."
     >
       {logins === null ? (
         <p className="muted">

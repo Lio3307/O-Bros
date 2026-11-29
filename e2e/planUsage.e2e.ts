@@ -125,17 +125,21 @@ test('shows no usage without numbers, and Settings says why and how to fix it', 
   await app.window.locator('.side-panel').getByRole('button', { name: 'Agents' }).click()
   await expect(app.window.getByText('The Grok sign-in has expired. Run grok login again, then Rescan.')).toBeVisible({ timeout: 20_000 })
   await expect(app.window.getByText('This account has no ClinePass plan with limits')).toBeVisible()
-  const section = (title: string) => app.window.locator('.settings-section', { has: app.window.getByRole('heading', { name: title }) })
-  await expect(section('Plan limits in the status bar').locator('.plan-limit-row', { hasText: 'Codex' })).toContainText('Not signed in')
-  const support = section('Which agents have a usage meter')
+  const meter = app.window.locator('.settings-section', { has: app.window.getByRole('heading', { name: 'Usage meter' }) })
+  await expect(meter.locator(':scope > .plan-limit-list .plan-limit-row', { hasText: 'Codex' })).toContainText('Not signed in')
+  const support = meter.locator('.more-details')
+  await expect(support.getByText('Grok', { exact: true })).toBeHidden()
+  await support.getByText('Which agents are supported?').focus()
+  await app.window.keyboard.press('Enter')
+  await expect(support.getByText('Grok', { exact: true })).toBeVisible()
   for (const name of ['Claude', 'Codex', 'Grok', 'ClinePass']) {
     const row = support.locator('.plan-limit-row').filter({ has: app.window.getByText(name, { exact: true }) })
-    await expect(row).toContainText('Needs:')
-    await expect(row).toContainText('Has a meter')
+    await expect(row).toContainText('Needs')
+    await expect(row).toContainText('Supported')
   }
   if (process.env.APPEARANCE_SHOTS !== undefined) {
-    await support.scrollIntoViewIfNeeded()
-    await support.screenshot({ path: `${process.env.APPEARANCE_SHOTS}/usage-meter.png` })
+    await meter.scrollIntoViewIfNeeded()
+    await meter.screenshot({ path: `${process.env.APPEARANCE_SHOTS}/usage-meter.png` })
   }
   await expect(app.window.getByRole('switch', { name: /in the status bar/ })).toHaveCount(0)
   await expect(app.window.locator('.status-window')).toHaveCount(0)

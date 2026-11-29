@@ -16,19 +16,19 @@ interface LocationCopy {
 
 const COPY_BY_KIND: Record<DataLocationKind, LocationCopy> = {
   program: {
-    title: 'The o-bros program',
-    note: 'The installed app itself. Do not change files here. Uninstall o-bros from your system settings to remove it. Your settings below stay, so a reinstall keeps your setup.'
+    title: 'The O-BROS program',
+    note: 'The installed app itself. Do not change files here. Uninstall O-BROS from your system settings to remove it. Your settings below stay, so a reinstall keeps your setup.'
   },
   updater: {
     title: 'Downloaded updates',
-    note: 'The installer of a new version that o-bros downloaded and is waiting to install. It can be about 100 MB. The folder only exists after you download an update.'
+    note: 'The installer of a new version that O-BROS downloaded and is waiting to install. It can be about 100 MB. The folder only exists after you download an update.'
   },
   appData: {
-    title: 'o-bros settings and app data',
-    note: 'Your list of project folders, your open tabs and settings, and the app caches. Delete it only while o-bros is closed. You would lose your folders list and settings, nothing else.'
+    title: 'O-BROS settings and app data',
+    note: 'Your list of project folders, your open tabs and settings, and the app caches. Delete it only while O-BROS is closed. You would lose your folders list and settings, nothing else.'
   },
   logs: {
-    title: 'o-bros log file',
+    title: 'O-BROS log file',
     note: 'A short text file about crashes and errors. It never contains your conversations or file contents. Safe to delete.'
   },
   claudeSessions: {
