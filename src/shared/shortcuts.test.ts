@@ -93,6 +93,18 @@ describe('parseShortcuts', () => {
     expect(parsed.splitDown).toEqual(DEFAULT_SHORTCUTS.splitDown)
   })
 
+  it('keeps a shortcut the user chose when a newer version uses it as a default for something else', () => {
+    const chosen = { ...DEFAULT_SHORTCUTS.showTerminals }
+    const updated = parseShortcuts(JSON.stringify({ openCommandPalette: chosen }))
+    const pressed = keyEvent({ key: 'L', ctrlKey: true, shiftKey: true })
+    expect(findShortcutAction(updated, pressed)).toBe('openCommandPalette')
+    expect(formatShortcut(updated.showTerminals, false)).toBe('Not set')
+
+    expect(parseShortcuts(JSON.stringify(updated))).toEqual(updated)
+    const freed = parseShortcuts(JSON.stringify({ ...updated, openCommandPalette: DEFAULT_SHORTCUTS.openCommandPalette }))
+    expect(freed.showTerminals).toEqual(DEFAULT_SHORTCUTS.showTerminals)
+  })
+
   it('ignores a saved shortcut that has no Ctrl, Cmd or Alt', () => {
     const saved = JSON.stringify({ splitRight: { mod: false, shift: true, alt: false, key: 'r' } })
     expect(parseShortcuts(saved).splitRight).toEqual(DEFAULT_SHORTCUTS.splitRight)

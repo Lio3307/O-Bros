@@ -5,7 +5,7 @@ import { basename, dirname, join } from 'node:path'
 import { formatBytes } from '../../../shared/format'
 import type { ConversationFolder, ConversationMoveResult, ConversationStorage } from '../../../shared/types'
 import { loadSettings, saveSettings } from '../../settings'
-import { readProcessTable } from '../resources/processTable'
+import { readProcessTableNow } from '../resources/processTable'
 import { readSessionSources } from '../sessions/sessionSources'
 import { agentProgramOf } from '../wot/agentCaller'
 import { directorySize } from './directorySize'
@@ -77,7 +77,7 @@ export async function chooseConversationFolder(): Promise<string | null> {
 }
 
 async function isAgentRunning(program: string): Promise<boolean> {
-  const table = await readProcessTable()
+  const table = await readProcessTableNow()
   return table.some((entry) => agentProgramOf(entry, [program.toLowerCase()]) !== null)
 }
 

@@ -155,7 +155,16 @@ export function findShortcutProblem(
   return usedBy === undefined ? null : { usedBy }
 }
 
+const NOT_SET: Shortcut = { mod: false, shift: false, alt: false, key: '' }
+
+export function isShortcutSet(shortcut: Shortcut): boolean {
+  return shortcut.key !== ''
+}
+
 export function formatShortcut(shortcut: Shortcut, isMac: boolean): string {
+  if (!isShortcutSet(shortcut)) {
+    return 'Not set'
+  }
   const parts: string[] = []
   if (shortcut.mod) {
     parts.push(isMac ? 'Cmd' : 'Ctrl')
@@ -200,10 +209,20 @@ export function parseShortcutMap<Action extends string>(
     if (!isRecord(saved)) {
       return shortcuts
     }
+    const chosen: Shortcut[] = []
+    const left: Action[] = []
     for (const action of actions) {
       const candidate = saved[action]
       if (isShortcut(candidate) && isAllowed(candidate)) {
         shortcuts[action] = candidate
+        chosen.push(candidate)
+      } else {
+        left.push(action)
+      }
+    }
+    for (const action of left) {
+      if (chosen.some((shortcut) => sameShortcut(shortcut, defaults[action]))) {
+        shortcuts[action] = NOT_SET
       }
     }
     return shortcuts

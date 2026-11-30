@@ -8,11 +8,19 @@ import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 import { useCloseRequestStore } from '../../state/closeRequestStore'
 import { Button } from '../../ui/Button'
+import { LoadingText } from '../../ui/LoadingText'
 import { Modal } from '../../ui/Modal'
 import { TerminalTabIcon } from '../terminal/TerminalTabIcon'
 import './closeConfirmModal.css'
 
 const MAX_HELPERS_SHOWN = 3
+
+function explanationOf(tasks: RunningTask[] | null): string {
+  if (tasks === null) {
+    return 'You can wait, or close now. Closing now stops every program in your terminals.'
+  }
+  return tasks.length > 0 ? 'Closing stops everything that is still running below.' : 'You have changes that are not saved.'
+}
 
 function TaskRow({ task }: { task: RunningTask }) {
   const tabs = useWorkspaceStore((state) => state.tabs)
@@ -48,7 +56,9 @@ export function CloseConfirmModal() {
     return null
   }
 
-  const hasTasks = pending.tasks.length > 0
+  const { tasks } = pending
+  const isChecking = tasks === null
+  const hasTasks = tasks !== null && tasks.length > 0
   const hasUnsaved = pending.unsavedFileTitles.length > 0
 
   return (
@@ -62,22 +72,23 @@ export function CloseConfirmModal() {
             Cancel
           </Button>
           <Button variant="danger" disabled={isStopping} onClick={() => confirm()}>
-            {isStopping ? 'Stopping...' : hasTasks ? 'Stop everything and close' : 'Close without saving'}
+            {isStopping ? 'Stopping...' : isChecking || hasTasks ? 'Stop everything and close' : 'Close without saving'}
           </Button>
         </>
       }
     >
-      <p className="muted">
-        {hasTasks
-          ? 'Closing stops everything that is still running below.'
-          : 'You have changes that are not saved.'}
-      </p>
+      {isChecking && (
+        <p className="muted">
+          <LoadingText text="Checking what is still running…" />
+        </p>
+      )}
+      <p className="muted">{explanationOf(tasks)}</p>
 
       {hasTasks && (
         <div className="modal-section">
           <h3 className="section-label modal-label">Still running</h3>
           <ul className="modal-list">
-            {pending.tasks.map((task) => (
+            {tasks.map((task) => (
               <TaskRow key={task.paneId} task={task} />
             ))}
           </ul>

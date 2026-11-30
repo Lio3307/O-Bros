@@ -1,5 +1,7 @@
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { countActivity, expectActivity } from './activityEntries'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -139,4 +141,27 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   expect(await readProof(app, 'mine-proof.txt')).not.toContain('GIT_BLOCKED')
 
   await expect.poll(() => countActivity(app, ['tried to commit', 'denied']), { timeout: 15_000 }).toBeGreaterThan(0)
+})
+
+test('asks about an agent that just started, even while the process list is read all the time', async () => {
+  test.setTimeout(120_000)
+  const agentFolder = join(app.projectFolder, 'tools', 'claude-code')
+  await mkdir(agentFolder, { recursive: true })
+  await writeFile(
+    join(agentFolder, 'cli.js'),
+    `require('child_process').execSync('git ${IDENTITY} commit --allow-empty -m by-agent', { stdio: 'inherit' })`,
+    'utf8'
+  )
+  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await typeInTerminal(app, savedOutput('git init', 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt'), { timeout: 30_000 }).toContain('Initialized')
+  await app.window.evaluate('void setInterval(() => window.api.resources.get().catch(() => undefined), 200)')
+  await app.window.waitForTimeout(4000)
+
+  await typeInTerminal(app, savedOutput('node tools/claude-code/cli.js', 'agent-proof.txt'))
+  await expect(app.window.getByText('Allow it to commit?')).toBeVisible({ timeout: 30_000 })
+  await app.window.getByRole('button', { name: 'Cancel' }).click()
+  await expect.poll(() => readProof(app, 'agent-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
 })

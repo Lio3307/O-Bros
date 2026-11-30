@@ -14,6 +14,7 @@ import { gotoLine, openSearchPanel, selectNextOccurrence } from '@codemirror/sea
 import { Compartment, Prec, type Extension } from '@codemirror/state'
 import { keymap, type Command, type KeyBinding } from '@codemirror/view'
 import { codeMirrorKeyOf, EDITOR_SHORTCUT_ACTIONS, type EditorShortcutAction, type EditorShortcutMap } from '../../../shared/editorShortcuts'
+import { isShortcutSet } from '../../../shared/shortcuts'
 import { selectAllOccurrences } from './selectAllOccurrences'
 
 const EDITOR_COMMANDS: Record<EditorShortcutAction, Command> = {
@@ -44,7 +45,7 @@ export function withoutUserChosenKeys(bindings: readonly KeyBinding[]): KeyBindi
 }
 
 export function editorShortcutsExtension(shortcuts: EditorShortcutMap): Extension {
-  const bindings = EDITOR_SHORTCUT_ACTIONS.map((action) => ({
+  const bindings = EDITOR_SHORTCUT_ACTIONS.filter((action) => isShortcutSet(shortcuts[action])).map((action) => ({
     key: codeMirrorKeyOf(shortcuts[action]),
     run: EDITOR_COMMANDS[action],
     preventDefault: true

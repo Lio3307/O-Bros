@@ -1,7 +1,7 @@
 import type { RunningTask } from '../../../shared/types'
 import { killAllTerminals, listRunningTerminals } from '../ptyManager'
 import { describeRunningPrograms, listBackgroundProcesses } from './backgroundProcesses'
-import { collectProcessTree, readProcessTable } from './processTable'
+import { collectProcessTree, readProcessTableNow } from './processTable'
 
 const ENDING_TERMINALS_ENDS_THEIR_CHILDREN = process.platform === 'win32'
 
@@ -11,7 +11,7 @@ export async function readRunningTasks(): Promise<RunningTask[]> {
     return []
   }
 
-  const table = await readProcessTable().catch(() => null)
+  const table = await readProcessTableNow().catch(() => null)
   if (table === null) {
     return terminals.map(({ id }) => ({ paneId: id, program: null, helpers: [] }))
   }
@@ -37,7 +37,7 @@ async function stopBackgroundProcesses(terminals: { pid: number }[]): Promise<vo
   if (terminals.length === 0 || ENDING_TERMINALS_ENDS_THEIR_CHILDREN) {
     return
   }
-  const table = await readProcessTable()
+  const table = await readProcessTableNow()
   for (const { pid } of terminals) {
     listBackgroundProcesses(collectProcessTree(table, pid), pid).forEach((entry) => stopProcess(entry.pid))
   }

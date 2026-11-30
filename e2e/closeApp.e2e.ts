@@ -67,6 +67,45 @@ test('quitting asks first, and Cancel keeps programs running and lets new termin
   await expect.poll(openTerminals, { timeout: 30_000 }).toBe(2)
 })
 
+interface CloseChecks {
+  started: number
+  finish: (() => void)[]
+}
+
+test('a slow check says what it is doing, can be cancelled for good, and can be skipped', async () => {
+  app = await launchApp()
+  await app.application.evaluate(({ ipcMain }) => {
+    const checks: CloseChecks = { started: 0, finish: [] }
+    Object.assign(globalThis, { closeChecks: checks })
+    ipcMain.removeHandler('app:listRunningTasks')
+    ipcMain.handle('app:listRunningTasks', () => {
+      checks.started += 1
+      return new Promise((resolve) => checks.finish.push(() => resolve([])))
+    })
+  })
+  const pressX = () => app.application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
+  const dialog = app.window.getByRole('dialog')
+
+  await pressX()
+  await pressX()
+  await expect(dialog).toContainText('Checking what is still running…')
+  expect(await app.application.evaluate(() => (globalThis as unknown as { closeChecks: CloseChecks }).closeChecks.started)).toBe(1)
+  if (process.env.APPEARANCE_SHOTS !== undefined) {
+    await app.window.screenshot({ path: `${process.env.APPEARANCE_SHOTS}/close-checking.png`, animations: 'disabled' })
+  }
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toHaveCount(0)
+  await app.application.evaluate(() => (globalThis as unknown as { closeChecks: CloseChecks }).closeChecks.finish[0]())
+  await app.window.waitForTimeout(1000)
+  await expect(app.window.locator('.rail')).toBeVisible()
+
+  await pressX()
+  await expect(dialog).toContainText('Checking what is still running…')
+  const closed = app.window.waitForEvent('close')
+  await dialog.getByRole('button', { name: 'Stop everything and close' }).click()
+  await closed
+})
+
 test('the window still closes when the app inside does not answer', async () => {
   app = await launchApp()
   await app.application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.loadURL('about:blank'))

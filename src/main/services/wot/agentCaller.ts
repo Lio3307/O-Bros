@@ -1,4 +1,4 @@
-import { readProcessTable, startedBefore, type ProcessEntry } from '../resources/processTable'
+import { readProcessTableNow, startedBefore, type ProcessEntry } from '../resources/processTable'
 import { terminalPidOf } from '../ptyManager'
 import { terminalFactsOf } from '../terminalFacts'
 import type { AgentCatalog } from './agentCatalog'
@@ -95,7 +95,10 @@ export async function findAgentCaller(paneId: string, guardPid: number | null, c
   if (guardPid === null) {
     return null
   }
-  const table = await readProcessTable()
+  const table = await readProcessTableNow()
+  if (!table.some((entry) => entry.pid === guardPid)) {
+    return { command: null }
+  }
   const ancestor = agentAncestorOf(table, guardPid, terminalPidOf(paneId), catalog.programs)
   return ancestor === null ? null : { command: agentProgramOf(ancestor, catalog.programs) }
 }

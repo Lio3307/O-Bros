@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
+  DEFAULT_EDITOR_SHORTCUTS,
   EDITOR_SHORTCUT_ACTIONS,
   EDITOR_SHORTCUT_LABELS,
   findEditorShortcutProblem,
@@ -8,6 +9,7 @@ import {
   type EditorShortcutProblem
 } from '../../../shared/editorShortcuts'
 import {
+  DEFAULT_SHORTCUTS,
   findShortcutProblem,
   formatShortcut,
   SHORTCUT_ACTIONS,
@@ -51,15 +53,24 @@ interface ShortcutRowProps {
   title: string
   description: string
   shortcut: Shortcut
+  defaultShortcut: Shortcut
   problemOf: (candidate: Shortcut) => string | null
   onChange: (shortcut: Shortcut) => void
-  onReset: () => void
 }
 
-function ShortcutRow({ title, description, shortcut, problemOf, onChange, onReset }: ShortcutRowProps) {
+function ShortcutRow({ title, description, shortcut, defaultShortcut, problemOf, onChange }: ShortcutRowProps) {
   const setRecording = useShortcutsStore((state) => state.setRecording)
   const [isCapturing, setIsCapturing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+
+  function choose(candidate: Shortcut): boolean {
+    const found = problemOf(candidate)
+    setProblem(found)
+    if (found === null) {
+      onChange(candidate)
+    }
+    return found === null
+  }
 
   useEffect(() => {
     if (!isCapturing) {
@@ -78,10 +89,7 @@ function ShortcutRow({ title, description, shortcut, problemOf, onChange, onRese
       if (pressed === null) {
         return
       }
-      const found = problemOf(pressed)
-      setProblem(found)
-      if (found === null) {
-        onChange(pressed)
+      if (choose(pressed)) {
         setIsCapturing(false)
       }
     }
@@ -109,7 +117,7 @@ function ShortcutRow({ title, description, shortcut, problemOf, onChange, onRese
       >
         {isCapturing ? 'Press the keys… (Esc cancels)' : formatShortcut(shortcut, isMacPlatform())}
       </Button>
-      <Button variant="icon" title="Back to the default" onClick={onReset}>
+      <Button variant="icon" title="Back to the default" onClick={() => void choose(defaultShortcut)}>
         <RotateCcw size={14} />
       </Button>
     </div>
@@ -119,7 +127,6 @@ function ShortcutRow({ title, description, shortcut, problemOf, onChange, onRese
 function AppShortcutRow({ action }: { action: ShortcutAction }) {
   const shortcuts = useShortcutsStore((state) => state.shortcuts)
   const setShortcut = useShortcutsStore((state) => state.setShortcut)
-  const resetShortcut = useShortcutsStore((state) => state.resetShortcut)
   const problem = (candidate: Shortcut) => {
     const found = findShortcutProblem(shortcuts, action, candidate)
     return found === null ? null : appProblemText(found)
@@ -128,9 +135,9 @@ function AppShortcutRow({ action }: { action: ShortcutAction }) {
     <ShortcutRow
       {...SHORTCUT_LABELS[action]}
       shortcut={shortcuts[action]}
+      defaultShortcut={DEFAULT_SHORTCUTS[action]}
       problemOf={problem}
       onChange={(shortcut) => setShortcut(action, shortcut)}
-      onReset={() => resetShortcut(action)}
     />
   )
 }
@@ -138,7 +145,6 @@ function AppShortcutRow({ action }: { action: ShortcutAction }) {
 function EditorShortcutRow({ action }: { action: EditorShortcutAction }) {
   const editorShortcuts = useShortcutsStore((state) => state.editorShortcuts)
   const setEditorShortcut = useShortcutsStore((state) => state.setEditorShortcut)
-  const resetEditorShortcut = useShortcutsStore((state) => state.resetEditorShortcut)
   const problem = (candidate: Shortcut) => {
     const found = findEditorShortcutProblem(editorShortcuts, action, candidate)
     return found === null ? null : editorProblemText(found)
@@ -147,9 +153,9 @@ function EditorShortcutRow({ action }: { action: EditorShortcutAction }) {
     <ShortcutRow
       {...EDITOR_SHORTCUT_LABELS[action]}
       shortcut={editorShortcuts[action]}
+      defaultShortcut={DEFAULT_EDITOR_SHORTCUTS[action]}
       problemOf={problem}
       onChange={(shortcut) => setEditorShortcut(action, shortcut)}
-      onReset={() => resetEditorShortcut(action)}
     />
   )
 }

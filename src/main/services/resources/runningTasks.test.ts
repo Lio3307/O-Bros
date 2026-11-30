@@ -6,7 +6,7 @@ vi.mock('../ptyManager', () => ({
 }))
 
 vi.mock('./processTable', () => ({
-  readProcessTable: () => Promise.reject(new Error('PowerShell was closed.')),
+  readProcessTableNow: () => Promise.reject(new Error('PowerShell was closed.')),
   collectProcessTree: () => []
 }))
 

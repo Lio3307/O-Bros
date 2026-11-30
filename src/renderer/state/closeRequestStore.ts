@@ -2,8 +2,10 @@ import { create } from 'zustand'
 import type { RunningTask } from '../../shared/types'
 import { useWorkspaceStore } from './workspaceStore'
 
+const SHOW_CHECK_AFTER_MS = 1000
+
 export interface PendingClose {
-  tasks: RunningTask[]
+  tasks: RunningTask[] | null
   unsavedFileTitles: string[]
 }
 
@@ -22,26 +24,40 @@ function unsavedFileTitles(): string[] {
     .map((tab) => tab.title)
 }
 
+let currentCheck: symbol | null = null
+
 export const useCloseRequestStore = create<CloseRequestState>()((set, get) => ({
   pending: null,
   isStopping: false,
 
   begin: async () => {
-    if (get().pending !== null) {
+    if (currentCheck !== null || get().pending !== null) {
       return
     }
+    const check = Symbol('close check')
+    currentCheck = check
+    const showTimer = setTimeout(() => set({ pending: { tasks: null, unsavedFileTitles: unsavedFileTitles() } }), SHOW_CHECK_AFTER_MS)
     const tasks = await window.api.app.listRunningTasks().catch(() => [])
+    clearTimeout(showTimer)
+    if (currentCheck !== check) {
+      return
+    }
+    currentCheck = null
     const unsavedTitles = unsavedFileTitles()
     if (tasks.length === 0 && unsavedTitles.length === 0) {
-      await window.api.app.confirmClose()
+      await get().confirm()
       return
     }
     set({ pending: { tasks, unsavedFileTitles: unsavedTitles } })
   },
 
-  cancel: () => set({ pending: null, isStopping: false }),
+  cancel: () => {
+    currentCheck = null
+    set({ pending: null, isStopping: false })
+  },
 
   confirm: async () => {
+    currentCheck = null
     set({ isStopping: true })
     await window.api.app.confirmClose()
   }

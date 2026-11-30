@@ -23,9 +23,7 @@ interface ShortcutsState {
   editorShortcuts: EditorShortcutMap
   isRecording: boolean
   setShortcut: (action: ShortcutAction, shortcut: Shortcut) => void
-  resetShortcut: (action: ShortcutAction) => void
   setEditorShortcut: (action: EditorShortcutAction, shortcut: Shortcut) => void
-  resetEditorShortcut: (action: EditorShortcutAction) => void
   resetAll: () => void
   setRecording: (isRecording: boolean) => void
 }
@@ -47,12 +45,7 @@ export const useShortcutsStore = create<ShortcutsState>()((set, get) => ({
 
   setShortcut: (action, shortcut) => set({ shortcuts: save({ ...get().shortcuts, [action]: shortcut }) }),
 
-  resetShortcut: (action) => set({ shortcuts: save({ ...get().shortcuts, [action]: DEFAULT_SHORTCUTS[action] }) }),
-
   setEditorShortcut: (action, shortcut) => set({ editorShortcuts: saveEditor({ ...get().editorShortcuts, [action]: shortcut }) }),
-
-  resetEditorShortcut: (action) =>
-    set({ editorShortcuts: saveEditor({ ...get().editorShortcuts, [action]: DEFAULT_EDITOR_SHORTCUTS[action] }) }),
 
   resetAll: () => set({ shortcuts: save({ ...DEFAULT_SHORTCUTS }), editorShortcuts: saveEditor({ ...DEFAULT_EDITOR_SHORTCUTS }) }),
 

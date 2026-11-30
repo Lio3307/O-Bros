@@ -95,23 +95,25 @@ const TABLE_REUSE_MS = 2000
 let latestTable: Promise<ProcessEntry[]> | null = null
 let latestTableAt = 0
 
-export function readProcessTable(): Promise<ProcessEntry[]> {
-  if (latestTable === null || Date.now() - latestTableAt > TABLE_REUSE_MS) {
-    const read = process.platform === 'win32' ? readWindowsProcessTable() : readUnixProcessTable()
-    latestTable = read
-    latestTableAt = Date.now()
-    read.then(
-      () => {
-        latestTableAt = Date.now()
-      },
-      () => {
-        if (latestTable === read) {
-          latestTable = null
-        }
+export function readProcessTableNow(): Promise<ProcessEntry[]> {
+  const read = process.platform === 'win32' ? readWindowsProcessTable() : readUnixProcessTable()
+  latestTable = read
+  latestTableAt = Date.now()
+  read.then(
+    () => {
+      latestTableAt = Date.now()
+    },
+    () => {
+      if (latestTable === read) {
+        latestTable = null
       }
-    )
-  }
-  return latestTable
+    }
+  )
+  return read
+}
+
+export function readProcessTable(): Promise<ProcessEntry[]> {
+  return latestTable === null || Date.now() - latestTableAt > TABLE_REUSE_MS ? readProcessTableNow() : latestTable
 }
 
 export function startedBefore(child: ProcessEntry, parent: ProcessEntry): boolean {
