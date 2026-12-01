@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -45,7 +45,7 @@ describe('geminiFormat', () => {
 
     expect(header.sessionId).toBe('abcd1234-0000-4000-8000-000000000001')
     expect(header.title).toBe('Fix the login bug')
-    expect(header.projectPath?.toLowerCase()).toBe(projectRoot.toLowerCase())
+    expect(header.projectPath?.toLowerCase()).toBe((await realpath(projectRoot)).toLowerCase())
   })
 
   it('keeps the latest copy of a message that was written again, and skips info lines and metadata updates', async () => {
