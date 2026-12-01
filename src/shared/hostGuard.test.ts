@@ -27,6 +27,17 @@ describe('guardedHostAction', () => {
     expect(action('glab issue board create')).toBe('glab issue board create')
   })
 
+  it('guards other names for the same changes', () => {
+    expect(action('gh pr new --fill')).toBe('gh pr new')
+    expect(action('gh issue new --title x')).toBe('gh issue new')
+    expect(action('gh pr revert 1')).toBe('gh pr revert')
+    expect(action('gh label clone owner/repo')).toBe('gh label clone')
+    expect(action('gh repo clone owner/repo')).toBeNull()
+    expect(action('glab mr accept 1')).toBe('glab mr accept')
+    expect(action('glab mr new --fill')).toBe('glab mr new')
+    expect(action('glab stack save')).toBe('glab stack save')
+  })
+
   it('lets reading commands through, even when a name looks like a change', () => {
     expect(action('gh pr view 12')).toBeNull()
     expect(action('gh pr view add-login-form')).toBeNull()
@@ -51,6 +62,11 @@ describe('guardedHostAction', () => {
     expect(action('gh api -XPUT repos/o/r/topics')).toBe('gh api (PUT)')
     expect(action('gh api graphql -f query={viewer{login}}')).toBeNull()
     expect(action('gh api graphql -f query=mutation{addStar}')).toBe('gh api graphql (mutation)')
+    expect(action('gh api -iXPOST repos/o/r/issues')).toBe('gh api (POST)')
+    expect(action('gh api -iftitle=x repos/o/r/issues')).toBe('gh api (POST)')
+    expect(action('gh api -i repos/o/r/issues')).toBeNull()
+    expect(action('gh api graphql -F query=@change.graphql')).toBe('gh api graphql (query from a file)')
+    expect(action('gh api graphql --input change.json')).toBe('gh api graphql (query from a file)')
     expect(action('glab api projects/1/issues --field title=x')).toBe('glab api (POST)')
   })
 
@@ -60,6 +76,8 @@ describe('guardedHostAction', () => {
     expect(action('gh auth token')).toBe('gh auth token')
     expect(action('gh auth status --show-token')).toBe('gh auth status --show-token')
     expect(action('glab auth status -t')).toBe('glab auth status --show-token')
+    expect(action('gh auth status -at')).toBe('gh auth status --show-token')
+    expect(action('gh auth status -hgithub.com')).toBeNull()
     expect(action('gh auth logout')).toBe('gh auth logout')
     expect(action('glab config get token')).toBe('glab config get token')
     expect(action('glab config get editor')).toBeNull()

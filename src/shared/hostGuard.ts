@@ -1,5 +1,5 @@
 import { isAgentCreditLine, stripAgentCredits, type AgentHints } from './agentTraces'
-import { hasAnyFlag, optionName } from './gitGuard'
+import { hasAnyFlag, hasShortFlag, optionName } from './gitGuard'
 
 export type HostTool = 'gh' | 'glab'
 
@@ -9,6 +9,11 @@ const OPTIONS_WITH_VALUE = ['-R', '--repo', '-g', '--group', '--hostname']
 const COMMAND_DEPTH = 2
 const CHANGING_WORDS = [
   'create',
+  'new',
+  'accept',
+  'revert',
+  'save',
+  'amend',
   'delete',
   'edit',
   'update',
@@ -57,12 +62,18 @@ const CHANGING_WORDS = [
   'upgrade'
 ]
 const READING_WORDS = ['view', 'list', 'ls', 'status', 'checks', 'diff', 'watch', 'download', 'checkout', 'browse', 'clone', 'get', 'show', 'log', 'trace', 'lint', 'verify', 'help']
+const CHANGES_NAMED_LIKE_READS = ['label clone']
 const READING_GROUPS = ['search', 'status', 'browse', 'help', 'completion', 'version']
 const SIGN_IN_READS = ['status', 'git-credential']
-const TOKEN_FLAGS = ['--show-token', '-t']
+const SHOW_TOKEN_FLAG = '--show-token'
+const SHOW_TOKEN_LETTERS = ['t']
+const SIGN_IN_LETTERS_WITH_VALUE = ['h']
 const TOKEN_WORD = 'token'
 const API_METHOD_OPTIONS = ['-X', '--method']
 const API_FIELD_OPTIONS = ['-f', '-F', '--field', '--raw-field', '--input']
+const API_INCLUDE_OPTION = '-i'
+const API_INPUT_OPTION = '--input'
+const QUERY_FROM_FILE = 'query=@'
 const READING_METHODS = ['GET', 'HEAD']
 const GRAPHQL_ENDPOINT = 'graphql'
 const GRAPHQL_CHANGE = 'mutation'
@@ -117,8 +128,24 @@ function sendsFields(toolArguments: string[]): boolean {
   )
 }
 
-function apiAction(tool: HostTool, words: string[], toolArguments: string[]): string | null {
+function withoutIncludeOption(argument: string): string {
+  let rest = argument
+  while (rest.startsWith(API_INCLUDE_OPTION) && rest.length > API_INCLUDE_OPTION.length) {
+    rest = `-${rest.slice(API_INCLUDE_OPTION.length)}`
+  }
+  return rest
+}
+
+function readsQueryFromFile(toolArguments: string[]): boolean {
+  return toolArguments.some((argument) => optionName(argument) === API_INPUT_OPTION || argument.includes(QUERY_FROM_FILE))
+}
+
+function apiAction(tool: HostTool, words: string[], givenArguments: string[]): string | null {
+  const toolArguments = givenArguments.map(withoutIncludeOption)
   if (words.includes(GRAPHQL_ENDPOINT)) {
+    if (readsQueryFromFile(toolArguments)) {
+      return `${tool} api graphql (query from a file)`
+    }
     return toolArguments.some((argument) => argument.includes(GRAPHQL_CHANGE)) ? `${tool} api graphql (mutation)` : null
   }
   const method = apiMethod(toolArguments) ?? (sendsFields(toolArguments) ? 'POST' : 'GET')
@@ -127,14 +154,19 @@ function apiAction(tool: HostTool, words: string[], toolArguments: string[]): st
 
 function signInAction(tool: HostTool, words: string[], toolArguments: string[]): string | null {
   const verb = words[1]
-  const showsToken = verb === 'status' && hasAnyFlag(toolArguments, TOKEN_FLAGS)
+  const showsToken =
+    verb === 'status' &&
+    (hasAnyFlag(toolArguments, [SHOW_TOKEN_FLAG]) || hasShortFlag(toolArguments, SHOW_TOKEN_LETTERS, SIGN_IN_LETTERS_WITH_VALUE))
   if (verb === undefined || (SIGN_IN_READS.includes(verb) && !showsToken)) {
     return null
   }
-  return [tool, 'auth', verb, ...(showsToken ? [TOKEN_FLAGS[0]] : [])].join(' ')
+  return [tool, 'auth', verb, ...(showsToken ? [SHOW_TOKEN_FLAG] : [])].join(' ')
 }
 
 function changingCommand(words: string[]): string[] | null {
+  if (CHANGES_NAMED_LIKE_READS.includes(words.slice(0, COMMAND_DEPTH).join(' '))) {
+    return words.slice(0, COMMAND_DEPTH)
+  }
   for (const [offset, word] of words.slice(1, 1 + COMMAND_DEPTH).entries()) {
     if (READING_WORDS.includes(word)) {
       return null

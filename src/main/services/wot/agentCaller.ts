@@ -1,4 +1,4 @@
-import { readProcessTableNow, startedBefore, type ProcessEntry } from '../resources/processTable'
+import { collectProcessTree, readProcessTableNow, startedBefore, type ProcessEntry } from '../resources/processTable'
 import { terminalPidOf } from '../ptyManager'
 import { terminalFactsOf } from '../terminalFacts'
 import type { AgentCatalog } from './agentCatalog'
@@ -60,16 +60,26 @@ export function isAgentProcess(entry: ProcessEntry, programs: string[]): boolean
   return agentProgramOf(entry, programs) !== null
 }
 
+function agentInTerminal(table: ProcessEntry[], terminalPid: number | null, programs: string[]): ProcessEntry | null {
+  if (terminalPid === null) {
+    return null
+  }
+  return collectProcessTree(table, terminalPid).find((entry) => entry.pid !== terminalPid && isAgentProcess(entry, programs)) ?? null
+}
+
 export function agentAncestorOf(
   table: ProcessEntry[],
   startPid: number,
-  stopPid: number | null,
+  terminalPid: number | null,
   programs: string[]
 ): ProcessEntry | null {
   const byPid = new Map(table.map((entry) => [entry.pid, entry]))
   let current = byPid.get(startPid)
   let steps = 0
-  while (current !== undefined && current.pid !== stopPid && steps < MAX_ANCESTORS) {
+  while (current !== undefined && steps < MAX_ANCESTORS) {
+    if (current.pid === terminalPid) {
+      return null
+    }
     if (current.pid !== startPid && isAgentProcess(current, programs)) {
       return current
     }
@@ -77,7 +87,7 @@ export function agentAncestorOf(
     current = parent === undefined || startedBefore(current, parent) ? undefined : parent
     steps += 1
   }
-  return null
+  return agentInTerminal(table, terminalPid, programs)
 }
 
 export interface AgentCaller {

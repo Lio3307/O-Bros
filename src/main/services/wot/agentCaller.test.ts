@@ -46,6 +46,27 @@ describe('agentAncestorOf', () => {
     expect(agentAncestorOf(table, 50, 10, PROGRAMS)).toBeNull()
   })
 
+  const lostTrack = [
+    entry(10, 1, 'powershell.exe', 'powershell.exe'),
+    entry(30, 999, 'sh.exe', 'sh git commit -m x'),
+    entry(40, 30, 'electron.exe', 'electron.exe git-guard.cjs commit -m x')
+  ]
+
+  it('finds the agent in the same terminal when a parent of the git command has ended', () => {
+    const withAgent = [...lostTrack, entry(20, 10, 'claude.exe', 'claude.exe')]
+    expect(agentAncestorOf(withAgent, 40, 10, PROGRAMS)?.pid).toBe(20)
+  })
+
+  it('leaves the user alone when a parent has ended but no agent runs in that terminal', () => {
+    const agentElsewhere = [...lostTrack, entry(60, 1, 'powershell.exe', 'powershell.exe'), entry(61, 60, 'claude.exe', 'claude.exe')]
+    expect(agentAncestorOf(lostTrack, 40, 10, PROGRAMS)).toBeNull()
+    expect(agentAncestorOf(agentElsewhere, 40, 10, PROGRAMS)).toBeNull()
+  })
+
+  it('leaves the user alone when the git command leads back to the shell, even if an agent runs in the background', () => {
+    expect(agentAncestorOf(table, 50, 10, PROGRAMS)).toBeNull()
+  })
+
   it('does not climb to a newer process that got the number of a parent that ended', () => {
     const reused = [{ ...entry(20, 1, 'claude.exe', 'claude.exe'), startedAt: 500 }, { ...entry(40, 20, 'electron.exe', 'electron.exe git-guard.cjs commit'), startedAt: 100 }]
     expect(agentAncestorOf(reused, 40, null, PROGRAMS)).toBeNull()

@@ -2,9 +2,9 @@
 
 const { spawnSync } = require('node:child_process')
 
-const CHECKED_WORDS = ['commit', 'commit-tree', 'update-ref', 'push', 'branch', 'checkout', 'switch', 'worktree', 'merge', 'cherry-pick', 'revert', 'rebase', 'am', 'pull']
+const CHECKED_WORDS = ['commit', 'commit-tree', 'update-ref', 'push', 'branch', 'checkout', 'switch', 'worktree', 'merge', 'cherry-pick', 'revert', 'rebase', 'am', 'pull', 'stash', 'send-pack']
 const COMMON_READ_COMMANDS = ['status', 'diff', 'log', 'show', 'add', 'rev-parse', 'ls-files', 'config', 'blame', 'grep', 'remote', 'fetch']
-const GLOBAL_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env']
+const GLOBAL_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env', '--attr-source']
 const ALIAS_SHELL_MARK = '!'
 
 function subcommandIndexOf(args) {
@@ -15,24 +15,40 @@ function subcommandIndexOf(args) {
   return index
 }
 
-function withAliasExpanded(args) {
-  const realGit = process.env.O_BROS_REAL_GIT
-  const index = subcommandIndexOf(args)
-  const word = args[index]
-  if (!realGit || word === undefined || CHECKED_WORDS.includes(word) || COMMON_READ_COMMANDS.includes(word)) {
-    return args
-  }
+function aliasValueOf(realGit, globalArguments, word) {
   const environment = { ...process.env }
   delete environment.ELECTRON_RUN_AS_NODE
-  const result = spawnSync(realGit, [...args.slice(0, index), 'config', '--get', `alias.${word}`], { encoding: 'utf8', env: environment, windowsHide: true })
-  const value = (result.stdout || '').trim()
-  const isShellAlias = value.startsWith(ALIAS_SHELL_MARK)
-  const words = (isShellAlias ? value.slice(ALIAS_SHELL_MARK.length) : value).split(' ').filter((part) => part !== '')
-  const aliasedCommand = isShellAlias && words[0] === 'git' ? words.slice(1) : words
-  if (!aliasedCommand.some((part) => CHECKED_WORDS.includes(part))) {
-    return args
+  const result = spawnSync(realGit, [...globalArguments, 'config', '--get', `alias.${word}`], { encoding: 'utf8', env: environment, windowsHide: true })
+  return (result.stdout || '').trim()
+}
+
+function withAliasExpanded(args) {
+  const realGit = process.env.O_BROS_REAL_GIT
+  const seenWords = new Set()
+  let expanded = args
+  while (realGit) {
+    const index = subcommandIndexOf(expanded)
+    const word = expanded[index]
+    if (CHECKED_WORDS.includes(word)) {
+      return expanded
+    }
+    if (word === undefined || COMMON_READ_COMMANDS.includes(word) || seenWords.has(word)) {
+      return args
+    }
+    seenWords.add(word)
+    const value = aliasValueOf(realGit, expanded.slice(0, index), word)
+    if (value === '') {
+      return args
+    }
+    const isShellAlias = value.startsWith(ALIAS_SHELL_MARK)
+    const words = (isShellAlias ? value.slice(ALIAS_SHELL_MARK.length) : value).split(' ').filter((part) => part !== '')
+    const aliasedCommand = isShellAlias && words[0] === 'git' ? words.slice(1) : words
+    expanded = [...expanded.slice(0, index), ...aliasedCommand, ...expanded.slice(index + 1)]
+    if (isShellAlias) {
+      return aliasedCommand.some((part) => CHECKED_WORDS.includes(part)) ? expanded : args
+    }
   }
-  return [...args.slice(0, index), ...aliasedCommand, ...args.slice(index + 1)]
+  return args
 }
 
 const gitArguments = withAliasExpanded(process.argv.slice(2))

@@ -605,6 +605,15 @@
 - Recovery and ownership: resources/agents/agent-sessions.json, src/shared/agentSessions.ts, src/renderer/state/restoreOffersStore.ts, src/renderer/features/terminal/RestoreCurtain.tsx, src/renderer/features/terminal/conversationPinning.ts, src/renderer/state/openTerminal.ts.
 - Implementation / validation / outcome: Written / unit tests and e2e with fake agents / not yet used by the user.
 
+## When the guard loses track of who ran a command, an agent in that terminal counts as the caller
+
+Git Bash on Windows often ends a parent process before the guard runs, so the walk from the guard up to the agent stops early. The guard then took the agent's command for the user's.
+
+- **Choice:** if the walk does not reach the terminal's own shell, look for an agent among that terminal's processes. If there is one, the command counts as its command; if not, it is the user's. Treating every broken walk as an agent was rejected, because it would stop the user's own Git Bash commands.
+- **Evidence:** a throwaway test ran each command without the guard, as an agent and as the user. `e2e/gitGuard.e2e.ts` covers Git Bash, and `agentCaller.test.ts` covers the rule.
+- **Risk:** a user's own Git Bash command counts as the agent's while an agent runs in the background of the same terminal. A command that outlives its agent is still taken for the user's.
+- **Not solved:** the real git started directly never reaches the guard, including from Git for Windows' `bin\bash.exe`, which puts its own git first. A quick test of git hooks set through `GIT_CONFIG_*` stopped most of these, but not `push --no-verify` or `-c core.hooksPath`. Hooks must also keep the project's own hooks working, so this waits for the user's choice.
+
 ## OpenCode conversations are read from its database, read-only
 
 OpenCode 2.x keeps every conversation in one SQLite database, `~/.local/share/opencode/opencode.db` (tables `session_v2` and `session_message`). Its older JSON folders under `storage/` and the older `session`, `message` and `part` tables stop being written after its migrations, so reading them would show only old conversations.

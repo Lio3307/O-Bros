@@ -181,9 +181,9 @@ Agents must not commit, push or change branches as you without your say. Every O
 
 ```mermaid
 flowchart TB
-    CMD["git … in an O-BROS terminal<br/>typed by you or run by an agent"] --> SHIM{"guard/git<br/>changes history?<br/>commit, push, pull, branch, checkout,<br/>switch, worktree, merge, rebase,<br/>cherry-pick, revert, am"}
-    SHIM -- "no (status, diff, log …)" --> REAL["real git, unchanged"]
-    SHIM -- "yes" --> GJS["git-guard.cjs<br/>POST /git-check to the wot server"]
+    CMD["git … in an O-BROS terminal<br/>typed by you or run by an agent"] --> SHIM{"guard/git<br/>a common reading command?"}
+    SHIM -- "yes (status, diff, log …)" --> REAL["real git, unchanged"]
+    SHIM -- "anything else" --> GJS["git-guard.cjs<br/>POST /git-check to the wot server"]
 
     GJS --> DEC["decideGit (main)<br/>who started it? walks the process tree<br/>push: do the commits carry agent traces?"]
     DEC -- "you, nothing to warn about" --> REAL
@@ -201,8 +201,8 @@ flowchart TB
     style OK stroke:#3fb950
 ```
 
-- `guard/git` only checks the subcommand. Everything that does not change history goes straight to the real git, so normal commands stay fast. `git.cmd` on Windows hands every command to `git-guard.cjs`, which makes the same check: a batch `for` loop over `%*` runs zero times when the arguments have an odd number of quotes, so it would have let such commands skip the guard. This costs about 100 ms per git command in PowerShell and cmd.
-- O-BROS tells an agent's git from yours by walking the process tree from the guard to the program that started it (`agentCaller.ts`). Your own commands are allowed as they are, except a push whose commits still have an agent author or credit line: then you are asked first. The Push button in the Changes panel makes the same check.
+- `guard/git` sends common reading commands straight to the real git, so they stay fast. Everything else goes to `git-guard.cjs`, which also follows aliases, including an alias of an alias. `git.cmd` on Windows hands every command to `git-guard.cjs`, which makes the full check: a batch `for` loop over `%*` runs zero times when the arguments have an odd number of quotes, so it would have let such commands skip the guard. This costs about 100 ms per git command in PowerShell and cmd.
+- O-BROS tells an agent's git from yours by walking the process tree from the guard to the program that started it (`agentCaller.ts`). Git Bash often ends a parent before the guard runs, so the walk cannot reach the terminal. The command then counts as an agent's when an agent is running in that terminal, and as yours when none is. Your own commands are allowed as they are, except a push whose commits still have an agent author or credit line: then you are asked first. The Push button in the Changes panel makes the same check.
 - The decision is split in two: the main process finds out who is asking and what to warn about (`gitDecision.ts`), and the renderer applies your policy and asks the question (`confirmAgentGit.ts`, with the rules in `src/shared/agentGitPolicy.ts`).
 - If O-BROS cannot be reached, the guard refuses rather than letting the command through. Outside O-BROS the guard is not on the `PATH` at all.
 - On Windows, `git.cmd` saves `%CMDCMDLINE%` (with delayed expansion, so nothing in it runs) in `O_BROS_CMD_LINE`. When it holds a line break, Windows has already cut `%*` at that break, so `git-guard.cjs` refuses the command instead of running the shortened one.

@@ -1,9 +1,7 @@
 #!/bin/sh
-for argument in "$@"; do
-  case "$argument" in
-    commit|push|branch|checkout|switch|worktree|merge|cherry-pick|revert|rebase|am|pull)
-      O_BROS_CMD_LINE= ELECTRON_RUN_AS_NODE=1 exec "$O_BROS_WOT_NODE" "$O_BROS_GIT_GUARD" "$@"
-      ;;
-  esac
-done
-exec "$O_BROS_REAL_GIT" "$@"
+case "$1" in
+  status|diff|log|show|add|rev-parse|ls-files|config|blame|grep|remote|fetch|cat-file|rev-list|symbolic-ref|for-each-ref|show-ref|merge-base|describe|name-rev|ls-tree)
+    exec "$O_BROS_REAL_GIT" "$@"
+    ;;
+esac
+O_BROS_CMD_LINE= ELECTRON_RUN_AS_NODE=1 exec "$O_BROS_WOT_NODE" "$O_BROS_GIT_GUARD" "$@"

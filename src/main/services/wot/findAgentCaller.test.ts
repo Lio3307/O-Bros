@@ -3,10 +3,10 @@ import type { ProcessEntry } from '../resources/processTable'
 
 const tables = vi.hoisted(() => ({ reused: [] as ProcessEntry[], current: [] as ProcessEntry[] }))
 
-vi.mock('../resources/processTable', () => ({
+vi.mock('../resources/processTable', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../resources/processTable')>()),
   readProcessTable: () => Promise.resolve(tables.reused),
-  readProcessTableNow: () => Promise.resolve(tables.current),
-  startedBefore: () => false
+  readProcessTableNow: () => Promise.resolve(tables.current)
 }))
 vi.mock('../ptyManager', () => ({ terminalPidOf: () => 10 }))
 vi.mock('../terminalFacts', () => ({ terminalFactsOf: () => undefined }))

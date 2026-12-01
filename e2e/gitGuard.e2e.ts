@@ -1,5 +1,6 @@
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
+import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { countActivity, expectActivity } from './activityEntries'
@@ -10,6 +11,7 @@ let app: RunningApp
 const isWindows = process.platform === 'win32'
 const SHELL_AGENT_COMMAND = isWindows ? 'powershell -NoLogo' : 'bash'
 const SHELL_AGENT_START_MS = 5000
+const GIT_BASH = 'C:\\Program Files\\Git\\usr\\bin\\bash.exe'
 const IDENTITY = '-c user.email=e2e@example.com -c user.name=e2e'
 
 test.beforeEach(async () => {
@@ -141,6 +143,36 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   expect(await readProof(app, 'mine-proof.txt')).not.toContain('GIT_BLOCKED')
 
   await expect.poll(() => countActivity(app, ['tried to commit', 'denied']), { timeout: 15_000 }).toBeGreaterThan(0)
+})
+
+test('stops an agent in Git Bash when more commands follow, and its other ways to commit, but not the user', async () => {
+  test.skip(!isWindows || !existsSync(GIT_BASH), 'needs Git Bash on Windows')
+  test.setTimeout(120_000)
+  await app.window.evaluate(() => localStorage.removeItem('o-bros.agentGitPolicy'))
+  await app.window.reload()
+  await app.window.waitForSelector('.rail')
+  const runInGitBash = `const result = require('child_process').spawnSync(${JSON.stringify(GIT_BASH)}, ['-c', process.argv[2]], { encoding: 'utf8' }); console.log(result.stdout + result.stderr)`
+  for (const folder of ['claude-code', 'plain-tool']) {
+    await mkdir(join(app.projectFolder, 'tools', folder), { recursive: true })
+    await writeFile(join(app.projectFolder, 'tools', folder, 'cli.js'), runInGitBash, 'utf8')
+  }
+  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  const setup = 'git init; git config user.name Me; git config user.email me@example.com; git config alias.first second; git config alias.second commit; echo ready'
+  await typeInTerminal(app, savedOutput(setup, 'init-proof.txt'))
+  await expect.poll(() => readProof(app, 'init-proof.txt'), { timeout: 30_000 }).toContain('ready')
+
+  await typeInTerminal(app, savedOutput("node tools/claude-code/cli.js 'git commit --allow-empty -m by-agent; echo finished'", 'chain-proof.txt'))
+  await expect.poll(() => readProof(app, 'chain-proof.txt'), { timeout: 30_000 }).toContain('finished')
+  expect(await readProof(app, 'chain-proof.txt')).toContain('GIT_BLOCKED')
+
+  await typeInTerminal(app, savedOutput("node tools/claude-code/cli.js 'git first --allow-empty -m by-agent'", 'alias-proof.txt'))
+  await expect.poll(() => readProof(app, 'alias-proof.txt'), { timeout: 30_000 }).toContain('GIT_BLOCKED')
+
+  await typeInTerminal(app, savedOutput("node tools/plain-tool/cli.js 'git commit --allow-empty -m by-me; echo finished'", 'mine-proof.txt'))
+  await expect.poll(() => readProof(app, 'mine-proof.txt'), { timeout: 30_000 }).toContain('finished')
+  expect(await readProof(app, 'mine-proof.txt')).toContain('by-me')
 })
 
 test('asks about an agent that just started, even while the process list is read all the time', async () => {
