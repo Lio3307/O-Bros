@@ -3,6 +3,7 @@ import { searchCommands } from '../../../shared/commandSearch'
 import { formatShortcut } from '../../../shared/shortcuts'
 import { useLayoutStore } from '../../state/layoutStore'
 import { isMacPlatform, useShortcutsStore } from '../../state/shortcutsStore'
+import { useKeyboardList } from '../../ui/useKeyboardList'
 import { handlePickerKey } from '../files/pickerKeys'
 import '../files/quickOpen.css'
 import './commands.css'
@@ -14,12 +15,12 @@ export function CommandPalette() {
   const shortcuts = useShortcutsStore((state) => state.shortcuts)
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const [selectedIndex, setSelectedIndex] = useState(0)
+  const { listRef, selectedIndex, selectAndShow, rowProps } = useKeyboardList()
 
   const matches = useMemo(() => searchCommands(ALL_COMMANDS, query), [query])
 
   useEffect(() => inputRef.current?.focus(), [])
-  useEffect(() => setSelectedIndex(0), [query])
+  useEffect(() => selectAndShow(0), [query])
 
   function shortcutLabelOf(command: AppCommand): string {
     if (command.shortcutAction !== undefined) {
@@ -34,7 +35,7 @@ export function CommandPalette() {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    handlePickerKey(event, { items: matches, selectedIndex, setSelectedIndex, onClose: closeCommandPalette, onPick: run })
+    handlePickerKey(event, { items: matches, selectedIndex, setSelectedIndex: selectAndShow, onClose: closeCommandPalette, onPick: run })
   }
 
   return (
@@ -47,13 +48,13 @@ export function CommandPalette() {
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <div className="quick-open-results">
+        <div ref={listRef} className="quick-open-results">
           {matches.map((command, index) => (
             <button
               key={command.id}
               type="button"
               className={index === selectedIndex ? 'quick-open-row quick-open-row-selected' : 'quick-open-row'}
-              onMouseEnter={() => setSelectedIndex(index)}
+              {...rowProps(index)}
               onClick={() => run(command)}
             >
               <span className="command-group">{command.group}</span>

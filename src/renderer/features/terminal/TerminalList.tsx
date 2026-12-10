@@ -4,6 +4,7 @@ import { useLayoutStore } from '../../state/layoutStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
 import { AgentIcon } from '../../ui/AgentIcon'
 import { cn } from '../../ui/cn'
+import { useKeyboardList } from '../../ui/useKeyboardList'
 import { handlePickerKey } from '../files/pickerKeys'
 import '../files/quickOpen.css'
 import { goToPane } from './goToPane'
@@ -15,13 +16,13 @@ export function TerminalList() {
   const setVisible = useLayoutStore((state) => state.setTerminalListVisible)
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const [selectedIndex, setSelectedIndex] = useState(0)
+  const { listRef, selectedIndex, selectAndShow, rowProps } = useKeyboardList()
 
   const items = useMemo(() => terminalListItems(tabs, activeTabId, query), [tabs, activeTabId, query])
   const close = () => setVisible(false)
 
   useEffect(() => inputRef.current?.focus(), [])
-  useEffect(() => setSelectedIndex(0), [query])
+  useEffect(() => selectAndShow(0), [query])
 
   function pick(item: TerminalListItem): void {
     close()
@@ -29,7 +30,7 @@ export function TerminalList() {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    handlePickerKey(event, { items, selectedIndex, setSelectedIndex, onClose: close, onPick: pick })
+    handlePickerKey(event, { items, selectedIndex, setSelectedIndex: selectAndShow, onClose: close, onPick: pick })
   }
 
   return (
@@ -42,13 +43,13 @@ export function TerminalList() {
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <div className="quick-open-results">
+        <div ref={listRef} className="quick-open-results">
           {items.map((item, index) => (
             <button
               key={item.paneId}
               type="button"
               className={cn('quick-open-row', index === selectedIndex && 'quick-open-row-selected')}
-              onMouseEnter={() => setSelectedIndex(index)}
+              {...rowProps(index)}
               onClick={() => pick(item)}
             >
               {item.agentCommand === null ? <SquareTerminal size={14} /> : <AgentIcon command={item.agentCommand} size={14} />}

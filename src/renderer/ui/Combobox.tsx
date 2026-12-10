@@ -1,9 +1,10 @@
 import { Check, ChevronDown, Search } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { filterComboboxOptions, type ComboboxOption } from '../../shared/comboboxFilter'
 import { handlePickerKey } from '../features/files/pickerKeys'
 import { cn } from './cn'
 import { FloatingPanel } from './FloatingPanel'
+import { useKeyboardList } from './useKeyboardList'
 import './combobox.css'
 import './popupMenu.css'
 
@@ -48,16 +49,11 @@ const MAX_SHOWN_OPTIONS = 200
 
 function ComboboxPanel({ panel, value, searchPlaceholder, noMatchText, onPick, onClose }: ComboboxPanelProps) {
   const listId = useId()
-  const listRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const matching = filterComboboxOptions(panel.options, query)
   const shown = matching.slice(0, MAX_SHOWN_OPTIONS)
-  const [highlighted, setHighlighted] = useState(() => Math.max(0, shown.findIndex((option) => option.value === value)))
+  const { listRef, selectedIndex: highlighted, selectAndShow, rowProps } = useKeyboardList(Math.max(0, shown.findIndex((option) => option.value === value)))
   const isSearchHidden = panel.options.length < SEARCH_SHOWN_FROM_OPTIONS && query === ''
-
-  useEffect(() => {
-    listRef.current?.querySelector('.combobox-option-highlighted')?.scrollIntoView({ block: 'nearest' })
-  }, [highlighted, query])
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === 'Tab') {
@@ -70,7 +66,7 @@ function ComboboxPanel({ panel, value, searchPlaceholder, noMatchText, onPick, o
     handlePickerKey(event, {
       items: shown,
       selectedIndex: highlighted,
-      setSelectedIndex: setHighlighted,
+      setSelectedIndex: selectAndShow,
       onClose,
       onPick: (option) => onPick(option.value)
     })
@@ -98,7 +94,7 @@ function ComboboxPanel({ panel, value, searchPlaceholder, noMatchText, onPick, o
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
-            setHighlighted(0)
+            selectAndShow(0)
           }}
           onKeyDown={handleKey}
         />
@@ -119,7 +115,7 @@ function ComboboxPanel({ panel, value, searchPlaceholder, noMatchText, onPick, o
                 aria-selected={isSelected}
                 title={option.hint}
                 className={cn('popup-menu-item', 'combobox-option', isSelected && 'popup-menu-item-active', index === highlighted && 'combobox-option-highlighted')}
-                onMouseEnter={() => setHighlighted(index)}
+                {...rowProps(index)}
                 onClick={() => onPick(option.value)}
               >
                 <span className="popup-menu-icon">

@@ -6,6 +6,7 @@ import { useProjectsStore } from '../../state/projectsStore'
 import { useRecentFilesStore } from '../../state/recentFilesStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
+import { useKeyboardList } from '../../ui/useKeyboardList'
 import { handlePickerKey } from './pickerKeys'
 import './quickOpen.css'
 
@@ -21,7 +22,7 @@ export function QuickOpen() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [foundHits, setFoundHits] = useState<SearchHit[]>([])
-  const [selectedIndex, setSelectedIndex] = useState(0)
+  const { listRef, selectedIndex, selectAndShow, rowProps } = useKeyboardList()
 
   const isQueryEmpty = query.trim() === ''
 
@@ -39,7 +40,7 @@ export function QuickOpen() {
   useEffect(() => inputRef.current?.focus(), [])
 
   useEffect(() => {
-    setSelectedIndex(0)
+    selectAndShow(0)
     const trimmedQuery = query.trim()
     if (rootPath === null || trimmedQuery === '') {
       setFoundHits([])
@@ -69,7 +70,7 @@ export function QuickOpen() {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    handlePickerKey(event, { items: hits, selectedIndex, setSelectedIndex, onClose: closeQuickOpen, onPick: openHit })
+    handlePickerKey(event, { items: hits, selectedIndex, setSelectedIndex: selectAndShow, onClose: closeQuickOpen, onPick: openHit })
   }
 
   return (
@@ -83,14 +84,14 @@ export function QuickOpen() {
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <div className="quick-open-results">
+        <div ref={listRef} className="quick-open-results">
           {isQueryEmpty && hits.length > 0 && <h3 className="section-label quick-open-label">Recently opened</h3>}
           {hits.map((hit, index) => (
             <button
               key={hit.path}
               type="button"
               className={index === selectedIndex ? 'quick-open-row quick-open-row-selected' : 'quick-open-row'}
-              onMouseEnter={() => setSelectedIndex(index)}
+              {...rowProps(index)}
               onClick={() => openHit(hit)}
             >
               <FileTypeIcon path={hit.path} size={16} />

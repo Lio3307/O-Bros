@@ -12,9 +12,13 @@ export interface GitRunOptions {
   env?: NodeJS.ProcessEnv
 }
 
+export function withoutOptionalLocks(environment: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...environment, GIT_OPTIONAL_LOCKS: '0' }
+}
+
 export async function runGit(cwd: string, args: string[], options: GitRunOptions = {}): Promise<string> {
   await assertGitIsAllowed(cwd)
-  const { stdout } = await execFileAsync('git', args, { cwd, maxBuffer: MAX_GIT_OUTPUT_BYTES, ...options })
+  const { stdout } = await execFileAsync('git', args, { cwd, maxBuffer: MAX_GIT_OUTPUT_BYTES, ...options, env: withoutOptionalLocks(options.env) })
   return stdout
 }
 
