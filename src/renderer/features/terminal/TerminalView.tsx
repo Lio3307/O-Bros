@@ -3,6 +3,7 @@ import { Terminal } from '@xterm/xterm'
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
 import { PopupMenu } from '../../ui/PopupMenu'
 import { pasteClipboardImage } from './pasteClipboardImage'
+import { copyTerminalSelection, isCopyShortcut } from './terminalCopy'
 import type { AccountRef } from '../../../shared/types'
 import { useAgentCommitStore } from '../../state/agentCommitStore'
 import { providerForCommand } from '../../state/customProvidersStore'
@@ -115,6 +116,10 @@ export function TerminalView({ paneId, cwd, account, startCommand, startsAgent, 
     terminal.attachCustomKeyEventHandler((event) => {
       if (isFindShortcut(event)) {
         void openSearch()
+        return false
+      }
+      if (isCopyShortcut(event)) {
+        copyTerminalSelection(terminal)
         return false
       }
       return true

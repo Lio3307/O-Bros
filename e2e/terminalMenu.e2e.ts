@@ -92,3 +92,24 @@ test('Paste in the menu pastes a copied screenshot too', async () => {
 
   await expect.poll(pastedPathIsShown, { timeout: 5000 }).toBe(true)
 })
+
+test('Ctrl+Shift+C copies the selected text and does not stop the running command', async () => {
+  test.setTimeout(90_000)
+  await app.window.locator('.xterm-helper-textarea').last().focus()
+  await app.window.keyboard.type(`echo ('COPY-' + 'ME-123'); sleep 15; echo ('SLEEP-' + 'FINISHED')`)
+  await app.window.keyboard.press('Enter')
+  const word = app.window.locator('.xterm-rows').last().getByText('COPY-ME-123', { exact: true })
+  await expect(word).toBeVisible()
+  await expect(async () => {
+    const box = await word.boundingBox()
+    await app.window.mouse.dblclick((box?.x ?? 0) + 30, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+    await expect(app.window.locator('.xterm-selection div').first()).toBeAttached({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+
+  await app.window.keyboard.press('Control+Shift+C')
+  await expect.poll(() => app.application.evaluate(({ clipboard }) => clipboard.readText())).toBe('COPY-ME-123')
+  await expect(app.window.locator('.xterm-rows').last().getByText('SLEEP-FINISHED', { exact: true })).toBeVisible({ timeout: 30_000 })
+
+  await rightClickTerminal()
+  await expect(app.window.locator('.popup-menu button', { hasText: 'Copy' })).toContainText('Ctrl+Shift+C')
+})

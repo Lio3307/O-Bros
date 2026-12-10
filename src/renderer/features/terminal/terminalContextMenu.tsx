@@ -5,6 +5,7 @@ import { useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 import type { PopupMenuItem } from '../../ui/PopupMenu'
 import { continueInAnotherAgentItem } from '../history/continueFromTab'
 import { pasteClipboardImage } from './pasteClipboardImage'
+import { COPY_SHORTCUT_HINT, copyTerminalSelection } from './terminalCopy'
 
 const ICON_SIZE = 14
 
@@ -30,18 +31,17 @@ async function pasteClipboard(terminal: Terminal): Promise<void> {
   terminal.focus()
 }
 
-function copySelection(terminal: Terminal): void {
-  void navigator.clipboard.writeText(terminal.getSelection()).then(
-    () => terminal.focus(),
-    () => toast.warning('Could not copy the selection.')
-  )
-}
-
 export function terminalMenuItems({ terminal, tab, paneId, splitRightHint, splitDownHint }: TerminalMenuContext): PopupMenuItem[] {
   const continueItem = continueInAnotherAgentItem(tab)
   const workspace = useWorkspaceStore.getState()
   return [
-    { label: 'Copy', icon: <Copy size={ICON_SIZE} />, isDisabled: !terminal.hasSelection(), onSelect: () => copySelection(terminal) },
+    {
+      label: 'Copy',
+      icon: <Copy size={ICON_SIZE} />,
+      hint: COPY_SHORTCUT_HINT,
+      isDisabled: !terminal.hasSelection(),
+      onSelect: () => copyTerminalSelection(terminal)
+    },
     { label: 'Paste', icon: <ClipboardPaste size={ICON_SIZE} />, hint: 'Ctrl+V', onSelect: () => void pasteClipboard(terminal) },
     { label: 'Select all', icon: <TextSelect size={ICON_SIZE} />, onSelect: () => terminal.selectAll() },
     ...(continueItem === null ? [] : [{ ...continueItem, icon: <Forward size={ICON_SIZE} />, hasSeparatorBefore: true }]),

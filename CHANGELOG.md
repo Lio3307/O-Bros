@@ -6,6 +6,7 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Fixed
 
+- **Ctrl+Shift+C copies the text you selected in a terminal.** It did nothing before, so copying only worked from the right-click menu, which now shows the shortcut. Ctrl+C still stops the running program, as in any terminal.
 - **Your own git commands no longer fail with "index.lock: File exists" because of O-BROS.** O-BROS checks git status in the background, and that check could briefly lock the repository, so a commit you ran at the same moment could fail. Its background git commands now never take a lock they do not need.
 - **The arrow keys stay on the right row in lists.** In a dropdown list, such as the branch or repository switcher, the highlight could jump to the row under a resting mouse pointer while the list scrolled. In Quick Open (Ctrl+P), the command palette and the list of open terminals, the highlighted row could move out of sight. All four now share one behaviour: the arrow keys move one row at a time and scroll just enough to keep it in view, and the mouse only picks a row when you move it.
 
