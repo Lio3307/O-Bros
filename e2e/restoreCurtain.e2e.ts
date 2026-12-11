@@ -145,3 +145,18 @@ test('an agent started from O-BROS gets a conversation id that O-BROS keeps with
     .poll(() => app.window.evaluate(() => localStorage.getItem('o-bros.session') ?? ''), { timeout: 10_000 })
     .toContain(`"conversationId":"${chosenId}"`)
 })
+
+test('Just the terminal is remembered, so the next restart does not ask again', async () => {
+  test.setTimeout(90_000)
+  await restartWith([{ id: 'plain-pane', agentCommand: 'someagent' }])
+  const curtain = app.window.locator('.restore-curtain')
+  await curtain.getByRole('button', { name: 'Just the terminal' }).click()
+  await expect(curtain).toHaveCount(0)
+  await expect
+    .poll(() => app.window.evaluate(() => localStorage.getItem('o-bros.session') ?? ''), { timeout: 10_000 })
+    .toContain('"agentCommand":null')
+
+  await app.window.reload()
+  await expect(app.window.locator('.xterm')).toHaveCount(1, { timeout: 20_000 })
+  await expect(curtain).toHaveCount(0)
+})

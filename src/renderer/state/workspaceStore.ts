@@ -99,6 +99,7 @@ interface WorkspaceState {
   focusPane: (tabId: string, paneId: string) => void
   setPaneAgent: (paneId: string, agent: PaneAgent | null) => void
   setPaneConversation: (paneId: string, conversationId: string) => void
+  forgetPaneAgent: (paneId: string) => void
   setFileModified: (tabId: string, isModified: boolean) => void
 }
 
@@ -405,6 +406,19 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
       return
     }
     set({ tabs: mapTerminalTab(get().tabs, tab.id, (current) => ({ ...current, panes: { ...current.panes, [paneId]: { ...current.panes[paneId], conversationId } } })) })
+  },
+
+  forgetPaneAgent: (paneId) => {
+    const tab = get().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
+    if (tab === undefined) {
+      return
+    }
+    set({
+      tabs: mapTerminalTab(get().tabs, tab.id, (current) => {
+        const { conversationId: _forgotten, ...pane } = current.panes[paneId]
+        return { ...current, panes: { ...current.panes, [paneId]: { ...pane, agentCommand: null } } }
+      })
+    })
   },
 
   focusPane: (tabId, paneId) => {

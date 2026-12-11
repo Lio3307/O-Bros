@@ -4,7 +4,7 @@ import { agentLabelOf } from '../../../shared/agentLaunchers'
 import { formatAge } from '../../../shared/time'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { launchWithChosenId } from '../../state/openTerminal'
-import { rememberConversation, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
+import { keepPlainTerminal, rememberConversation, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
 import { AgentIcon } from '../../ui/AgentIcon'
 import { Button } from '../../ui/Button'
 import { LoadingText } from '../../ui/LoadingText'
@@ -37,6 +37,7 @@ function CurtainText({ offer, agentName }: { offer: RestoreOffer; agentName: str
 
 async function commandFor(choice: Choice, offer: RestoreOffer, paneId: string): Promise<string | null> {
   if (choice === 'plain') {
+    keepPlainTerminal(paneId)
     return null
   }
   if (choice === 'resume') {

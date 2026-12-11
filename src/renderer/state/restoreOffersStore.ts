@@ -93,6 +93,10 @@ export const useRestoreOffersStore = create<RestoreOffersState>()((set, get) => 
   }
 }))
 
+export function keepPlainTerminal(paneId: string): void {
+  useWorkspaceStore.getState().forgetPaneAgent(paneId)
+}
+
 export function rememberConversation(paneId: string, conversationId: string): void {
   useWorkspaceStore.getState().setPaneConversation(paneId, conversationId)
 }
