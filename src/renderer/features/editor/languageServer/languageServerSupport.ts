@@ -13,6 +13,7 @@ import { withoutUserChosenKeys } from '../editorShortcuts'
 import { filePathToUri } from '../../../../shared/fileUri'
 import { lspLanguageIdOf, type LanguageServerSession } from '../../../../shared/languageServers'
 import { useLanguageServerStore } from '../../../state/languageServerStore'
+import { hoverSeeMore } from './hoverSeeMore'
 import { forgetTransport, ipcTransport } from './ipcTransport'
 import { ObrosWorkspace } from './obrosWorkspace'
 import { sanitizeHtml } from './sanitizeHtml'
@@ -57,6 +58,7 @@ function clientFor(session: LanguageServerSession): LSPClient {
     extensions: [
       serverCompletion(),
       hoverTooltips(),
+      hoverSeeMore,
       signatureHelp(),
       serverDiagnosticsBridge,
       keymap.of(withoutUserChosenKeys([...jumpToDefinitionKeymap, ...findReferencesKeymap, ...signatureKeymap]))

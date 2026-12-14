@@ -38,7 +38,8 @@ test('gives TypeScript code intelligence from the installed language server', as
   const app = await launchApp()
   try {
     await writeFile(join(app.projectFolder, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true } }), 'utf8')
-    await writeFile(join(app.projectFolder, 'greeting.ts'), 'export function greetUser(name: string): string {\n  return name\n}\n', 'utf8')
+    const longDocs = Array.from({ length: 30 }, (_, index) => ` * Detail line ${index + 1} about greeting people.`).join('\n')
+    await writeFile(join(app.projectFolder, 'greeting.ts'), `/**\n${longDocs}\n */\n` + 'export function greetUser(name: string): string {\n  return name\n}\n', 'utf8')
     await writeFile(
       join(app.projectFolder, 'main.ts'),
       "import { greetUser } from './greeting'\n\nconst count: number = 'not a number'\ngreetUser('Ada')\n",
@@ -54,6 +55,14 @@ test('gives TypeScript code intelligence from the installed language server', as
       await app.window.locator('.cm-line').filter({ hasText: "greetUser('Ada')" }).getByText('greetUser').hover()
       await expect(app.window.locator('.cm-tooltip', { hasText: 'greetUser(name: string): string' }).first()).toBeVisible({ timeout: HOVER_TIMEOUT_MS })
     }).toPass({ timeout: SERVER_TIMEOUT_MS })
+    const hover = app.window.locator('.cm-lsp-hover-tooltip').first()
+    const hoverBody = hover.locator('.cm-hover-body')
+    expect((await hoverBody.boundingBox())?.height ?? 0).toBeLessThanOrEqual(170)
+    await hover.getByRole('button', { name: 'See more' }).click()
+    await expect(hover.getByRole('button', { name: 'See more' })).toHaveCount(0)
+    expect((await hoverBody.boundingBox())?.height ?? 0).toBeGreaterThan(170)
+    await app.window.mouse.move(0, 0)
+    await expect(hover).toHaveCount(0)
 
     await app.window.locator('.cm-content').click()
     await app.window.keyboard.press('ControlOrMeta+End')

@@ -4,6 +4,10 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+
+- **Long code hints are shortened.** When you hover over a function or class in the editor, a long description from the language server now shows its first few lines and a **See more** link, instead of covering the screen.
+
 ### Fixed
 
 - **Just the terminal is remembered.** When O-BROS asked whether to bring back the agent a terminal had run, choosing Just the terminal only closed the question, so it came back after every restart. The terminal now forgets that agent until you start one in it again.

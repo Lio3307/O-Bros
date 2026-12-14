@@ -73,6 +73,18 @@ export const editorLayoutTheme = EditorView.theme(
     },
     '.cm-diagnostic': { padding: '6px 10px', marginLeft: '0', borderLeft: 'none', lineHeight: '1.5' },
     '.cm-diagnosticSource': { marginTop: '4px', fontSize: '11px', color: 'var(--color-muted)', opacity: '1' },
+    '.cm-lsp-hover-tooltip': { maxWidth: 'min(720px, 80vw)', maxHeight: 'min(480px, 60vh)', overflowY: 'auto' },
+    '.cm-hover-short': { maxHeight: '160px', overflow: 'hidden' },
+    '.cm-hover-see-more': {
+      display: 'block',
+      padding: '2px 10px 6px',
+      border: 'none',
+      background: 'none',
+      color: 'var(--color-info)',
+      fontSize: '12px',
+      cursor: 'pointer'
+    },
+    '.cm-hover-see-more:hover': { textDecoration: 'underline' },
     '.cm-tooltip-lint': { maxWidth: '560px', maxHeight: 'min(320px, 40vh)', overflowY: 'auto' },
     '.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono)', fontSize: '12px', maxHeight: '240px' },
     '.cm-tooltip-autocomplete > ul > li': { padding: '3px 10px', lineHeight: '20px' },
