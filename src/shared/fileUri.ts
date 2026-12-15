@@ -19,7 +19,7 @@ export function fileUriToPath(uri: string): string | null {
     .map((segment) => decodeURIComponent(segment))
   const hasDrive = segments.length > 1 && segments[0] === '' && isDriveSegment(segments[1])
   if (hasDrive) {
-    return segments.slice(1).join('\\')
+    return [segments[1].toUpperCase(), ...segments.slice(2)].join('\\')
   }
   return segments.join('/')
 }

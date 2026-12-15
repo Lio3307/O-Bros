@@ -11,7 +11,7 @@ describe('file URIs', () => {
   })
 
   it('treats the encodings language servers use for Windows drives as the same file', () => {
-    expect(fileUriToPath('file:///c%3A/app/a.ts')).toBe('c:\\app\\a.ts')
+    expect(fileUriToPath('file:///c%3A/app/a.ts')).toBe('C:\\app\\a.ts')
     expect(sameFileUri('file:///C:/app/a.ts', 'file:///c%3A/app/a.ts')).toBe(true)
     expect(sameFileUri('file:///C:/app/a.ts', 'file:///C:/app/b.ts')).toBe(false)
     expect(sameFileUri('file:///home/A.ts', 'file:///home/a.ts')).toBe(false)

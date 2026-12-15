@@ -64,6 +64,11 @@ test('gives TypeScript code intelligence from the installed language server', as
     await app.window.mouse.move(0, 0)
     await expect(hover).toHaveCount(0)
 
+    await app.window.locator('.cm-line').filter({ hasText: "greetUser('Ada')" }).getByText('greetUser').click({ modifiers: ['ControlOrMeta'] })
+    await expect(app.window.locator('.cm-line', { hasText: 'export function greetUser' })).toBeVisible({ timeout: HOVER_TIMEOUT_MS })
+    await expect(app.window.locator('.cm-line', { hasText: "greetUser('Ada')" })).toHaveCount(0)
+    await openFile(app, 'main.ts')
+
     await app.window.locator('.cm-content').click()
     await app.window.keyboard.press('ControlOrMeta+End')
     await app.window.keyboard.type("const text = 'abc'\ntext.toUpp")

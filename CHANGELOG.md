@@ -4,12 +4,17 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- **Ctrl+click a name to go to its definition** (Cmd+click on macOS), as in VS Code. It works wherever a language server is running, like F12.
+
 ### Changed
 
 - **Long code hints are shortened.** When you hover over a function or class in the editor, a long description from the language server now shows its first few lines and a **See more** link, instead of covering the screen.
 
 ### Fixed
 
+- **Go to definition opens files in your project on Windows.** Language servers write the drive letter in lower case (c:), and O-BROS refused the file as "outside your project folders". Folder checks now ignore letter case on Windows and macOS, where C: and c: are the same folder.
 - **The usage meter no longer vanishes without a reason.** When O-BROS could not read your plan usage and had no earlier numbers, for example because the usage service was busy, the meter disappeared from the status bar. It now shows **Usage —** with the reason on hover and in its popup, and tries again on its next check.
 - **Just the terminal is remembered.** When O-BROS asked whether to bring back the agent a terminal had run, choosing Just the terminal only closed the question, so it came back after every restart. The terminal now forgets that agent until you start one in it again.
 - **Ctrl+Shift+C copies the text you selected in a terminal.** It did nothing before, so copying only worked from the right-click menu, which now shows the shortcut. Ctrl+C still stops the running program, as in any terminal.
