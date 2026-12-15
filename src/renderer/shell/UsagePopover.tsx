@@ -82,7 +82,8 @@ function ProviderUsageRow({ provider, mode, onOpen }: { provider: ProviderId; mo
   const usage = useUsageStore((state) => (account === null ? undefined : state.usageByAccountId[account.id]))
 
   const windows = listUsageWindows(usage)
-  if (account === null || windows.length === 0) {
+  const failedNote = usage?.errorMessage == null ? null : <span className="muted">Usage could not be read: {usage.errorMessage}</span>
+  if (account === null || (windows.length === 0 && failedNote === null)) {
     return null
   }
 
@@ -99,7 +100,7 @@ function ProviderUsageRow({ provider, mode, onOpen }: { provider: ProviderId; mo
       mark={<ProviderMark provider={provider} size={18} />}
       name={planProviderName(provider)}
       windows={windows}
-      note={staleNote}
+      note={windows.length === 0 ? failedNote : staleNote}
       mode={mode}
       onOpen={onOpen}
     />

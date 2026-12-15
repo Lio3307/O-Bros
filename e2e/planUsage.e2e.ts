@@ -148,3 +148,25 @@ test('shows no usage without numbers, and Settings says why and how to fix it', 
   expect(calledUrls).toContain('https://api.cline.bot/api/v1/users/me/plan/usage-limits')
   expect(calledUrls).not.toContain('https://cli-chat-proxy.grok.com/v1/billing?format=credits')
 })
+
+test('a failed usage check keeps a small meter in the status bar that says why', async () => {
+  test.setTimeout(60_000)
+  app = await launchApp({
+    separateHome: true,
+    binFiles: process.platform === 'win32' ? { 'claude.cmd': '@echo off\r\n' } : { claude: '#!/bin/sh\n' },
+    homeFiles: { '.claude/.credentials.json': JSON.stringify({ claudeAiOauth: { accessToken: 'fake-claude-token' } }) }
+  })
+  await app.application.evaluate(() => {
+    const realFetch = globalThis.fetch
+    globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) =>
+      String(input).startsWith('https://api.anthropic.com/') ? new Response('{}', { status: 429 }) : realFetch(input, init)
+  })
+  await app.window.reload()
+  await app.window.waitForSelector('.rail')
+
+  const usageButton = app.window.locator('.status-usage').first()
+  await expect(usageButton).toContainText('Usage', { timeout: 20_000 })
+  await expect(usageButton).toHaveAttribute('title', /Claude: usage could not be read\. The usage service is busy/)
+  await usageButton.click()
+  await expect(app.window.getByRole('dialog', { name: 'Usage' })).toContainText('Usage could not be read: The usage service is busy')
+})

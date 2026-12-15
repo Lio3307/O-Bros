@@ -59,6 +59,47 @@ function planSource(plan: PlanUsage): UsageSource {
   }
 }
 
+interface FailedCheck {
+  key: string
+  name: string
+  mark: (size: number) => ReactNode
+  errorMessage: string
+}
+
+function useFailedChecks(): FailedCheck[] {
+  const accountsState = useAccountsStore()
+  const usageByAccountId = useUsageStore((state) => state.usageByAccountId)
+  const hiddenSources = useUsageVisibilityStore((state) => state.hiddenSources)
+  return ACCOUNT_PROVIDER_IDS.flatMap((provider): FailedCheck[] => {
+    const account = selectActiveAccount(accountsState, provider)
+    const usage = account === null ? undefined : usageByAccountId[account.id]
+    if (usage?.hasCheckFailed !== true || usage.errorMessage === null || listUsageWindows(usage).length > 0 || hiddenSources.includes(provider)) {
+      return []
+    }
+    return [{ key: provider, name: planProviderName(provider), mark: (size) => <ProviderMark provider={provider} size={size} />, errorMessage: usage.errorMessage }]
+  })
+}
+
+function FailedUsage({ checks, onClick }: { checks: FailedCheck[]; onClick: () => void }) {
+  return (
+    <>
+      <button
+        type="button"
+        className="status-usage"
+        title={[...checks.map((check) => `${check.name}: usage could not be read. ${check.errorMessage}`), 'Click for details'].join('\n')}
+        onClick={onClick}
+      >
+        {checks[0].mark(16)}
+        <span className="status-window">
+          <span className="status-window-label">Usage</span>
+          <span className="status-percent">—</span>
+        </span>
+      </button>
+      <AccountsRefreshButton variant="icon" iconSize={12} />
+    </>
+  )
+}
+
 function useUsageSources(): UsageSource[] {
   const accountsState = useAccountsStore()
   const usageByAccountId = useUsageStore((state) => state.usageByAccountId)
@@ -85,10 +126,11 @@ function useUsageSources(): UsageSource[] {
 
 function UsageSummary({ onClick }: { onClick: () => void }) {
   const sources = useUsageSources()
+  const failedChecks = useFailedChecks()
   const now = useNow(USAGE_TEXT_REFRESH_MS)
   const pressing = mostPressingWindow(sources)
   if (pressing === null) {
-    return null
+    return failedChecks.length > 0 ? <FailedUsage checks={failedChecks} onClick={onClick} /> : null
   }
 
   const lead = sources.find((source) => source.key === pressing.key) ?? sources[0]

@@ -5,7 +5,7 @@ import { fetchCodexUsage } from './usage/codexUsageClient'
 
 function failedUsage(error: unknown): AccountUsage {
   const message = error instanceof Error ? error.message : 'Usage could not be read.'
-  return { fiveHour: null, weekly: null, errorMessage: message }
+  return { fiveHour: null, weekly: null, errorMessage: message, hasCheckFailed: true }
 }
 
 async function assertKnownAccount(account: AccountRef): Promise<void> {

@@ -22,4 +22,5 @@ export interface AccountUsage {
   fiveHour: UsageWindow | null
   weekly: UsageWindow | null
   errorMessage: string | null
+  hasCheckFailed?: boolean
 }

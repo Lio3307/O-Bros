@@ -10,6 +10,7 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Fixed
 
+- **The usage meter no longer vanishes without a reason.** When O-BROS could not read your plan usage and had no earlier numbers, for example because the usage service was busy, the meter disappeared from the status bar. It now shows **Usage —** with the reason on hover and in its popup, and tries again on its next check.
 - **Just the terminal is remembered.** When O-BROS asked whether to bring back the agent a terminal had run, choosing Just the terminal only closed the question, so it came back after every restart. The terminal now forgets that agent until you start one in it again.
 - **Ctrl+Shift+C copies the text you selected in a terminal.** It did nothing before, so copying only worked from the right-click menu, which now shows the shortcut. Ctrl+C still stops the running program, as in any terminal.
 - **Your own git commands no longer fail with "index.lock: File exists" because of O-BROS.** O-BROS checks git status in the background, and that check could briefly lock the repository, so a commit you ran at the same moment could fail. Its background git commands now never take a lock they do not need.
