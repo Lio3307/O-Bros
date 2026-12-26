@@ -1,4 +1,6 @@
+import { pluralize } from '../../shared/pluralize'
 import { terminalLabel } from '../../shared/terminalNames'
+import { isPinnedTab, type TabGroup } from '../features/terminal/tabGroups'
 import { tabsInActiveProject } from './activeProjectTabs'
 import { askToConfirm } from './confirmStore'
 import { describeRunningAgents, runningAgentsIn, type RunningAgent } from './runningAgentPanes'
@@ -50,7 +52,8 @@ export async function requestCloseTab(tabId: string): Promise<void> {
 }
 
 export async function requestCloseOtherTabs(tabId: string): Promise<void> {
-  const closing = tabsInActiveProject().filter((tab) => tab.id !== tabId)
+  const { groups } = useWorkspaceStore.getState()
+  const closing = tabsInActiveProject().filter((tab) => tab.id !== tabId && !isPinnedTab(tab, groups))
   const isConfirmed = await confirmClosing({
     title: 'Close the other tabs?',
     confirmLabel: 'Close tabs',
@@ -59,6 +62,19 @@ export async function requestCloseOtherTabs(tabId: string): Promise<void> {
   })
   if (isConfirmed) {
     useWorkspaceStore.getState().closeOtherTabs(tabId)
+  }
+}
+
+export async function requestCloseGroup(group: TabGroup): Promise<void> {
+  const closing = useWorkspaceStore.getState().tabs.filter(isTerminalTab).filter((tab) => tab.groupId === group.id)
+  const isConfirmed = await confirmClosing({
+    title: `Close the ${pluralize(closing.length, 'terminal', 'terminals')} in "${group.name}"?`,
+    confirmLabel: 'Close group',
+    unsavedTitles: [],
+    agents: runningAgentsOf(closing)
+  })
+  if (isConfirmed) {
+    closing.forEach((tab) => useWorkspaceStore.getState().closeTab(tab.id))
   }
 }
 

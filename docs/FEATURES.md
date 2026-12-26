@@ -56,6 +56,9 @@ On a Mac, `Cmd` is used instead of `Ctrl`. Change any of them in **Settings → 
 - Close with the X, the middle mouse button, or right-click → Close.
 - Right-click also offers **Close other tabs**, **Copy path** and **Reveal in folder**.
 - Drag tabs to reorder them.
+- **Select several terminals** with `Ctrl+click` (`Cmd+click` on macOS), or a range with `Shift+click`, in the tab bar or in Projects. Then right-click to group or pin them all.
+- **Groups:** click a group to collapse or open it; the terminal you are in stays visible. Right-click it to rename, pin, ungroup or close it. Drag a terminal onto a group to add it, or onto a tab outside to take it out. A dot on a collapsed group means a terminal inside finished or is asking you something.
+- **Pinned** terminals and groups stay first. Close other tabs keeps them, and the middle mouse button does not close them. Click the pin on a tab to unpin it.
 - The arrow next to the split buttons lists every tab.
 - Closing a file with unsaved changes asks first.
 - **Tabs follow the selected project.** The tab bar shows only the terminals and files inside the selected folder. Terminals of other folders keep running in the background and come back when you select that folder again. Projects keeps listing every open session under its folder; clicking one opens its folder. A terminal without a folder shows everywhere.

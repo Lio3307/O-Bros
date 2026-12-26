@@ -6,6 +6,7 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Added
 
+- **Group and pin terminals.** Ctrl+click terminals to select several (Shift+click for a range), then right-click and choose Group. A group has a name, collapses when you click it, and can be renamed, pinned, ungrouped or closed. Pinned terminals and groups stay first and are kept by Close other tabs. It works in the tab bar and in Projects, and comes back after a restart.
 - **Ctrl+click a name to go to its definition** (Cmd+click on macOS), as in VS Code. It works wherever a language server is running, like F12.
 
 ### Changed

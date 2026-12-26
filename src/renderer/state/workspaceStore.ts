@@ -17,6 +17,7 @@ import {
   type SplitPath
 } from '../features/terminal/paneTree'
 import { belongsToProject, isLocationInProject, neighbourTabId, tabLocation, tabsOfProject } from '../features/terminal/projectTabs'
+import { arrangeTabs, groupsInUse, isPinnedTab, putInGroup, takeOutOfGroup, type TabGroup } from '../features/terminal/tabGroups'
 import { moveItem } from '../features/terminal/tabOrder'
 import { directionOfSide, isBeforeSide, splitAfterChange, type EdgeSide, type WorkspaceSplit } from '../features/terminal/workspaceSplit'
 import { joinTerminalTabs, panesNamedAfterTab, splitOffPane } from '../features/terminal/tabJoin'
@@ -48,6 +49,8 @@ export interface TerminalTab {
   layout: PaneLayout
   panes: Record<string, TerminalPaneInfo>
   focusedPaneId: string
+  groupId?: string
+  isPinned?: boolean
 }
 
 export interface FileTab {
@@ -71,6 +74,7 @@ export interface NewTerminalOptions {
 
 interface WorkspaceState {
   tabs: WorkspaceTab[]
+  groups: TabGroup[]
   activeTabId: string | null
   split: WorkspaceSplit | null
   draggedTabId: string | null
@@ -88,7 +92,7 @@ interface WorkspaceState {
   closeOtherTabs: (tabId: string) => void
   closeFileTabsInside: (path: string) => void
   moveTab: (draggedTabId: string, targetTabId: string) => void
-  restoreTabs: (tabs: WorkspaceTab[], activeTabId: string | null, split: WorkspaceSplit | null) => void
+  restoreTabs: (tabs: WorkspaceTab[], activeTabId: string | null, split: WorkspaceSplit | null, groups?: TabGroup[]) => void
   renameTab: (tabId: string, title: string) => void
   splitPane: (tabId: string, paneId: string, direction: SplitDirection) => void
   joinTabs: (keptTabId: string, movedTabId: string, split: WorkspaceSplit) => void
@@ -170,6 +174,13 @@ function mapTerminalTab(tabs: WorkspaceTab[], tabId: string, update: (tab: Termi
   return tabs.map((tab) => (tab.kind === 'terminal' && tab.id === tabId ? update(tab) : tab))
 }
 
+function followGroup(tab: TerminalTab, groupId: string | undefined): TerminalTab {
+  if (tab.groupId === groupId) {
+    return tab
+  }
+  return groupId === undefined ? takeOutOfGroup(tab) : putInGroup(tab, groupId)
+}
+
 function showProjectOf(tab: WorkspaceTab): void {
   const projects = useProjectsStore.getState()
   const location = tabLocation(tab)
@@ -182,6 +193,7 @@ function showProjectOf(tab: WorkspaceTab): void {
 
 export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   tabs: [],
+  groups: [],
   activeTabId: null,
   split: null,
   draggedTabId: null,
@@ -259,9 +271,9 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   },
 
   closeOtherTabs: (tabId) => {
-    const { tabs } = get()
+    const { tabs, groups } = get()
     const projectPath = useProjectsStore.getState().activeProjectPath
-    const closing = tabs.filter((tab) => tab.id !== tabId && belongsToProject(tab, projectPath))
+    const closing = tabs.filter((tab) => tab.id !== tabId && belongsToProject(tab, projectPath) && !isPinnedTab(tab, groups))
     for (const tab of closing) {
       if (tab.kind === 'file') {
         forgetEditorState(tab.path)
@@ -280,11 +292,14 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
     const fromIndex = tabs.findIndex((tab) => tab.id === draggedTabId)
     const toIndex = tabs.findIndex((tab) => tab.id === targetTabId)
     if (fromIndex >= 0 && toIndex >= 0) {
-      set({ tabs: moveItem(tabs, fromIndex, toIndex) })
+      const target = tabs[toIndex]
+      const groupId = isTerminalTab(target) ? target.groupId : undefined
+      const joined = mapTerminalTab(tabs, draggedTabId, (tab) => followGroup(tab, groupId))
+      set({ tabs: moveItem(joined, fromIndex, toIndex) })
     }
   },
 
-  restoreTabs: (tabs, activeTabId, split) => set({ tabs, activeTabId, split }),
+  restoreTabs: (tabs, activeTabId, split, groups = []) => set({ tabs, activeTabId, split, groups }),
 
   renameTab: (tabId, title) => {
     set({ tabs: get().tabs.map((tab) => (tab.id !== tabId ? tab : isTerminalTab(tab) ? { ...tab, title, isTitleFromAgent: false, hasNumberTitle: false } : { ...tab, title })) })
@@ -431,6 +446,17 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
     })
   }
 }))
+
+useWorkspaceStore.subscribe((state, previous) => {
+  if (state.tabs === previous.tabs && state.groups === previous.groups) {
+    return
+  }
+  const groups = groupsInUse(state.tabs, state.groups)
+  const tabs = arrangeTabs(state.tabs, groups)
+  if (tabs !== state.tabs || groups !== state.groups) {
+    useWorkspaceStore.setState({ tabs, groups })
+  }
+})
 
 useWorkspaceStore.subscribe((state, previous) => {
   if (state.split === null || (state.tabs === previous.tabs && state.activeTabId === previous.activeTabId)) {

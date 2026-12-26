@@ -32,8 +32,8 @@ function itemClassName(item: PopupMenuItem): string | undefined {
 export function PopupMenu({ x, y, items, onClose, minWidth, anchor }: PopupMenuProps) {
   return (
     <FloatingPanel className="popup-menu" x={x} y={y} onClose={onClose} anchor={anchor} style={{ minWidth, maxWidth: Math.max(minWidth ?? 0, MAX_WIDTH) }}>
-      {items.map((item) => (
-        <div key={item.label} className="popup-menu-entry">
+      {items.map((item, index) => (
+        <div key={`${index} ${item.label}`} className="popup-menu-entry">
           {item.hasSeparatorBefore === true && <div className="popup-menu-separator" />}
           <button
             type="button"

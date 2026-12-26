@@ -53,7 +53,8 @@ export function splitOffPane(source: TerminalTab, paneId: string, newTabId: stri
       createdAt,
       layout: { kind: 'pane', paneId },
       panes: { [paneId]: pane },
-      focusedPaneId: paneId
+      focusedPaneId: paneId,
+      ...(source.groupId === undefined ? {} : { groupId: source.groupId })
     }
   }
 }

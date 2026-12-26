@@ -14,15 +14,15 @@ export function startSessionPersistence(): () => void {
   let saveTimer: ReturnType<typeof setTimeout> | null = null
 
   const stopListening = useWorkspaceStore.subscribe((state, previous) => {
-    if (state.tabs === previous.tabs && state.activeTabId === previous.activeTabId && state.split === previous.split) {
+    if (state.tabs === previous.tabs && state.groups === previous.groups && state.activeTabId === previous.activeTabId && state.split === previous.split) {
       return
     }
     if (saveTimer !== null) {
       clearTimeout(saveTimer)
     }
     saveTimer = setTimeout(() => {
-      const { tabs, activeTabId, split } = useWorkspaceStore.getState()
-      writeStored(STORAGE_KEY, serializeSession({ tabs, activeTabId, split }))
+      const { tabs, groups, activeTabId, split } = useWorkspaceStore.getState()
+      writeStored(STORAGE_KEY, serializeSession({ tabs, groups, activeTabId, split }))
     }, SAVE_DELAY_MS)
   })
 
@@ -37,7 +37,7 @@ export function startSessionPersistence(): () => void {
 export function restoreSavedSession(): void {
   const saved = loadSavedSession()
   if (saved !== null && useWorkspaceStore.getState().tabs.length === 0) {
-    useWorkspaceStore.getState().restoreTabs(saved.tabs, saved.activeTabId, saved.split)
+    useWorkspaceStore.getState().restoreTabs(saved.tabs, saved.activeTabId, saved.split, saved.groups)
     void useRestoreOffersStore.getState().offerFor(saved.tabs)
   }
 }

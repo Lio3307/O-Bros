@@ -1,12 +1,14 @@
 import type { AccountRef } from '../../../shared/types'
 import type { FileTab, TerminalPaneInfo, TerminalTab, WorkspaceTab } from '../../state/workspaceStore'
 import { clampSplitRatio, DEFAULT_SPLIT_RATIO, listPaneIds, type PaneLayout } from './paneTree'
+import type { TabGroup } from './tabGroups'
 import type { WorkspaceSplit } from './workspaceSplit'
 import { isRecord } from '../../../shared/isRecord'
 import { programOf } from '../../../shared/agentLaunchers'
 
 export interface SessionSnapshot {
   tabs: WorkspaceTab[]
+  groups: TabGroup[]
   activeTabId: string | null
   split: WorkspaceSplit | null
 }
@@ -85,7 +87,9 @@ function toTerminalTab(value: JsonRecord): TerminalTab | null {
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
     layout,
     panes,
-    focusedPaneId
+    focusedPaneId,
+    ...(typeof value.groupId === 'string' ? { groupId: value.groupId } : {}),
+    ...(value.isPinned === true ? { isPinned: true } : {})
   }
 }
 
@@ -104,6 +108,17 @@ function toTab(value: unknown): WorkspaceTab | null {
     return toTerminalTab(value)
   }
   return value.kind === 'file' ? toFileTab(value) : null
+}
+
+function toGroups(value: unknown): TabGroup[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  return value.flatMap((group: unknown) =>
+    isRecord(group) && typeof group.id === 'string' && typeof group.name === 'string'
+      ? [{ id: group.id, name: group.name, isPinned: group.isPinned === true, isCollapsed: group.isCollapsed === true }]
+      : []
+  )
 }
 
 function toSplit(value: unknown, tabs: WorkspaceTab[]): WorkspaceSplit | null {
@@ -133,7 +148,7 @@ export function parseSession(raw: string | null): SessionSnapshot | null {
     }
     const tabs = parsed.tabs.map(toTab).filter((tab): tab is WorkspaceTab => tab !== null)
     const activeTabId = tabs.some((tab) => tab.id === parsed.activeTabId) ? (parsed.activeTabId as string) : null
-    return { tabs, activeTabId: activeTabId ?? tabs[0]?.id ?? null, split: toSplit(parsed.split, tabs) }
+    return { tabs, groups: toGroups(parsed.groups), activeTabId: activeTabId ?? tabs[0]?.id ?? null, split: toSplit(parsed.split, tabs) }
   } catch {
     return null
   }

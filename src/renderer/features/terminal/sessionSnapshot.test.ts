@@ -34,7 +34,7 @@ const fileTab: WorkspaceTab = { kind: 'file', id: 'tab-2', title: 'a.ts', path: 
 
 describe('session snapshot', () => {
   it('restores tabs and layout but never restarts a CLI or keeps unsaved marks', () => {
-    const raw = serializeSession({ tabs: [terminalTab, fileTab], activeTabId: 'tab-2', split: null })
+    const raw = serializeSession({ groups: [], tabs: [terminalTab, fileTab], activeTabId: 'tab-2', split: null })
     const restored = parseSession(raw)
 
     expect(restored?.activeTabId).toBe('tab-2')
@@ -58,8 +58,16 @@ describe('session snapshot', () => {
 
   it('remembers which numbers were automatic', () => {
     const numbered = { ...terminalTab, title: '1', hasNumberTitle: true }
-    const restored = parseSession(serializeSession({ tabs: [numbered, { ...terminalTab, id: 'typed', title: '2' }], activeTabId: null, split: null }))
+    const restored = parseSession(serializeSession({ groups: [], tabs: [numbered, { ...terminalTab, id: 'typed', title: '2' }], activeTabId: null, split: null }))
     expect(restored?.tabs.map((tab) => tab.kind === 'terminal' && tab.hasNumberTitle)).toEqual([true, false])
+  })
+
+  it('keeps groups and pins, and ignores a broken group', () => {
+    const group = { id: 'g', name: 'API', isPinned: true, isCollapsed: true }
+    const tabs = [{ ...terminalTab, groupId: 'g' }, { ...terminalTab, id: 'tab-3', isPinned: true }]
+    const restored = parseSession(JSON.stringify({ tabs, groups: [group, { id: 4 }], activeTabId: 'tab-1', split: null }))
+    expect(restored?.groups).toEqual([group])
+    expect(restored?.tabs.map((tab) => tab.kind === 'terminal' && [tab.groupId, tab.isPinned])).toEqual([['g', undefined], [undefined, true]])
   })
 
   it('returns null for missing or broken data', () => {
@@ -70,7 +78,7 @@ describe('session snapshot', () => {
 
   it('skips a terminal tab whose layout points to a missing pane', () => {
     const broken = { ...terminalTab, panes: { 'pane-1': terminalTab.panes['pane-1'] } }
-    const restored = parseSession(serializeSession({ tabs: [broken, fileTab], activeTabId: 'tab-1', split: null }))
+    const restored = parseSession(serializeSession({ groups: [], tabs: [broken, fileTab], activeTabId: 'tab-1', split: null }))
     expect(restored?.tabs).toHaveLength(1)
     expect(restored?.activeTabId).toBe('tab-2')
   })
@@ -80,7 +88,7 @@ describe('session snapshot', () => {
       ...terminalTab,
       layout: { ...(terminalTab.layout as Extract<TerminalTab['layout'], { kind: 'split' }>), ratio: 0.3 }
     }
-    const restored = parseSession(serializeSession({ tabs: [resized], activeTabId: 'tab-1', split: null }))
+    const restored = parseSession(serializeSession({ groups: [], tabs: [resized], activeTabId: 'tab-1', split: null }))
     const layout = restored?.tabs[0].kind === 'terminal' ? restored.tabs[0].layout : null
     expect(layout?.kind === 'split' && layout.ratio).toBe(0.3)
   })

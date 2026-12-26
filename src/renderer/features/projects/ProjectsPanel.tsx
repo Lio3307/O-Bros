@@ -1,13 +1,11 @@
 import { Bot, Folder, FolderOpen, FolderPlus, GitBranch, Terminal } from 'lucide-react'
-import { showTab } from '../../state/showTab'
 import { closestProject } from '../../../shared/closestProject'
 import { findTerminalPane } from '../../state/focusTerminalPane'
-import { membersOfTab, useTeamStore } from '../../state/teamStore'
+import { useTeamStore } from '../../state/teamStore'
 import { SessionMembers } from './SessionMembers'
 import { useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { isPrimaryBranch } from '../../../shared/gitSync'
 import { isPathInside } from '../../../shared/paths'
-import { formatAge } from '../../../shared/time'
 import type { ProjectRoot, TeamMember } from '../../../shared/types'
 import { useCollapsedRootsStore } from '../../state/collapsedRootsStore'
 import { useAttentionStore } from '../../state/attentionStore'
@@ -23,8 +21,8 @@ import { toast } from '../../state/toastStore'
 import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 import { PanelHeader } from '../../ui/PanelHeader'
 import { ScriptsList, useProjectScripts } from './ScriptsList'
-import { belongsToProject } from '../terminal/projectTabs'
-import { TerminalTabIcon } from '../terminal/TerminalTabIcon'
+import { tabUnits } from '../terminal/tabGroups'
+import { SessionRows } from './SessionRows'
 import { placeSessions } from './sessionPlacement'
 import { useLiveRefresh } from '../../ui/useLiveRefresh'
 import { useNow } from '../../ui/useNow'
@@ -81,43 +79,6 @@ function BranchLabel({ branch }: { branch: string }) {
   )
 }
 
-function SessionRow({ session, folderPath, now }: { session: TerminalTab; folderPath: string; now: number }) {
-  const activeTabId = useWorkspaceStore((state) => state.activeTabId)
-  const activeProjectPath = useProjectsStore((state) => state.activeProjectPath)
-  const selectProject = useProjectsStore((state) => state.selectProject)
-  const isShowingMember = useTeamStore((state) => state.shownMemberId !== null)
-  const members = useTeamStore((state) => state.members)
-  const sessionMembers = membersOfTab(members, Object.keys(session.panes))
-  const isSelected = session.id === activeTabId && !isShowingMember
-
-  const row = (
-    <button
-      type="button"
-      className={isSelected ? 'row row-session row-selected' : 'row row-session'}
-      title={sessionMembers.length === 0 ? undefined : `${session.title} · lead of ${pluralize(sessionMembers.length, 'team member', 'team members')}`}
-      onClick={() => {
-        if (!belongsToProject(session, activeProjectPath)) {
-          selectProject(folderPath)
-        }
-        showTab(session.id)
-      }}
-    >
-      <TerminalTabIcon tab={session} />
-      <span className="row-name">{session.title}</span>
-      <span className="muted">{formatAge(session.createdAt, now)}</span>
-    </button>
-  )
-  if (sessionMembers.length === 0) {
-    return row
-  }
-  return (
-    <div className="session-group">
-      {row}
-      <SessionMembers members={sessionMembers} now={now} />
-    </div>
-  )
-}
-
 function useLeadClosedMembers(rootPath: string): TeamMember[] {
   const members = useTeamStore((state) => state.members)
   const roots = useProjectsStore((state) => state.roots)
@@ -149,32 +110,31 @@ const VISIBLE_NESTED_SESSIONS = 3
 
 function FolderSessions({ sessions, folderPath, now }: { sessions: TerminalTab[]; folderPath: string; now: number }) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const groups = useWorkspaceStore((state) => state.groups)
   if (sessions.length === 0) {
     return null
   }
-  const shown = isExpanded ? sessions : sessions.slice(0, VISIBLE_NESTED_SESSIONS)
-  const hiddenCount = sessions.length - shown.length
+  const units = tabUnits(sessions, groups)
+  const shown = isExpanded ? units : units.slice(0, VISIBLE_NESTED_SESSIONS)
+  const hiddenCount = units.slice(shown.length).flatMap((unit) => unit.tabs).length
 
   return (
     <div className="folder-sessions">
-      {shown.map((session) => (
-        <SessionRow key={session.id} session={session} folderPath={folderPath} now={now} />
-      ))}
-      <ShowMoreToggle hiddenCount={hiddenCount} canShowFewer={isExpanded && sessions.length > VISIBLE_NESTED_SESSIONS} onChange={setIsExpanded} />
+      <SessionRows units={shown} folderPath={folderPath} now={now} />
+      <ShowMoreToggle hiddenCount={hiddenCount} canShowFewer={isExpanded && units.length > VISIBLE_NESTED_SESSIONS} onChange={setIsExpanded} />
     </div>
   )
 }
 
 function RootSessions({ sessions, rootPath, now }: { sessions: TerminalTab[]; rootPath: string; now: number }) {
+  const groups = useWorkspaceStore((state) => state.groups)
   if (sessions.length === 0) {
     return null
   }
   return (
     <div className="root-section">
       <h3 className="section-label">Open sessions</h3>
-      {sessions.map((session) => (
-        <SessionRow key={session.id} session={session} folderPath={rootPath} now={now} />
-      ))}
+      <SessionRows units={tabUnits(sessions, groups)} folderPath={rootPath} now={now} />
     </div>
   )
 }

@@ -1,10 +1,15 @@
 import { tabLocation } from './projectTabs'
 import { useMissingFilesStore } from '../../state/missingFilesStore'
-import { ChevronDown, Columns2, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
+import { ChevronDown, Columns2, Pin, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
 import { TerminalTabIcon } from './TerminalTabIcon'
 import { TabTeamButton } from './TabTeamButton'
-import { useCallback, useEffect, useRef, useState, type DragEvent, type MouseEvent, type WheelEvent } from 'react'
+import { TabGroupHeader } from './TabGroupHeader'
+import { groupMenuItems, terminalGroupItems } from './tabGroupMenu'
+import { groupOfTab, isPinnedTab, shownTabsOf, tabUnits } from './tabGroups'
+import { pinTerminals } from '../../state/tabGroupActions'
+import { clearTabSelection, isSelectingClick, selectTerminal, useTabSelectionStore } from '../../state/tabSelectionStore'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type WheelEvent } from 'react'
 import { useActiveProjectTabs } from '../../state/activeProjectTabs'
 import { useAttentionStore } from '../../state/attentionStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
@@ -63,6 +68,7 @@ function contextMenuItemsFor(tab: WorkspaceTab, startRenaming: () => void): Popu
   const location = tabLocation(tab)
   return [
     ...(isTerminalTab(tab) ? [{ label: 'Rename', onSelect: startRenaming }] : []),
+    ...(isTerminalTab(tab) ? terminalGroupItems(tab) : []),
     ...splitItems(tab),
     { label: 'Close', onSelect: () => requestCloseTab(tab.id) },
     { label: 'Close other tabs', onSelect: () => requestCloseOtherTabs(tab.id) },
@@ -98,6 +104,11 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
     (state) => tab.kind === 'terminal' && Object.keys(tab.panes).some((paneId) => state.statuses[paneId] !== undefined)
   )
 
+  const isGrouped = useWorkspaceStore((state) => groupOfTab(tab, state.groups) !== null)
+  const isPinned = useWorkspaceStore((state) => isPinnedTab(tab, state.groups))
+  const isSelected = useTabSelectionStore((state) => state.tabIds.includes(tab.id))
+  const showsUnpin = isPinned && !isGrouped
+
   const [isRenaming, setIsRenaming] = useState(false)
   const isModified = tab.kind === 'file' && tab.isModified
   const isMissing = useMissingFilesStore((state) => tab.kind === 'file' && state.paths.includes(tab.path))
@@ -105,13 +116,24 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
   function handleMouseDown(event: MouseEvent): void {
     if (event.button === MIDDLE_MOUSE_BUTTON) {
       event.preventDefault()
-      requestCloseTab(tab.id)
+      if (!isPinned) {
+        requestCloseTab(tab.id)
+      }
     }
+  }
+
+  function handleClick(event: MouseEvent): void {
+    if (isTerminalTab(tab) && isSelectingClick(event)) {
+      selectTerminal(tab.id, event)
+      return
+    }
+    clearTabSelection()
+    showTab(tab.id)
   }
 
   function renameOnDoubleClick(event: MouseEvent<HTMLDivElement>): void {
     const target = event.target as Element
-    if (isTerminalTab(tab) && event.currentTarget.contains(target) && target.closest('button') === null) {
+    if (isTerminalTab(tab) && !isSelectingClick(event) && event.currentTarget.contains(target) && target.closest('button') === null) {
       setIsRenaming(true)
     }
   }
@@ -124,12 +146,14 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
         isActive && 'tab-active',
         isRenaming && 'tab-renaming',
         isBesideActive && 'tab-beside',
-        isMissing && 'tab-missing'
+        isMissing && 'tab-missing',
+        isGrouped && 'tab-grouped',
+        isSelected && 'tab-selected'
       )}
       title={tooltipOf(tab, isMissing)}
       draggable={!isRenaming}
       onDoubleClick={renameOnDoubleClick}
-      onClick={() => showTab(tab.id)}
+      onClick={handleClick}
       onMouseDown={handleMouseDown}
       onContextMenu={(event) => {
         event.preventDefault()
@@ -166,14 +190,18 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
       {needsAttention && !isActive && !showsAgentStatus && <span className="tab-attention-dot" title="Finished while you were away" />}
       <button
         type="button"
-        className="tab-close"
-        title="Close tab"
+        className={cn('tab-close', showsUnpin && 'tab-unpin')}
+        title={showsUnpin ? 'Unpin' : 'Close tab'}
         onClick={(event) => {
           event.stopPropagation()
-          requestCloseTab(tab.id)
+          if (showsUnpin) {
+            pinTerminals([tab.id], false)
+          } else {
+            requestCloseTab(tab.id)
+          }
         }}
       >
-        <X size={14} />
+        {showsUnpin ? <Pin size={14} /> : <X size={14} />}
       </button>
     </div>
   )
@@ -181,6 +209,8 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
 
 export function TabBar() {
   const tabs = useActiveProjectTabs()
+  const groups = useWorkspaceStore((state) => state.groups)
+  const units = useMemo(() => tabUnits(tabs, groups), [tabs, groups])
   const activeTabId = useWorkspaceStore((state) => state.activeTabId)
   const splitPane = useWorkspaceStore((state) => state.splitPane)
   const closeSplit = useWorkspaceStore((state) => state.closeSplit)
@@ -270,9 +300,24 @@ export function TabBar() {
     >
       <div className="tab-list">
         <div className="tab-scroller" ref={scrollerRef} onWheel={scrollTabsSideways}>
-          {tabs.map((tab) => (
-            <TabItem key={tab.id} tab={tab} isActive={tab.id === activeTabId} onOpenMenu={setOpenMenu} />
-          ))}
+          {units.map((unit) => {
+            const { group } = unit
+            return (
+              <Fragment key={unit.key}>
+                {group !== null && (
+                  <TabGroupHeader
+                    group={group}
+                    tabs={unit.tabs}
+                    look="tab"
+                    onOpenMenu={(event) => setOpenMenu({ x: event.clientX, y: event.clientY, items: groupMenuItems(group) })}
+                  />
+                )}
+                {shownTabsOf(unit, activeTabId).map((tab) => (
+                  <TabItem key={tab.id} tab={tab} isActive={tab.id === activeTabId} onOpenMenu={setOpenMenu} />
+                ))}
+              </Fragment>
+            )
+          })}
         </div>
         {isDraggingPane && (
           <div className={cn('tab-drop-slot', isPaneOverBar && 'tab-drop-slot-over')}>
