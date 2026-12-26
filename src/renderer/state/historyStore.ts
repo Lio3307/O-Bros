@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { friendlyErrorMessage } from '../../shared/friendlyError'
 import { FIRST_LISTED_SESSIONS, type SessionSearchHit, type SessionSummary, type ThreadSummary } from '../../shared/types'
-import { LIST_BATCH_SIZE } from '../ui/useListBatch'
+import { LIST_BATCH_SIZE } from '../ui/helpers/useListBatch'
 import { summarizeRemoval } from '../../shared/sessionRemovalResult'
 import { toast } from './toastStore'
 

@@ -1,3 +1,4 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { FolderInput, FolderOutput, FolderSearch, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { formatBytes } from '../../../shared/format'
@@ -9,16 +10,16 @@ import { askToConfirm } from '../../state/confirmStore'
 import { useHistoryStore } from '../../state/historyStore'
 import { useStorageStore } from '../../state/storageStore'
 import { toast } from '../../state/toastStore'
-import { AgentIcon } from '../../ui/AgentIcon'
-import { Button } from '../../ui/Button'
-import { DisclosureChevron } from '../../ui/DisclosureChevron'
-import { LoadingText } from '../../ui/LoadingText'
-import { SegmentedControl } from '../../ui/SegmentedControl'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { AgentIcon } from '../../ui/organisms/AgentIcon'
+import { Button } from '../../ui/atoms/Button'
+import { DisclosureChevron } from '../../ui/atoms/DisclosureChevron'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import { CleanupRow } from './CleanupRow'
 import './storagePage.css'
 import { pluralize } from '../../../shared/pluralize'
-import { Collapsible } from '../../ui/Collapsible'
+import { Collapsible } from '../../ui/molecules/Collapsible'
 
 const EVERY_SESSION = 0
 
@@ -273,13 +274,18 @@ export function ConversationsSection({ storage, reload, openFolderId, onOpenFold
         </Button>
       }
     >
-      <label className="toggle-row conversations-mode">
-        <input type="checkbox" role="switch" checked={deletePermanently} onChange={(event) => setDeletePermanently(event.target.checked)} />
-        <span>Delete permanently</span>
-        <span className={deletePermanently ? 'conversations-mode-danger' : 'muted'}>
-          {deletePermanently ? 'Space is freed at once. This cannot be undone.' : 'Off: deleted conversations go to the Recycle Bin or Trash, so you can restore them.'}
-        </span>
-      </label>
+      <ToggleRow
+        className="conversations-mode"
+        isOn={deletePermanently}
+        onChange={setDeletePermanently}
+        note={
+          <span className={deletePermanently ? 'conversations-mode-danger' : 'muted'}>
+            {deletePermanently ? 'Space is freed at once. This cannot be undone.' : 'Off: deleted conversations go to the Recycle Bin or Trash, so you can restore them.'}
+          </span>
+        }
+      >
+        Delete permanently
+      </ToggleRow>
       {storage?.targetFolder !== null && storage?.targetFolder !== undefined && (
         <p className="muted">
           Moving to: <span className="mono">{storage.targetFolder}</span>

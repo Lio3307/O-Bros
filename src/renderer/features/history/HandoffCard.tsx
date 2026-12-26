@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { handoffInto, useHandoffStore, type Handoff, type HandoffStep } from '../../state/handoffStore'
-import { AgentIcon } from '../../ui/AgentIcon'
+import { AgentIcon } from '../../ui/organisms/AgentIcon'
 import './handoffCard.css'
 
 const STEPS: HandoffStep[] = ['reading', 'opening', 'sending', 'done']

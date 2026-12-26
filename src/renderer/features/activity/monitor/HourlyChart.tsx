@@ -1,8 +1,8 @@
 import { useState, type MouseEvent } from 'react'
 import { describeActivity, sumOfHours, totalOfHour, type HourActivity } from '../../../../shared/activityStats'
-import { Card } from '../../../ui/Card'
-import { cn } from '../../../ui/cn'
-import { CursorTooltip, type CursorPoint } from '../../../ui/CursorTooltip'
+import { Card } from '../../../ui/molecules/Card'
+import { cn } from '../../../ui/helpers/cn'
+import { CursorTooltip, type CursorPoint } from '../../../ui/molecules/CursorTooltip'
 
 const HOURS_PER_DAY = 24
 const AXIS_HOURS = [0, 6, 12, 18]

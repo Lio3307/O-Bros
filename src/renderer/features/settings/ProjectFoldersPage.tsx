@@ -1,8 +1,9 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { FolderPlus } from 'lucide-react'
 import { useProjectsStore } from '../../state/projectsStore'
 import './settings.css'
-import { Button } from '../../ui/Button'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
 import { RepositorySearchSetting } from './RepositorySearchSetting'
 import { TrustedFoldersSetting } from './TrustedFoldersSetting'
 
@@ -27,10 +28,9 @@ export function ProjectFoldersPage() {
         {roots.length === 0 && <p className="panel-empty">No folders added yet.</p>}
         {roots.map((root) => (
           <div key={root.path} className="table-row">
-            <div className="cell cell-account">
-              <span className="account-label">{root.name}</span>
+            <RowText title={root.name}>
               <span className="muted">{root.path}</span>
-            </div>
+            </RowText>
             <Button
               variant="remove"
               title="Remove from this list. Your files are not deleted."

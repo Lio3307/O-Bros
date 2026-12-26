@@ -68,17 +68,6 @@
   border-bottom: none;
 }
 
-.cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.cell-account {
-  flex: 1;
-  min-width: 0;
-}
-
 .account-label {
   color: var(--color-text);
 }

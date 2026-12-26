@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 import { DropSideOverlay } from './DropSideOverlay'
 import { PaneDivider } from './PaneDivider'
 import { PaneFrame } from './PaneFrame'

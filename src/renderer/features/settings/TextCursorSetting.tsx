@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react'
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { normalizeHexColor } from '../../../shared/hexColor'
 import { useActiveColorTheme } from '../../state/colorThemeStore'
 import { useEditorSettingsStore } from '../../state/editorSettingsStore'
-import { Button } from '../../ui/Button'
-import { cn } from '../../ui/cn'
-import { SegmentedControl } from '../../ui/SegmentedControl'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { cn } from '../../ui/helpers/cn'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import { CURSOR_SHAPES, type CursorShape } from '../editor/editorSettings'
 
 const FALLBACK_PICKER_COLOR = '#ffffff'
@@ -54,14 +55,8 @@ export function TextCursorSetting() {
           </Button>
         )}
       </div>
-      <label className="toggle-row">
-        <input type="checkbox" role="switch" checked={settings.cursorBlinks} onChange={(event) => settings.setCursorBlinks(event.target.checked)} />
-        <span>Blink</span>
-      </label>
-      <label className="toggle-row">
-        <input type="checkbox" role="switch" checked={settings.cursorGlides} onChange={(event) => settings.setCursorGlides(event.target.checked)} />
-        <span>Smooth movement: the cursor glides and leaves a short fading trail when you move, while typing stays instant</span>
-      </label>
+      <ToggleRow isOn={settings.cursorBlinks} onChange={settings.setCursorBlinks}>Blink</ToggleRow>
+      <ToggleRow isOn={settings.cursorGlides} onChange={settings.setCursorGlides}>Smooth movement: the cursor glides and leaves a short fading trail when you move, while typing stays instant</ToggleRow>
     </SettingsSection>
   )
 }

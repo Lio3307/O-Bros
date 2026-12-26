@@ -5,7 +5,7 @@ import type { GitDiffRequest, GitFileChange, ReviewFileRequest } from '../../../
 import { useChangesStore, type CommitFileSelection } from '../../state/changesStore'
 import { useGitRepositoryPath } from '../../state/gitRepositoryStore'
 import { useDiffLayoutStore, type DiffLayout } from '../../state/diffLayoutStore'
-import { SegmentedControl } from '../../ui/SegmentedControl'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
 import { DiffBody } from './DiffBody'
 import { LineCounts } from './LineCounts'
 import './changes.css'

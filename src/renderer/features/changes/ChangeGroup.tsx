@@ -2,9 +2,9 @@ import { Minus, Plus, Undo2 } from 'lucide-react'
 import type { GitFileChange } from '../../../shared/types'
 import { useChangesStore } from '../../state/changesStore'
 import { askToConfirm } from '../../state/confirmStore'
-import { Button } from '../../ui/Button'
-import { ShowMoreRow } from '../../ui/ShowMoreRow'
-import { useListBatch } from '../../ui/useListBatch'
+import { Button } from '../../ui/atoms/Button'
+import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
+import { LIST_BATCH_SIZE, useListBatch } from '../../ui/helpers/useListBatch'
 import { ChangeRowButton } from './ChangeRowButton'
 
 const kindMark: Record<GitFileChange['kind'], string> = {
@@ -95,7 +95,7 @@ export function ChangeGroup({ title, changes, repoPath }: ChangeGroupProps) {
           </div>
         )
       })}
-      <ShowMoreRow hiddenCount={hiddenCount} onShowMore={showMore} />
+      <ShowMoreRow nextCount={LIST_BATCH_SIZE} hiddenCount={hiddenCount} onShowMore={showMore} />
     </section>
   )
 }

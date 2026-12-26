@@ -1,14 +1,15 @@
+import { Switch } from '../../../ui/atoms/Switch'
 import { isPlanProviderOnComputer, PLAN_PROVIDERS, planUsageRowOf, type PlanProviderInfo, type PlanReadingFacts } from '../../../../shared/planProviders'
 import type { ProviderId } from '../../../../shared/types'
 import { selectActiveAccount, useAccountsStore } from '../../../state/accountsStore'
 import { useInstalledCommandsStore } from '../../../state/installedCommandsStore'
 import { useUsageStore } from '../../../state/usageStore'
 import { useUsageVisibilityStore } from '../../../state/usageVisibilityStore'
-import { AccountsRefreshButton } from '../../../ui/AccountsRefreshButton'
-import { AgentIcon } from '../../../ui/AgentIcon'
-import { SettingsSection } from '../../../ui/SettingsSection'
-import { StatusDot, type StatusTone } from '../../../ui/StatusDot'
-import { listUsageWindows } from '../../../ui/usageText'
+import { AccountsRefreshButton } from '../../../ui/organisms/AccountsRefreshButton'
+import { AgentIcon } from '../../../ui/organisms/AgentIcon'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
+import { StatusDot, type StatusTone } from '../../../ui/atoms/StatusDot'
+import { listUsageWindows } from '../../../ui/organisms/usageText'
 import { UsageMeterSupport, type UsageMeterSupportProps } from './UsageMeterSupport'
 
 const TONE_OF_STATE: Record<ReturnType<typeof planUsageRowOf>['state'], StatusTone> = {
@@ -45,12 +46,10 @@ function PlanLimitRow({ provider }: { provider: PlanProviderInfo }) {
         </span>
       </div>
       {row.state === 'showing' && (
-        <input
-          type="checkbox"
-          role="switch"
+        <Switch
           aria-label={`Show ${provider.name} in the status bar`}
           title={`Show ${provider.name} in the status bar`}
-          checked={!isHidden}
+          isOn={!isHidden}
           onChange={() => toggle(provider.id)}
         />
       )}

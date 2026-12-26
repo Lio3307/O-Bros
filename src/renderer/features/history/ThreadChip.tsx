@@ -1,7 +1,7 @@
 import { threadOfSession } from '../../../shared/historyThreads'
 import { Link2 } from 'lucide-react'
 import { useHistoryStore } from '../../state/historyStore'
-import { Chip } from '../../ui/Chip'
+import { Chip } from '../../ui/molecules/Chip'
 
 export function ThreadChip({ sessionId }: { sessionId: string }) {
   const thread = useHistoryStore((state) => threadOfSession(state.threads, sessionId))

@@ -1,6 +1,6 @@
 import { Download, RefreshCw, RotateCw } from 'lucide-react'
 import type { UpdateStatus } from '../../../../shared/types'
-import { Button } from '../../../ui/Button'
+import { Button } from '../../../ui/atoms/Button'
 import { describeUpdate } from './updateDisplay'
 import './update.css'
 

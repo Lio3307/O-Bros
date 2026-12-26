@@ -1,6 +1,6 @@
 import { useTerminalSettingsStore } from '../../../state/terminalSettingsStore'
-import { SegmentedControl } from '../../../ui/SegmentedControl'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { SegmentedControl } from '../../../ui/molecules/SegmentedControl'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
 import { AGENT_POLICY_NOTES, AGENT_POLICY_OPTIONS } from './agentPolicyOptions'
 
 export function AgentHostSetting() {

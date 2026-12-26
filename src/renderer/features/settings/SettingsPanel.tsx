@@ -1,5 +1,5 @@
 import { useLayoutStore } from '../../state/layoutStore'
-import { PanelHeader } from '../../ui/PanelHeader'
+import { PanelHeader } from '../../ui/molecules/PanelHeader'
 import { SETTINGS_GROUPS } from './settingsPages'
 
 export function SettingsPanel() {

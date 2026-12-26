@@ -7,11 +7,11 @@ import type { GitStatus } from '../../../shared/types'
 import { useChangesStore } from '../../state/changesStore'
 import { useProjectsStore } from '../../state/projectsStore'
 import { toast } from '../../state/toastStore'
-import { Button } from '../../ui/Button'
-import { Combobox, type ComboboxItem } from '../../ui/Combobox'
-import { PopupMenu, type PopupMenuItem } from '../../ui/PopupMenu'
-import { RefreshButton } from '../../ui/RefreshButton'
-import { useNow } from '../../ui/useNow'
+import { Button } from '../../ui/atoms/Button'
+import { Combobox, type ComboboxItem } from '../../ui/molecules/Combobox'
+import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
+import { RefreshButton } from '../../ui/molecules/RefreshButton'
+import { useNow } from '../../ui/helpers/useNow'
 import {
   amendLastCommitFlow,
   createBranchFlow,

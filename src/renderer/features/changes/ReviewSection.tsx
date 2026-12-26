@@ -5,9 +5,9 @@ import { useChangesStore } from '../../state/changesStore'
 import { askToConfirm } from '../../state/confirmStore'
 import { useReviewStore } from '../../state/reviewStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
-import { Button } from '../../ui/Button'
-import { ShowMoreRow } from '../../ui/ShowMoreRow'
-import { useListBatch } from '../../ui/useListBatch'
+import { Button } from '../../ui/atoms/Button'
+import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
+import { LIST_BATCH_SIZE, useListBatch } from '../../ui/helpers/useListBatch'
 import { ChangeRowButton } from './ChangeRowButton'
 
 const kindMark: Record<ReviewChange['kind'], string> = {
@@ -86,7 +86,7 @@ export function ReviewSection({ repoPath }: { repoPath: string }) {
           </div>
         )
       })}
-      <ShowMoreRow hiddenCount={hiddenCount} onShowMore={showMore} />
+      <ShowMoreRow nextCount={LIST_BATCH_SIZE} hiddenCount={hiddenCount} onShowMore={showMore} />
     </section>
   )
 }

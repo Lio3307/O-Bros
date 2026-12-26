@@ -1,5 +1,5 @@
 import { CircleAlert, TriangleAlert } from 'lucide-react'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 import './problems.css'
 import { pluralize } from '../../../shared/pluralize'
 

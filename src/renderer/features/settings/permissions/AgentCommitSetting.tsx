@@ -1,6 +1,7 @@
+import { ToggleRow } from '../../../ui/molecules/ToggleRow'
 import { isValidCommitIdentity } from '../../../../shared/commitIdentity'
 import { useAgentCommitStore } from '../../../state/agentCommitStore'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
 import '../settingsControls.css'
 
 export function AgentCommitSetting() {
@@ -33,14 +34,7 @@ export function AgentCommitSetting() {
         />
       </div>
       {showWarning && <p className="muted">Fill in both a name and a valid email address.</p>}
-      <label className="toggle-row">
-        <input
-          type="checkbox" role="switch"
-          checked={allowAgentCoAuthors}
-          onChange={(event) => setAllowAgentCoAuthors(event.target.checked)}
-        />
-        <span>Let agents add themselves as co-author (a &quot;Co-Authored-By&quot; line in the message)</span>
-      </label>
+      <ToggleRow isOn={allowAgentCoAuthors} onChange={setAllowAgentCoAuthors}>Let agents add themselves as co-author (a &quot;Co-Authored-By&quot; line in the message)</ToggleRow>
       <p className="muted">
         When this is off, O-BROS removes co-author and &quot;Generated with&quot; lines from agents&apos; commits and from what they write with gh or glab.
       </p>

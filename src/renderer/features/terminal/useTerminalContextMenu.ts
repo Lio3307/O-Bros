@@ -2,7 +2,7 @@ import type { Terminal } from '@xterm/xterm'
 import { useCallback, useState, type MouseEvent, type RefObject } from 'react'
 import { useShortcutLabel } from '../../state/shortcutsStore'
 import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
-import type { PopupMenuItem } from '../../ui/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { terminalMenuItems } from './terminalContextMenu'
 
 const RIGHT_BUTTON = 2

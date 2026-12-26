@@ -1,10 +1,11 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { RotateCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { askToConfirm } from '../../state/confirmStore'
 import { toast } from '../../state/toastStore'
-import { Button } from '../../ui/Button'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 
 interface AccelerationState {
   isSaved: boolean
@@ -58,10 +59,7 @@ export function HardwareAccelerationSetting() {
         )
       }
     >
-      <label className="toggle-row">
-        <input type="checkbox" role="switch" checked={state.isSaved} onChange={(event) => void change(event.target.checked)} />
-        <span>Use the graphics card (hardware acceleration)</span>
-      </label>
+      <ToggleRow isOn={state.isSaved} onChange={(isOn) => void change(isOn)}>Use the graphics card (hardware acceleration)</ToggleRow>
       {needsRestart && (
         <p className="muted">
           {state.isSaved ? 'The graphics card will be used again' : 'The graphics card will be turned off'} after O-BROS

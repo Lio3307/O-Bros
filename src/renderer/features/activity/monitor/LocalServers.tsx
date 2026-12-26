@@ -3,9 +3,9 @@ import type { ListeningPort } from '../../../../shared/types'
 import { focusTerminalPane } from '../../../state/focusTerminalPane'
 import { localUrlOf, terminalTitleOf, usePortsStore } from '../../../state/portsStore'
 import { usePortPolling } from '../../../state/usePortPolling'
-import { Button } from '../../../ui/Button'
-import { LoadingText } from '../../../ui/LoadingText'
-import { StatusDot } from '../../../ui/StatusDot'
+import { Button } from '../../../ui/atoms/Button'
+import { LoadingText } from '../../../ui/molecules/LoadingText'
+import { StatusDot } from '../../../ui/atoms/StatusDot'
 
 function ServerRow({ server }: { server: ListeningPort }) {
   const stop = usePortsStore((state) => state.stop)

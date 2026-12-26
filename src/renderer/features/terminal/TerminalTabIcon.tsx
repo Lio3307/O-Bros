@@ -6,8 +6,8 @@ import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
 import { useAttentionStore } from '../../state/attentionStore'
 import type { TerminalPaneInfo, TerminalTab } from '../../state/workspaceStore'
-import { AgentStatusIcon } from '../../ui/AgentStatusIcon'
-import { useAgentLabel } from '../../ui/useAgentLabel'
+import { AgentStatusIcon } from '../../ui/organisms/AgentStatusIcon'
+import { useAgentLabel } from '../../ui/organisms/useAgentLabel'
 
 const URGENCY: Record<AgentStatus, number> = { asking: 4, working: 3, done: 2, starting: 1, ready: 0 }
 

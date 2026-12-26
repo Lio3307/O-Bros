@@ -1,15 +1,16 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { shortAgentName } from '../../../shared/agentLaunchers'
 import type { WotSkillTarget } from '../../../shared/types'
 import { useTeamStore } from '../../state/teamStore'
 import { toast } from '../../state/toastStore'
-import { AgentIcon } from '../../ui/AgentIcon'
-import { Chip } from '../../ui/Chip'
-import { Button } from '../../ui/Button'
-import { LoadingText } from '../../ui/LoadingText'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { AgentIcon } from '../../ui/organisms/AgentIcon'
+import { Chip } from '../../ui/molecules/Chip'
+import { Button } from '../../ui/atoms/Button'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import { exampleAgentName, useInstalledTeamAgents } from '../team/useInstalledTeamAgents'
 import { TeamMemorySetting } from './TeamMemorySetting'
 import './settings.css'
@@ -62,12 +63,11 @@ function SkillRow({ target, onChanged }: { target: WotSkillTarget; onChanged: ()
   return (
     <div className="table-row">
       <AgentIcon command={target.iconCommand} size={16} />
-      <div className="cell cell-account">
-        <span className="account-label">{target.title}</span>
+      <RowText title={target.title}>
         <span className="muted">{readByText(target)}</span>
         <span className="muted">{versionText(target)}</span>
         <span className="muted">{target.skillPath}</span>
-      </div>
+      </RowText>
       {target.status !== 'installed' && (
         <Button variant={target.status === 'outdated' ? 'primary' : 'outline'} onClick={install}>
           {installLabel(target)}

@@ -1,10 +1,11 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { ExternalLink, FileText } from 'lucide-react'
 import { useEffect } from 'react'
 import { restartToUpdate } from '../../state/restartToUpdate'
 import { useUpdateStore } from '../../state/updateStore'
-import { Button } from '../../ui/Button'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import './settings.css'
 import './settingsControls.css'
 import { UpdateCard } from './update/UpdateCard'
@@ -47,14 +48,7 @@ export function AboutPage() {
           onDownload={download}
           onRestart={restartToUpdate}
         />
-        <label className="toggle-row">
-          <input
-            type="checkbox" role="switch"
-            checked={isAutoCheckEnabled}
-            onChange={(event) => setAutoCheckEnabled(event.target.checked)}
-          />
-          <span>Check for new versions automatically and tell me</span>
-        </label>
+        <ToggleRow isOn={isAutoCheckEnabled} onChange={setAutoCheckEnabled}>Check for new versions automatically and tell me</ToggleRow>
       </SettingsSection>
     </SettingsPageLayout>
   )

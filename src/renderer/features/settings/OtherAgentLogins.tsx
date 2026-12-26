@@ -1,11 +1,12 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { useEffect, useState } from 'react'
 import type { AgentLogin, AgentLoginKind } from '../../../shared/agentLogins'
 import { useRefreshStore } from '../../state/refreshStore'
-import { AgentName } from '../../ui/AgentName'
-import { Chip } from '../../ui/Chip'
-import { LoadingText } from '../../ui/LoadingText'
-import { SettingsSection } from '../../ui/SettingsSection'
-import { StatusDot, type StatusTone } from '../../ui/StatusDot'
+import { AgentName } from '../../ui/organisms/AgentName'
+import { Chip } from '../../ui/molecules/Chip'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
+import { StatusDot, type StatusTone } from '../../ui/atoms/StatusDot'
 
 const TONE_BY_KIND: Record<AgentLoginKind, StatusTone> = { account: 'success', 'api-keys': 'info', none: 'danger', unknown: 'neutral' }
 const KIND_LABELS: Record<AgentLoginKind, string> = {
@@ -22,7 +23,7 @@ function needsAction(login: AgentLogin): boolean {
 function AgentLoginRow({ login }: { login: AgentLogin }) {
   return (
     <div className="table-row table-row-stacked agent-login-row">
-      <div className="cell cell-account">
+      <RowText>
         <span className="agent-login-title">
           <AgentName command={login.command} label={login.title} size={16} isStrong />
           <span className="status-label">
@@ -43,7 +44,7 @@ function AgentLoginRow({ login }: { login: AgentLogin }) {
           {needsAction(login) ? 'To sign in: ' : 'To change it: '}
           {login.manageHint}
         </span>
-      </div>
+      </RowText>
     </div>
   )
 }

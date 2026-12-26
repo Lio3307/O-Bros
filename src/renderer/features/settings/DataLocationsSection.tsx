@@ -1,3 +1,4 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { FolderOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
@@ -5,9 +6,9 @@ import type { DataLocation, DataLocationKind } from '../../../shared/types'
 import { toast } from '../../state/toastStore'
 import './settings.css'
 import './settingsControls.css'
-import { Button } from '../../ui/Button'
-import { SettingsSection } from '../../ui/SettingsSection'
-import { LoadingText } from '../../ui/LoadingText'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 
 interface LocationCopy {
   title: string
@@ -71,11 +72,10 @@ function LocationRow({ location }: { location: DataLocation }) {
 
   return (
     <div className="table-row location-row">
-      <div className="cell cell-account">
-        <span className="account-label">{title}</span>
+      <RowText title={title}>
         <span className="muted">{copy.note}</span>
         <span className="muted mono location-path">{location.path}</span>
-      </div>
+      </RowText>
       <Button variant="outline" onClick={() => open()}>
         <FolderOpen size={14} /> Open folder
       </Button>

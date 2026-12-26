@@ -5,8 +5,8 @@ import type { GitFileChange, GitOperation } from '../../../shared/types'
 import { useChangesStore } from '../../state/changesStore'
 import { askToConfirm } from '../../state/confirmStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
-import { Button } from '../../ui/Button'
-import { Notice } from '../../ui/Notice'
+import { Button } from '../../ui/atoms/Button'
+import { Notice } from '../../ui/molecules/Notice'
 
 interface ConflictSectionProps {
   repoPath: string

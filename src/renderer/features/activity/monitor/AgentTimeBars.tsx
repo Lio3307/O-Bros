@@ -1,7 +1,7 @@
 import type { AgentTime } from '../../../../shared/activityStats'
 import { formatShortDuration } from '../../../../shared/time'
-import { AgentName } from '../../../ui/AgentName'
-import { Card } from '../../../ui/Card'
+import { AgentName } from '../../../ui/organisms/AgentName'
+import { Card } from '../../../ui/molecules/Card'
 
 export function AgentTimeBars({ agents }: { agents: AgentTime[] }) {
   const longest = Math.max(...agents.map((agent) => agent.timeMs), 1)

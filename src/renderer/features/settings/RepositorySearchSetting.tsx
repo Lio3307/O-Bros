@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { REPOSITORY_SEARCH_DEPTHS } from '../../../shared/repositorySearch'
 import { toast } from '../../state/toastStore'
-import { SegmentedControl } from '../../ui/SegmentedControl'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import { pluralize } from '../../../shared/pluralize'
 
 export function RepositorySearchSetting() {

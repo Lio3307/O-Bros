@@ -1,12 +1,13 @@
+import { Switch } from '../../../ui/atoms/Switch'
 import { KeyRound, Trash2 } from 'lucide-react'
 import type { AgentLauncher } from '../../../../shared/agentLaunchers'
 import { useAgentLaunchersStore } from '../../../state/agentLaunchersStore'
 import { useCustomProvidersStore } from '../../../state/customProvidersStore'
-import { Combobox } from '../../../ui/Combobox'
-import { AgentIcon } from '../../../ui/AgentIcon'
-import { AgentUsageNote } from '../../../ui/AgentUsageNote'
-import { AgentStatusBadge } from '../../../ui/AgentStatusBadge'
-import { Button } from '../../../ui/Button'
+import { Combobox } from '../../../ui/molecules/Combobox'
+import { AgentIcon } from '../../../ui/organisms/AgentIcon'
+import { AgentUsageNote } from '../../../ui/organisms/AgentUsageNote'
+import { AgentStatusBadge } from '../../../ui/organisms/AgentStatusBadge'
+import { Button } from '../../../ui/atoms/Button'
 
 const NORMAL_LOGIN = 'normal-login'
 const NORMAL_LOGIN_LABEL = 'Normal login'
@@ -31,9 +32,8 @@ export function LauncherRow({ launcher, isShown, canShowMore }: LauncherRowProps
         <AgentIcon command={launcher.command} />
       </span>
       <label className="agent-show" title={hint}>
-        <input
-          type="checkbox" role="switch"
-          checked={isShown}
+        <Switch
+          isOn={isShown}
           disabled={!isShown && !canShowMore}
           onChange={() => toggleShown(launcher.id)}
         />

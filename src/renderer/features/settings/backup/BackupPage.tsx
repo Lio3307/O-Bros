@@ -1,8 +1,9 @@
+import { ToggleRow } from '../../../ui/molecules/ToggleRow'
 import { Download, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '../../../ui/Button'
-import { SettingsPageLayout } from '../../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { Button } from '../../../ui/atoms/Button'
+import { SettingsPageLayout } from '../../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
 import { exportSettings, importSettings } from './settingsBackupActions'
 import '../settings.css'
 
@@ -24,14 +25,7 @@ export function BackupPage() {
           </Button>
         }
       >
-        <label className="toggle-row">
-          <input
-            type="checkbox" role="switch"
-            checked={includeProjectFolders}
-            onChange={(event) => setIncludeProjectFolders(event.target.checked)}
-          />
-          <span>Include the list of project folders</span>
-        </label>
+        <ToggleRow isOn={includeProjectFolders} onChange={setIncludeProjectFolders}>Include the list of project folders</ToggleRow>
       </SettingsSection>
 
       <SettingsSection

@@ -4,7 +4,7 @@ import { providerOfCommand } from '../../../shared/agentLaunchers'
 import { useContinueDialogStore } from '../../state/continueDialogStore'
 import { toast } from '../../state/toastStore'
 import type { TerminalTab } from '../../state/workspaceStore'
-import type { PopupMenuItem } from '../../ui/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import type { ProviderId } from '../../../shared/types'
 
 function readableProviderOfTab(tab: TerminalTab): ProviderId | null {

@@ -32,13 +32,6 @@
   white-space: nowrap;
 }
 
-.toggle-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
-
 .field-prefix {
   flex: 0 0 140px;
 }
@@ -220,7 +213,7 @@
   margin-bottom: 8px;
 }
 
-.agent-login-row .cell-account {
+.agent-login-row .row-text {
   gap: 6px;
 }
 
@@ -237,7 +230,7 @@
   gap: 6px;
 }
 
-.language-server-row .cell-account {
+.language-server-row .row-text {
   gap: 6px;
 }
 
@@ -265,7 +258,7 @@
   padding: 0;
 }
 
-.language-server-toggle {
+.toggle-row.language-server-toggle {
   flex-shrink: 0;
   margin-left: 16px;
 }
@@ -339,7 +332,7 @@
   gap: 8px;
 }
 
-.provider-row-body {
+.row-text.provider-row-body {
   gap: 6px;
 }
 

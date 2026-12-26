@@ -2,9 +2,9 @@ import { buildAgentSuggestions, type AcpAgent } from '../../../../shared/acpRegi
 import { agentsWithoutMeter, PLAN_PROVIDERS } from '../../../../shared/planProviders'
 import { usageSupportFor } from '../../../../shared/usageSupport'
 import { useUsageStore } from '../../../state/usageStore'
-import { AgentIcon } from '../../../ui/AgentIcon'
-import { Chip } from '../../../ui/Chip'
-import { MoreDetails } from '../../../ui/MoreDetails'
+import { AgentIcon } from '../../../ui/organisms/AgentIcon'
+import { Chip } from '../../../ui/molecules/Chip'
+import { MoreDetails } from '../../../ui/molecules/MoreDetails'
 
 interface SupportRowProps {
   command: string

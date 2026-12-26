@@ -1,3 +1,5 @@
+import { LIST_BATCH_SIZE } from '../../ui/helpers/useListBatch'
+import { Switch } from '../../ui/atoms/Switch'
 import { Check, ListChecks, Minus, Play, Search, Trash2, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { accountNameToShow } from '../../../shared/accounts'
@@ -9,17 +11,17 @@ import { useAccountsStore } from '../../state/accountsStore'
 import { askToConfirm } from '../../state/confirmStore'
 import { useHistoryStore } from '../../state/historyStore'
 import { resumeSession } from '../../state/openTerminal'
-import { PanelHeader } from '../../ui/PanelHeader'
-import { ProviderMark } from '../../ui/ProviderMark'
-import { cn } from '../../ui/cn'
+import { PanelHeader } from '../../ui/molecules/PanelHeader'
+import { ProviderMark } from '../../ui/organisms/ProviderMark'
+import { cn } from '../../ui/helpers/cn'
 import { ContinueButton } from './ContinueButton'
 import { SessionTitle } from './SessionTitle'
 import './history.css'
 import './historyFilter.css'
-import { Button } from '../../ui/Button'
-import { Chip } from '../../ui/Chip'
-import { LoadingText } from '../../ui/LoadingText'
-import { ShowMoreRow } from '../../ui/ShowMoreRow'
+import { Button } from '../../ui/atoms/Button'
+import { Chip } from '../../ui/molecules/Chip'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
 
 const dayGroupOrder: DayGroup[] = ['Today', 'Yesterday', 'Earlier']
 
@@ -206,7 +208,7 @@ function TeamFilter({ hasTeamChats, isTeamOnly, onTeamOnlyChange }: TeamFilterPr
   return (
     <div className="history-filter">
       <label className="history-team-toggle" title="Show only conversations of wot team members">
-        <input type="checkbox" role="switch" checked={isTeamOnly} onChange={(event) => onTeamOnlyChange(event.target.checked)} />
+        <Switch isOn={isTeamOnly} onChange={onTeamOnlyChange} />
         Team only
       </label>
     </div>
@@ -360,7 +362,7 @@ export function HistoryPanel() {
             </section>
           )
         )}
-      {searchHits === null && hasLoaded && <ShowMoreRow hiddenCount={Math.max(totalSessions - sessions.length, 0)} onShowMore={() => void showMore()} />}
+      {searchHits === null && hasLoaded && <ShowMoreRow nextCount={LIST_BATCH_SIZE} hiddenCount={Math.max(totalSessions - sessions.length, 0)} onShowMore={() => void showMore()} />}
     </div>
   )
 }

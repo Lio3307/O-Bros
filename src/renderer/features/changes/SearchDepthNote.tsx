@@ -2,7 +2,7 @@ import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MAX_REPOSITORIES_FOUND } from '../../../shared/repositorySearch'
 import { useLayoutStore } from '../../state/layoutStore'
-import { Button } from '../../ui/Button'
+import { Button } from '../../ui/atoms/Button'
 import { pluralize } from '../../../shared/pluralize'
 
 function openRepositorySearchSetting(): void {

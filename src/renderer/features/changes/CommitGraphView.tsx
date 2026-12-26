@@ -5,15 +5,15 @@ import { useCommitGraphStore, canShowMoreGraphCommits } from '../../state/commit
 import { useCommitHistoryStore } from '../../state/commitHistoryStore'
 import { useChangesStore } from '../../state/changesStore'
 import { useGitRepositoryPath } from '../../state/gitRepositoryStore'
-import { Button } from '../../ui/Button'
-import { Combobox } from '../../ui/Combobox'
-import { useNow } from '../../ui/useNow'
+import { Button } from '../../ui/atoms/Button'
+import { Combobox } from '../../ui/molecules/Combobox'
+import { useNow } from '../../ui/helpers/useNow'
 import { buildCommitGraph, laneCount } from './commitGraph'
 import { refsKeyOf } from './refsKey'
 import { CommitFiles } from './CommitFiles'
 import { CommitGraphCell } from './CommitGraphCell'
 import { CommitRefs } from './CommitRefs'
-import { LoadingText } from '../../ui/LoadingText'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 
 const AGE_REFRESH_MS = 60_000
 const ROW_HEIGHT = 36

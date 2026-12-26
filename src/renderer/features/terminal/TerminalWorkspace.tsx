@@ -13,11 +13,11 @@ import { TabBar } from './TabBar'
 import { isShowingSplit, layoutOfSplit } from './workspaceSplit'
 import './terminal.css'
 import './workspaceSplit.css'
-import { Button } from '../../ui/Button'
-import { lazyComponent } from '../../ui/lazyComponent'
-import { LoadingText } from '../../ui/LoadingText'
+import { Button } from '../../ui/atoms/Button'
+import { lazyComponent } from '../../ui/helpers/lazyComponent'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 import { imageTypeOf } from '../../../shared/imageFiles'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 
 function FirstRunState() {
   const addRoot = useProjectsStore((state) => state.addRoot)

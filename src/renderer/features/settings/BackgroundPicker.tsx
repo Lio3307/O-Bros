@@ -5,7 +5,7 @@ import type { Appearance } from '../../../shared/appearance'
 import { useAppearanceStore } from '../../state/appearanceStore'
 import { useActiveColorTheme } from '../../state/colorThemeStore'
 import { appColorsOf } from '../../theme/themeDerivation'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 

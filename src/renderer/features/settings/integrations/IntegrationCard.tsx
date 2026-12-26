@@ -4,10 +4,10 @@ import type { IntegrationInfo, IntegrationState, IntegrationStatus } from '../..
 import { runInTerminal } from '../../../state/openTerminal'
 import { useProjectsStore } from '../../../state/projectsStore'
 import { toast } from '../../../state/toastStore'
-import { Button } from '../../../ui/Button'
-import { Chip } from '../../../ui/Chip'
-import { Spinner } from '../../../ui/Spinner'
-import { StatusDot, type StatusTone } from '../../../ui/StatusDot'
+import { Button } from '../../../ui/atoms/Button'
+import { Chip } from '../../../ui/molecules/Chip'
+import { Spinner } from '../../../ui/atoms/Spinner'
+import { StatusDot, type StatusTone } from '../../../ui/atoms/StatusDot'
 import { HostMark } from './HostMark'
 
 interface IntegrationCardProps {

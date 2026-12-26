@@ -3,8 +3,8 @@ import { useAgentCatalogStore } from '../../state/agentCatalogStore'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
 import type { TerminalPaneInfo } from '../../state/workspaceStore'
-import { AgentStatusIcon } from '../../ui/AgentStatusIcon'
-import { useAgentLabel } from '../../ui/useAgentLabel'
+import { AgentStatusIcon } from '../../ui/organisms/AgentStatusIcon'
+import { useAgentLabel } from '../../ui/organisms/useAgentLabel'
 
 export function PaneAgentStatus({ pane }: { pane: TerminalPaneInfo }) {
   const launchers = useAgentLaunchersStore((state) => state.launchers)

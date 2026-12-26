@@ -8,8 +8,8 @@ import {
   type ProviderProtocol
 } from '../../../../shared/customProviders'
 import { useCustomProvidersStore } from '../../../state/customProvidersStore'
-import { Button } from '../../../ui/Button'
-import { SegmentedControl } from '../../../ui/SegmentedControl'
+import { Button } from '../../../ui/atoms/Button'
+import { SegmentedControl } from '../../../ui/molecules/SegmentedControl'
 
 const PROTOCOL_OPTIONS: { value: ProviderProtocol; label: string }[] = [
   { value: 'anthropic', label: 'Anthropic-compatible' },

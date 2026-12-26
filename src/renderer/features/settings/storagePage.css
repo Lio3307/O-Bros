@@ -179,7 +179,7 @@
   border-radius: var(--radius);
 }
 
-.conversations-mode {
+.toggle-row.conversations-mode {
   flex-wrap: wrap;
 }
 

@@ -1,7 +1,7 @@
 import { Copy, ExternalLink, Pencil, SquareTerminal, Trash2 } from 'lucide-react'
 import { lastPathSegment } from '../../../shared/paths'
 import { useFileDialogStore } from '../../state/fileDialogStore'
-import type { PopupMenuItem } from '../../ui/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { copyPath, openFolderInTerminal, revealInFileExplorer } from '../files/fileActions'
 
 const ICON_SIZE = 14

@@ -1,8 +1,8 @@
 import { Palette } from 'lucide-react'
 import { useActiveColorTheme } from '../../state/colorThemeStore'
 import { useLayoutStore } from '../../state/layoutStore'
-import { Button } from '../../ui/Button'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 
 export function ColorThemeSetting() {
   const theme = useActiveColorTheme()

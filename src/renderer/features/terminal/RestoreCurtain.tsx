@@ -5,9 +5,9 @@ import { formatAge } from '../../../shared/time'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { launchWithChosenId } from '../../state/openTerminal'
 import { keepPlainTerminal, rememberConversation, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
-import { AgentIcon } from '../../ui/AgentIcon'
-import { Button } from '../../ui/Button'
-import { LoadingText } from '../../ui/LoadingText'
+import { AgentIcon } from '../../ui/organisms/AgentIcon'
+import { Button } from '../../ui/atoms/Button'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 import './restoreCurtain.css'
 
 const LEAVE_MS = 260

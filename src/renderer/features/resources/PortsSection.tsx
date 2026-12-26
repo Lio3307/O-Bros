@@ -1,8 +1,8 @@
 import { ExternalLink, Square } from 'lucide-react'
 import { terminalTitleOf, usePortsStore } from '../../state/portsStore'
 import { usePortPolling } from '../../state/usePortPolling'
-import { Button } from '../../ui/Button'
-import { LoadingText } from '../../ui/LoadingText'
+import { Button } from '../../ui/atoms/Button'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 
 export function PortsSection() {
   const ports = usePortsStore((state) => state.ports)

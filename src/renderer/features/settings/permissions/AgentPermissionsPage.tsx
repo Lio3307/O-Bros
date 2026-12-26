@@ -1,4 +1,4 @@
-import { SettingsPageLayout } from '../../../ui/SettingsPageLayout'
+import { SettingsPageLayout } from '../../../ui/molecules/SettingsPageLayout'
 import { AgentCommitSetting } from './AgentCommitSetting'
 import { AgentGitSetting } from './AgentGitSetting'
 import { AgentHostSetting } from './AgentHostSetting'

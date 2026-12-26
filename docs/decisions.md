@@ -260,7 +260,7 @@
 - Alternatives and sacrifice: Guessing which programs are agents by name was rejected as unreliable, so the user confirms by adding. Adding the icon package as a dependency was rejected; only 19 icons are embedded.
 - Residual risk/debt: Some names collide with other tools (goose is also a database migration tool, vibe and amp are generic). PATH comes from the app process, so a new install needs a restart. Logos are trademarks of their owners.
 - Mitigation and revisit trigger: Suggestions are only added when the user clicks Add. Revisit the logo set when new agents become common.
-- Recovery and ownership: src/main/services/agents/agentDetector.ts, src/shared/agentLaunchers.ts, src/renderer/ui/AgentIcon.tsx and agentMarks.ts, AgentsPage.tsx.
+- Recovery and ownership: src/main/services/agents/agentDetector.ts, src/shared/agentLaunchers.ts, src/renderer/ui/organisms/AgentIcon.tsx and agentMarks.ts, AgentsPage.tsx.
 - Implementation / validation / outcome: Written / unit tests and typecheck / not yet seen running.
 - Result acceptance: Pending user feedback.
 - Learning: Let the user confirm what is an agent; the app only needs to make every installed command findable.
@@ -407,7 +407,7 @@
 - Evidence: agentLogos.test.ts; every agent installed on this machine resolved to a logo (claude, codex, gemini, opencode, cline, kilo, cursor-agent, and droid through the registry); screenshots of Projects and Settings.
 - Alternatives and sacrifice: Fetching favicons from agent websites was rejected after testing: openai.com and chatgpt.com answer 403, others have no favicon at the usual path, and it would add requests to many websites. The ACP registry icons are single-colour by design.
 - Residual risk/debt: The logos are trademarks of their owners, used only to identify each tool. New agents need a file and an index line to get a colour logo.
-- Recovery and ownership: resources/agents/logos/*, src/main/services/agents/agentLogos.ts, src/renderer/ui/AgentIcon.tsx.
+- Recovery and ownership: resources/agents/logos/*, src/main/services/agents/agentLogos.ts, src/renderer/ui/organisms/AgentIcon.tsx.
 - Implementation / validation / outcome: Written / unit test, probe and screenshots / pending user feedback.
 - Result acceptance: Pending user feedback.
 - Learning: Do not reuse a class name for two different elements; the wrapper picked up the mask styles.
@@ -498,7 +498,7 @@
 - Alternatives and sacrifice: File system watchers would update instantly but hold handles and memory per folder, and a watched drive root such as C: is expensive; the earlier "no file watcher" choice for low memory stays. Polling means a change appears up to 4 seconds late. Rescanning repositories on a timer was rejected because a whole drive takes about 5 seconds per scan.
 - Residual risk/debt: Each refresh of the Git page runs git status and two git diff --numstat calls every 4 seconds while it is open; on a very large repository that is noticeable CPU. A diff whose file changed without changing its line counts is not reloaded until the selection changes.
 - Mitigation and revisit trigger: Revisit if users report CPU use on large repositories (make the interval adaptive or skip numstat when status is unchanged), or ask for History to update live.
-- Recovery and ownership: src/renderer/ui/useLiveRefresh.ts and its callers in ChangesPanel, FilesPanel and ProjectsPanel; src/renderer/features/changes/refsKey.ts; src/shared/repositorySearch.ts.
+- Recovery and ownership: src/renderer/ui/helpers/useLiveRefresh.ts and its callers in ChangesPanel, FilesPanel and ProjectsPanel; src/renderer/features/changes/refsKey.ts; src/shared/repositorySearch.ts.
 - Implementation / validation / outcome: Written / unit and e2e tests pass / not yet used day to day.
 - Result acceptance: Pending user feedback.
 - Learning: Polling only what is on screen, and skipping identical results, gives live panels at almost no cost.

@@ -3,9 +3,9 @@ import type { GitCommit } from '../../../shared/types'
 import { useChangesStore } from '../../state/changesStore'
 import { useCommitHistoryStore } from '../../state/commitHistoryStore'
 import { LineCounts } from './LineCounts'
-import { LoadingText } from '../../ui/LoadingText'
-import { ShowMoreRow } from '../../ui/ShowMoreRow'
-import { useListBatch } from '../../ui/useListBatch'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
+import { LIST_BATCH_SIZE, useListBatch } from '../../ui/helpers/useListBatch'
 
 export function CommitFiles({ commit }: { commit: GitCommit }) {
   const files = useCommitHistoryStore((state) => state.filesByHash[commit.hash])
@@ -44,7 +44,7 @@ export function CommitFiles({ commit }: { commit: GitCommit }) {
           </button>
         )
       })}
-      <ShowMoreRow hiddenCount={hiddenCount} onShowMore={showMore} />
+      <ShowMoreRow nextCount={LIST_BATCH_SIZE} hiddenCount={hiddenCount} onShowMore={showMore} />
     </div>
   )
 }

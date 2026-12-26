@@ -2,8 +2,8 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { isUsableLauncher } from '../../../../shared/agentLaunchers'
 import { useAgentLaunchersStore } from '../../../state/agentLaunchersStore'
-import { AgentStatusBadge } from '../../../ui/AgentStatusBadge'
-import { Button } from '../../../ui/Button'
+import { AgentStatusBadge } from '../../../ui/organisms/AgentStatusBadge'
+import { Button } from '../../../ui/atoms/Button'
 
 export function CustomAgentForm({ onDone }: { onDone: () => void }) {
   const add = useAgentLaunchersStore((state) => state.add)

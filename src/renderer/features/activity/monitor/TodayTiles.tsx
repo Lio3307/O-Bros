@@ -1,6 +1,6 @@
 import type { DaySummary } from '../../../../shared/activityStats'
 import { formatShortDuration } from '../../../../shared/time'
-import { StatTile } from '../../../ui/StatTile'
+import { StatTile } from '../../../ui/molecules/StatTile'
 
 export function TodayTiles({ summary }: { summary: DaySummary }) {
   return (

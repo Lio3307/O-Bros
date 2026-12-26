@@ -4,8 +4,8 @@ import { ENTRY_NAME_PROBLEM_TEXT, findEntryNameProblem } from '../../../shared/e
 import { lastPathSegment } from '../../../shared/paths'
 import { pluralize } from '../../../shared/pluralize'
 import { useFileDialogStore, type FileDialog } from '../../state/fileDialogStore'
-import { Button } from '../../ui/Button'
-import { Modal } from '../../ui/Modal'
+import { Button } from '../../ui/atoms/Button'
+import { Modal } from '../../ui/molecules/Modal'
 import { createEntry, deleteEntry, moveEntry, openTerminalCountInside, renameEntry } from './fileActions'
 import './fileDialogs.css'
 

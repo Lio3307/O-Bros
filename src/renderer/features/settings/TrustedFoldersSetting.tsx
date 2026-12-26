@@ -1,7 +1,8 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { useEffect, useState } from 'react'
 import { lastPathSegment } from '../../../shared/paths'
-import { Button } from '../../ui/Button'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 
 export function TrustedFoldersSetting() {
   const [folders, setFolders] = useState<string[]>([])
@@ -24,10 +25,9 @@ export function TrustedFoldersSetting() {
         {folders.length === 0 && <p className="panel-empty">No trusted folders yet.</p>}
         {folders.map((folder) => (
           <div key={folder} className="table-row">
-            <div className="cell cell-account">
-              <span className="account-label">{lastPathSegment(folder)}</span>
+            <RowText title={lastPathSegment(folder)}>
               <span className="muted">{folder}</span>
-            </div>
+            </RowText>
             <Button variant="remove" onClick={() => stopTrusting(folder)}>
               Stop trusting
             </Button>

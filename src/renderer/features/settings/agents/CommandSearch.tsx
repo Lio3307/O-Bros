@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAgentLaunchersStore } from '../../../state/agentLaunchersStore'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
 import { SuggestionRows } from './SuggestionRows'
 
 const MAX_SEARCH_RESULTS = 12

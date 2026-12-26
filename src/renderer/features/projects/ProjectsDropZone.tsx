@@ -1,7 +1,7 @@
 import { FolderPlus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useProjectsStore } from '../../state/projectsStore'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 import { useFileDropTarget } from '../files/useFileDropTarget'
 
 export function ProjectsDropZone({ className, children }: { className: string; children: ReactNode }) {

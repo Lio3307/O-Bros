@@ -5,9 +5,9 @@ import { useLayoutStore } from '../../state/layoutStore'
 import { useProjectsStore } from '../../state/projectsStore'
 import { useRecentFilesStore } from '../../state/recentFilesStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
-import { FileTypeIcon } from '../../ui/FileTypeIcon'
-import { useKeyboardList } from '../../ui/useKeyboardList'
-import { handlePickerKey } from './pickerKeys'
+import { FileTypeIcon } from '../../ui/organisms/FileTypeIcon'
+import { useKeyboardList } from '../../ui/helpers/useKeyboardList'
+import { handlePickerKey } from '../../ui/helpers/pickerKeys'
 import './quickOpen.css'
 
 const SEARCH_DEBOUNCE_MS = 120

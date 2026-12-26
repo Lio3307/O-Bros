@@ -15,7 +15,7 @@ import { lastPathSegment, parentPath } from '../../../shared/paths'
 import { useFileDialogStore } from '../../state/fileDialogStore'
 import { useFileTreeStore } from '../../state/fileTreeStore'
 import { openFileBeside } from '../../state/splitActions'
-import type { PopupMenuItem } from '../../ui/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { sendPathToTerminal } from '../terminal/sendToTerminal'
 import { copyPath, copyRelativePath, openFolderInTerminal, revealInFileExplorer } from './fileActions'
 

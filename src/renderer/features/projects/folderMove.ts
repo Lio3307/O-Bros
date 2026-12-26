@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from 'react'
 import { comparablePath, isPathInside, lastPathSegment, parentPath } from '../../../shared/paths'
 import { useFileDialogStore } from '../../state/fileDialogStore'
-import { showDragLabel } from '../../ui/dragLabel'
+import { showDragLabel } from '../../ui/helpers/dragLabel'
 
 const PROJECT_FOLDER_DRAG_TYPE = 'application/x-obros-project-folder'
 

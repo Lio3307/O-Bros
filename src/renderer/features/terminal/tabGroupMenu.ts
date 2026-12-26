@@ -3,7 +3,7 @@ import { requestCloseGroup } from '../../state/requestCloseTab'
 import { addToGroup, groupTerminals, pinTerminals, removeFromGroup, renameGroup, toggleGroupPinned, ungroup } from '../../state/tabGroupActions'
 import { terminalsToChange } from '../../state/tabSelectionStore'
 import { useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
-import type { PopupMenuItem } from '../../ui/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { groupOfTab, groupsInUse, type TabGroup } from './tabGroups'
 
 function pinItems(terminals: TerminalTab[], groups: TabGroup[]): PopupMenuItem[] {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { Button } from '../../ui/Button'
-import { LoadingText } from '../../ui/LoadingText'
+import { RowText } from '../../ui/molecules/RowText'
+import { Button } from '../../ui/atoms/Button'
+import { LoadingText } from '../../ui/molecules/LoadingText'
 
 interface CleanupRowProps {
   title: string
@@ -17,10 +18,9 @@ const MEASURING: ReactNode = <LoadingText text="Measuring" size={12} />
 export function CleanupRow({ title, description, amount, buttonLabel, effect, isDisabled, onClean }: CleanupRowProps) {
   return (
     <div className="table-row cleanup-row">
-      <div className="cell cell-account">
-        <span className="account-label">{title}</span>
+      <RowText title={title}>
         <span className="muted">{description}</span>
-      </div>
+      </RowText>
       <span className="cleanup-amount">{amount ?? MEASURING}</span>
       <Button variant="outline" title={`${buttonLabel}: ${effect}`} disabled={isDisabled} onClick={onClean}>
         {buttonLabel}

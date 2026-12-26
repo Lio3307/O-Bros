@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useChangesStore } from '../../state/changesStore'
-import { Button } from '../../ui/Button'
+import { Button } from '../../ui/atoms/Button'
 import { pluralize } from '../../../shared/pluralize'
 
 export function CommitBox({ repoPath, stagedCount }: { repoPath: string; stagedCount: number }) {

@@ -1,3 +1,4 @@
+import { RowText } from '../../ui/molecules/RowText'
 import { RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
@@ -20,9 +21,9 @@ import {
   type ShortcutProblem
 } from '../../../shared/shortcuts'
 import { isMacPlatform, useShortcutsStore } from '../../state/shortcutsStore'
-import { Button } from '../../ui/Button'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { Button } from '../../ui/atoms/Button'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import './settings.css'
 import './settingsControls.css'
 
@@ -103,10 +104,9 @@ function ShortcutRow({ title, description, shortcut, defaultShortcut, problemOf,
 
   return (
     <div className="table-row">
-      <div className="cell cell-account">
-        <span className="account-label">{title}</span>
+      <RowText title={title}>
         <span className="muted">{problem ?? description}</span>
-      </div>
+      </RowText>
       <Button
         variant="outline"
         className="shortcut-key"

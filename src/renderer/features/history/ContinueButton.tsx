@@ -1,7 +1,7 @@
 import { Forward } from 'lucide-react'
 import type { SessionSummary } from '../../../shared/types'
 import { useContinueDialogStore } from '../../state/continueDialogStore'
-import { Button } from '../../ui/Button'
+import { Button } from '../../ui/atoms/Button'
 
 const CONTINUE_LABEL = 'Continue in another agent'
 

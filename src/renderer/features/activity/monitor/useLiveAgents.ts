@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { LiveAgent } from '../../../../shared/activity'
 import { useResourcesStore } from '../../../state/resourcesStore'
-import { useLiveRefresh } from '../../../ui/useLiveRefresh'
+import { useLiveRefresh } from '../../../ui/helpers/useLiveRefresh'
 
 const LIVE_POLL_MS = 2000
 const RESOURCES_POLL_MS = 10_000

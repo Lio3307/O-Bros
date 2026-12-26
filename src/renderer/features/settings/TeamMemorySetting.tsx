@@ -1,7 +1,8 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { IDLE_STOP_CHOICES_MINUTES } from '../../../shared/teamPolicy'
 import { useTeamPolicyStore } from '../../state/teamPolicyStore'
-import { SegmentedControl } from '../../ui/SegmentedControl'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 
 const NEVER = 0
 
@@ -27,25 +28,11 @@ export function TeamMemorySetting() {
         value={policy.stopIdleAfterMinutes ?? NEVER}
         onChange={(minutes) => setPolicy({ stopIdleAfterMinutes: minutes === NEVER ? null : minutes })}
       />
-      <label className="toggle-row">
-        <input
-          type="checkbox" role="switch"
-          checked={policy.stopWhenSummonerCloses}
-          onChange={(event) => setPolicy({ stopWhenSummonerCloses: event.target.checked })}
-        />
-        <span>Stop members when the agent that summoned them closes</span>
-      </label>
-      <label className="toggle-row">
-        <input
-          type="checkbox" role="switch"
-          checked={policy.deleteChatWhenStopped}
-          onChange={(event) => setPolicy({ deleteChatWhenStopped: event.target.checked })}
-        />
-        <span>
-          Move a member's conversation to the Recycle Bin or Trash when it stops (Claude and Codex only). You can no longer
-          resume it. Your files are not touched.
-        </span>
-      </label>
+      <ToggleRow isOn={policy.stopWhenSummonerCloses} onChange={(isOn) => setPolicy({ stopWhenSummonerCloses: isOn })}>Stop members when the agent that summoned them closes</ToggleRow>
+      <ToggleRow isOn={policy.deleteChatWhenStopped} onChange={(isOn) => setPolicy({ deleteChatWhenStopped: isOn })}>
+        Move a member's conversation to the Recycle Bin or Trash when it stops (Claude and Codex only). You can no longer
+        resume it. Your files are not touched.
+      </ToggleRow>
     </SettingsSection>
   )
 }

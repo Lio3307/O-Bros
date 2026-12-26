@@ -1,11 +1,11 @@
 import { Search } from 'lucide-react'
 import { buildAgentSuggestions } from '../../../../shared/acpRegistry'
 import { useAgentLaunchersStore } from '../../../state/agentLaunchersStore'
-import { Button } from '../../../ui/Button'
-import { SettingsSection } from '../../../ui/SettingsSection'
+import { Button } from '../../../ui/atoms/Button'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
 import { SuggestionRows } from './SuggestionRows'
 import type { AgentCatalog } from './useAgentCatalog'
-import { LoadingText } from '../../../ui/LoadingText'
+import { LoadingText } from '../../../ui/molecules/LoadingText'
 import { pluralize } from '../../../../shared/pluralize'
 
 export function FoundAgents({ commands, registry, scan }: AgentCatalog) {

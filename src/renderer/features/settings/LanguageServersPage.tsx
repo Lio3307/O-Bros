@@ -1,3 +1,5 @@
+import { RowText } from '../../ui/molecules/RowText'
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { Square } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -9,13 +11,13 @@ import {
 import { lastPathSegment } from '../../../shared/paths'
 import { useLanguageServerStore } from '../../state/languageServerStore'
 import { useProjectsStore } from '../../state/projectsStore'
-import { Button } from '../../ui/Button'
-import { Chip } from '../../ui/Chip'
-import { LoadingText } from '../../ui/LoadingText'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
-import { StatusDot, type StatusTone } from '../../ui/StatusDot'
-import { useLiveRefresh } from '../../ui/useLiveRefresh'
+import { Button } from '../../ui/atoms/Button'
+import { Chip } from '../../ui/molecules/Chip'
+import { LoadingText } from '../../ui/molecules/LoadingText'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
+import { StatusDot, type StatusTone } from '../../ui/atoms/StatusDot'
+import { useLiveRefresh } from '../../ui/helpers/useLiveRefresh'
 import './settings.css'
 import './settingsControls.css'
 import { pluralize } from '../../../shared/pluralize'
@@ -57,7 +59,7 @@ function ServerRow({ server }: { server: LanguageServerStatus }) {
 
   return (
     <div className="table-row table-row-stacked language-server-row">
-      <div className="cell cell-account">
+      <RowText>
         <span className="language-server-title">
           <span className="account-label">{server.title}</span>
           <span className="status-label">
@@ -104,11 +106,8 @@ function ServerRow({ server }: { server: LanguageServerStatus }) {
             Use my own command…
           </button>
         )}
-      </div>
-      <label className="toggle-row language-server-toggle">
-        <input type="checkbox" role="switch" checked={choice.isEnabled} onChange={(event) => setEnabled(server.id, event.target.checked)} />
-        <span>Use</span>
-      </label>
+      </RowText>
+      <ToggleRow className="language-server-toggle" isOn={choice.isEnabled} onChange={(isOn) => setEnabled(server.id, isOn)}>Use</ToggleRow>
     </div>
   )
 }
@@ -131,12 +130,11 @@ function RunningServers() {
         <div className="table">
           {running.map((server) => (
             <div key={server.sessionId} className="table-row language-server-row">
-              <div className="cell cell-account">
-                <span className="account-label">{server.serverTitle}</span>
+              <RowText title={server.serverTitle}>
                 <span className="muted">
                   {lastPathSegment(server.rootPath)} · {pluralize(server.openFiles, 'open file', 'open files')}
                 </span>
-              </div>
+              </RowText>
               <Button variant="outline" className="hover-danger" onClick={() => void window.api.lsp.stop(server.sessionId)}>
                 <Square size={12} /> Stop
               </Button>

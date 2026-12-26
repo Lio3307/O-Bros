@@ -302,17 +302,29 @@ flowchart LR
 | `src/renderer/shell` | The frame: title bar, rail, side panel, main area, status bar. |
 | `src/renderer/features` | One folder per feature: `terminal`, `files`, `editor`, `changes`, `team`, `history`, `activity`, `commands`, `projects`, `settings`, `resources`, `problems`, `shutdown`. |
 | `src/renderer/state` | Zustand stores. A store holds data and actions; it has no markup. |
-| `src/renderer/ui` | Small shared components: buttons, dialogs, popup menus, toasts, cards, chips and badges (listed below). |
+| `src/renderer/ui` | Small shared components: buttons, dialogs, popup menus, toasts, cards, chips and badges, sorted into atoms, molecules and organisms (listed below). |
 | `src/renderer/styles` | Design tokens and base styles (black and white, no gradients, square corners). |
 | `src/renderer/theme` | Colour themes for the terminal and the editor (O-BROS, One Dark, Dracula, GitHub Dark, Monokai, Solarized Dark …). The rest of the interface keeps its own colours. |
 
 ### Shared components (`src/renderer/ui`)
 
-Use these before writing new markup, so every screen looks and behaves the same.
+Use these before writing new markup, so every screen looks and behaves the same. They are sorted by atomic design level:
+
+| Folder | What goes in | May import |
+|---|---|---|
+| `ui/atoms` | One element that uses no other component: `Button`, `Switch`, `Spinner`, `StatusDot`, `UsageBar`, `DisclosureChevron` | `ui/helpers` |
+| `ui/molecules` | Reusable building blocks with a layout or behaviour: `ToggleRow`, `RowText`, `Modal`, `Combobox`, `Notice`, `Card` … | atoms, helpers |
+| `ui/organisms` | Shared parts that know O-BROS: they read a store or hold app data such as agent names, state texts and file icons: `AgentIcon`, `FileTypeIcon`, `ToastHost` … | atoms, molecules, helpers, stores |
+| `ui/helpers` | Hooks and functions without markup: `cn`, `useKeyboardList`, `useListBatch` … | nothing from the app |
+| `features` | Screens and their own parts | everything above |
+
+**Atoms and molecules hold no app data.** Texts, options and values come in as props; only a neutral word such as "Search" may be a default, and the caller can replace it. `.oxlintrc.json` enforces the imports, so `npm run lint` fails when a low level imports a store or a feature. Keep a part in its feature until a second screen needs it.
 
 | Component | Use it for |
 |---|---|
 | `Button` | Every button. Variants: `outline`, `primary`, `icon`, `link`, `remove`, `plain`. Defaults to `type="button"`. Spam-safe: it ignores a second click within 350 ms, and when `onClick` returns a promise it is disabled until that promise settles, so return the promise from long actions (`onClick={() => save()}`, not `void save()`). |
+| `Switch`, `ToggleRow` | Every on/off setting. `ToggleRow` is the switch with its text; use `Switch` alone when the row has its own layout. |
+| `RowText` | The title and details of a row in a settings list. |
 | `Modal` | Every dialog: backdrop, title, content and action buttons. Pass `onEscape` to close it with the Escape key, and `onSubmit` to make it a form. |
 | `SettingsPageLayout` | The title, description and header buttons of a settings page. |
 | `SettingsSection` | A titled block inside a settings page, with an optional description and action. |

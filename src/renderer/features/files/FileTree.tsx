@@ -3,21 +3,21 @@ import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import type { DirectoryEntry } from '../../../shared/types'
 import { useFileDialogStore } from '../../state/fileDialogStore'
 import { useFileTreeStore } from '../../state/fileTreeStore'
-import { DisclosureChevron } from '../../ui/DisclosureChevron'
-import { FileTypeIcon, FolderTypeIcon } from '../../ui/FileTypeIcon'
-import { PopupMenu, type PopupMenuItem } from '../../ui/PopupMenu'
-import { ShowMoreRow } from '../../ui/ShowMoreRow'
-import { useListBatch } from '../../ui/useListBatch'
+import { DisclosureChevron } from '../../ui/atoms/DisclosureChevron'
+import { FileTypeIcon, FolderTypeIcon } from '../../ui/organisms/FileTypeIcon'
+import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
+import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
+import { LIST_BATCH_SIZE, useListBatch } from '../../ui/helpers/useListBatch'
 import { setDraggedPaths } from './dragData'
-import { cn } from '../../ui/cn'
+import { cn } from '../../ui/helpers/cn'
 import { draggedPathsFor, pathsBetween } from './pickRange'
 import { buildEntryMenuItems } from './fileTreeMenu'
 import { isSameData } from '../../../shared/sameData'
 import type { DeletedEntry } from '../../../shared/gitMarks'
 import { gitMarkKey, useGitMarksStore } from '../../state/gitMarksStore'
 import { GitFolderDot, GitLetter, gitKindClass } from './GitMark'
-import { showDragLabel } from '../../ui/dragLabel'
-import { Collapsible } from '../../ui/Collapsible'
+import { showDragLabel } from '../../ui/helpers/dragLabel'
+import { Collapsible } from '../../ui/molecules/Collapsible'
 
 const NO_DELETED: DeletedEntry[] = []
 
@@ -182,7 +182,7 @@ export function FileTree({ directoryPath, depth, selectedPath, onOpenFile }: Fil
       {shown.map((entry) => (
         <TreeEntry key={entry.path} entry={entry} depth={depth} selectedPath={selectedPath} onOpenFile={onOpenFile} />
       ))}
-      <ShowMoreRow hiddenCount={hiddenCount} onShowMore={showMore} indent={indent} />
+      <ShowMoreRow nextCount={LIST_BATCH_SIZE} hiddenCount={hiddenCount} onShowMore={showMore} indent={indent} />
       {deleted
         .filter((gone) => !entries.some((entry) => gitMarkKey(entry.path) === gitMarkKey(gone.path)))
         .map((gone) => (

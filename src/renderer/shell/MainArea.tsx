@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import { TerminalWorkspace } from '../features/terminal/TerminalWorkspace'
 import { useLayoutStore } from '../state/layoutStore'
-import { lazyComponent } from '../ui/lazyComponent'
-import { LoadingText } from '../ui/LoadingText'
+import { lazyComponent } from '../ui/helpers/lazyComponent'
+import { LoadingText } from '../ui/molecules/LoadingText'
 
 const SessionReplay = lazyComponent(() => import('../features/history/SessionReplay').then((module) => module.SessionReplay))
 const ChangesMain = lazyComponent(() => import('../features/changes/ChangesMain').then((module) => module.ChangesMain))

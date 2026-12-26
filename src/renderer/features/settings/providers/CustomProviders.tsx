@@ -1,3 +1,4 @@
+import { RowText } from '../../../ui/molecules/RowText'
 import { KeyRound, Pencil, PlugZap, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../../shared/friendlyError'
@@ -6,11 +7,11 @@ import { useAgentLaunchersStore } from '../../../state/agentLaunchersStore'
 import { askToConfirm } from '../../../state/confirmStore'
 import { useCustomProvidersStore } from '../../../state/customProvidersStore'
 import { toast } from '../../../state/toastStore'
-import { Button } from '../../../ui/Button'
-import { Chip } from '../../../ui/Chip'
-import { SettingsSection } from '../../../ui/SettingsSection'
-import { Spinner } from '../../../ui/Spinner'
-import { StatusDot } from '../../../ui/StatusDot'
+import { Button } from '../../../ui/atoms/Button'
+import { Chip } from '../../../ui/molecules/Chip'
+import { SettingsSection } from '../../../ui/molecules/SettingsSection'
+import { Spinner } from '../../../ui/atoms/Spinner'
+import { StatusDot } from '../../../ui/atoms/StatusDot'
 import { CustomProviderForm } from './CustomProviderForm'
 
 const PROTOCOL_LABELS: Record<CustomProvider['protocol'], string> = {
@@ -63,7 +64,7 @@ function ProviderRow({ provider, onEdit }: { provider: CustomProvider; onEdit: (
 
   return (
     <div className="table-row table-row-stacked">
-      <div className="cell cell-account provider-row-body">
+      <RowText className="provider-row-body">
         <span className="provider-row-title">
           <span className="account-label">{provider.name}</span>
           <Chip>{PROTOCOL_LABELS[provider.protocol]}</Chip>
@@ -93,7 +94,7 @@ function ProviderRow({ provider, onEdit }: { provider: CustomProvider; onEdit: (
             ? 'Not used yet. Pick it for an agent in Settings → Agents.'
             : `Used by ${usedBy.map((launcher) => launcher.name).join(', ')}`}
         </span>
-      </div>
+      </RowText>
       <div className="provider-row-actions">
         <Button variant="outline" disabled={isTesting} onClick={testConnection}>
           {isTesting ? <Spinner size={14} /> : <PlugZap size={14} />} Test connection

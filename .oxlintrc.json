@@ -1,0 +1,28 @@
+{
+  "overrides": [
+    {
+      "files": ["src/renderer/ui/atoms/**", "src/renderer/ui/helpers/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["**/state/*", "**/features/**", "**/shell/**", "**/molecules/*", "**/organisms/*"], "message": "Atoms and helpers get everything through props. See docs/ARCHITECTURE.md, Shared components." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/ui/molecules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["**/state/*", "**/features/**", "**/shell/**", "**/organisms/*"], "message": "Molecules get data through props. Put app data in ui/organisms or a feature." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/ui/organisms/**"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{ "group": ["**/features/**", "**/shell/**"], "message": "Shared components must not depend on one feature." }] }]
+      }
+    }
+  ]
+}

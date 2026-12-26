@@ -1,12 +1,13 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { useEffect, useState } from 'react'
 import { useEditorSettingsStore } from '../../state/editorSettingsStore'
-import { SettingsSection } from '../../ui/SettingsSection'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import {
   AUTO_SAVE_DELAY_PRESETS_MS,
   AUTO_SAVE_MAX_DELAY_MS,
   AUTO_SAVE_MIN_DELAY_MS
 } from '../editor/editorSettings'
-import { SegmentedControl } from '../../ui/SegmentedControl'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
 
 function describeDelay(delayMs: number): string {
   return delayMs >= 1000 && delayMs % 1000 === 0 ? `${delayMs / 1000} s` : `${delayMs} ms`
@@ -32,10 +33,7 @@ export function AutoSaveSetting() {
       title="Auto save"
       description="Saves after you stop typing, without formatting the file."
     >
-      <label className="toggle-row">
-        <input type="checkbox" role="switch" checked={isEnabled} onChange={(event) => setEnabled(event.target.checked)} />
-        <span>Save files automatically</span>
-      </label>
+      <ToggleRow isOn={isEnabled} onChange={setEnabled}>Save files automatically</ToggleRow>
 
       <div className={isEnabled ? 'auto-save-controls' : 'auto-save-controls auto-save-controls-off'}>
         <SegmentedControl

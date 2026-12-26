@@ -1,9 +1,10 @@
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { SCROLLBACK_CHOICES, useTerminalSettingsStore, type AfterRestart } from '../../state/terminalSettingsStore'
 import './settings.css'
 import './settingsControls.css'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
-import { SegmentedControl } from '../../ui/SegmentedControl'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
 import { ColorThemeSetting } from './ColorThemeSetting'
 
 const AFTER_RESTART_OPTIONS: { value: AfterRestart; label: string }[] = [
@@ -52,10 +53,7 @@ export function TerminalSettingsPage() {
         description="Cleaner lines and faster output. Uses about 40 MB for one terminal on screen."
         details="Only terminals on screen use it. When this is off, lines and block characters come from the font and can show small gaps."
       >
-        <label className="toggle-row">
-          <input type="checkbox" role="switch" checked={useGpuRendering} onChange={(event) => setUseGpuRendering(event.target.checked)} />
-          <span>Draw terminals with the graphics card</span>
-        </label>
+        <ToggleRow isOn={useGpuRendering} onChange={setUseGpuRendering}>Draw terminals with the graphics card</ToggleRow>
       </SettingsSection>
 
       <SettingsSection
@@ -72,14 +70,7 @@ export function TerminalSettingsPage() {
         description="Sent only while you are looking at something else."
         details="Agents notify once per message you send, and right away when they ask a question. Plain terminals never notify; a dot on the tab shows that a long command ended."
       >
-        <label className="toggle-row">
-          <input
-            type="checkbox" role="switch"
-            checked={notifyWhenFinished}
-            onChange={(event) => setNotifyWhenFinished(event.target.checked)}
-          />
-          <span>Notify me when an agent finishes or asks me a question while I am elsewhere</span>
-        </label>
+        <ToggleRow isOn={notifyWhenFinished} onChange={setNotifyWhenFinished}>Notify me when an agent finishes or asks me a question while I am elsewhere</ToggleRow>
       </SettingsSection>
     </SettingsPageLayout>
   )

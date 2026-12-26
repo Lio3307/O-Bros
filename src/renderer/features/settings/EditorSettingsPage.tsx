@@ -1,3 +1,6 @@
+import { Switch } from '../../ui/atoms/Switch'
+import { RowText } from '../../ui/molecules/RowText'
+import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { isLanguageEnabled, useEditorSettingsStore } from '../../state/editorSettingsStore'
 import { LINT_MODES, type LintMode } from '../editor/editorSettings'
 import { LANGUAGES, OTHER_LANGUAGE_NAMES, type LanguageId } from '../editor/languageRegistry'
@@ -6,9 +9,9 @@ import { ColorThemeSetting } from './ColorThemeSetting'
 import { TextCursorSetting } from './TextCursorSetting'
 import './settings.css'
 import './settingsControls.css'
-import { SettingsPageLayout } from '../../ui/SettingsPageLayout'
-import { SettingsSection } from '../../ui/SettingsSection'
-import { SegmentedControl } from '../../ui/SegmentedControl'
+import { SettingsPageLayout } from '../../ui/molecules/SettingsPageLayout'
+import { SettingsSection } from '../../ui/molecules/SettingsSection'
+import { SegmentedControl } from '../../ui/molecules/SegmentedControl'
 
 const OTHER_LANGUAGE_EXAMPLES = ['Vue', 'Shell', 'TOML', 'Dockerfile', 'Kotlin', 'Swift', 'Ruby', 'C#'].filter((name) =>
   OTHER_LANGUAGE_NAMES.includes(name)
@@ -27,11 +30,10 @@ function LanguageRow({ id, label, detail, tools }: LanguageRowProps) {
   const setLanguageEnabled = useEditorSettingsStore((state) => state.setLanguageEnabled)
   return (
     <label className="table-row toggle-row">
-      <input type="checkbox" role="switch" checked={isEnabled} onChange={(event) => setLanguageEnabled(id, event.target.checked)} />
-      <div className="cell cell-account">
-        <span className="account-label">{label}</span>
+      <Switch isOn={isEnabled} onChange={(isOn) => setLanguageEnabled(id, isOn)} />
+      <RowText title={label}>
         <span className="muted">{detail}</span>
-      </div>
+      </RowText>
       <span className="muted">{tools}</span>
     </label>
   )
@@ -62,10 +64,7 @@ export function EditorSettingsPage() {
         description="Edit with Vim keys. :w saves and :q closes the tab."
         details="Includes normal, insert and visual modes, motions, text objects, counts, registers, marks, macros and search. :wq and :x save and close, and :q! closes without saving. The current mode shows at the bottom of the editor."
       >
-        <label className="toggle-row">
-          <input type="checkbox" role="switch" checked={settings.vimMode} onChange={(event) => settings.setVimMode(event.target.checked)} />
-          <span>Use Vim keys in the editor</span>
-        </label>
+        <ToggleRow isOn={settings.vimMode} onChange={settings.setVimMode}>Use Vim keys in the editor</ToggleRow>
       </SettingsSection>
 
       <SettingsSection
@@ -84,14 +83,7 @@ export function EditorSettingsPage() {
         title="Formatter (oxfmt)"
         description="Format a file with Shift+Alt+F. Available for JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML."
       >
-        <label className="toggle-row">
-          <input
-            type="checkbox" role="switch"
-            checked={settings.formatOnSave}
-            onChange={(event) => settings.setFormatOnSave(event.target.checked)}
-          />
-          <span>Format when saving (Ctrl+S)</span>
-        </label>
+        <ToggleRow isOn={settings.formatOnSave} onChange={settings.setFormatOnSave}>Format when saving (Ctrl+S)</ToggleRow>
       </SettingsSection>
 
       <SettingsSection

@@ -2,9 +2,9 @@ import { isPlanProviderOnComputer, planProviderNote, PLAN_PROVIDERS, type PlanPr
 import type { PlanUsage } from '../../../../shared/planUsage'
 import { useInstalledCommandsStore } from '../../../state/installedCommandsStore'
 import { useUsageStore } from '../../../state/usageStore'
-import { AgentIcon } from '../../../ui/AgentIcon'
-import { UsageCell } from '../../../ui/UsageCell'
-import { useNow } from '../../../ui/useNow'
+import { AgentIcon } from '../../../ui/organisms/AgentIcon'
+import { UsageCell } from '../../../ui/organisms/UsageCell'
+import { useNow } from '../../../ui/helpers/useNow'
 
 const USAGE_TEXT_REFRESH_MS = 30_000
 const WINDOW_NAMES: Record<string, string> = { '5h': '5 hours', wk: 'Weekly', mo: 'Monthly' }

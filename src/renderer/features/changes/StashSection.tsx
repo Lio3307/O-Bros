@@ -4,8 +4,8 @@ import { formatAge } from '../../../shared/time'
 import { useChangesStore } from '../../state/changesStore'
 import { askToConfirm } from '../../state/confirmStore'
 import { useStashStore } from '../../state/stashStore'
-import { Button } from '../../ui/Button'
-import { useNow } from '../../ui/useNow'
+import { Button } from '../../ui/atoms/Button'
+import { useNow } from '../../ui/helpers/useNow'
 
 const AGE_REFRESH_MS = 60_000
 

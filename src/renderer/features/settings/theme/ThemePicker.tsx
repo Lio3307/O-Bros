@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { chosenThemeFor, useColorThemeStore } from '../../../state/colorThemeStore'
 import { COLOR_THEMES, type ColorTheme, type ColorThemeId } from '../../../theme/colorThemes'
 import { isDarkTheme } from '../../../theme/themeDerivation'
-import { cn } from '../../../ui/cn'
+import { cn } from '../../../ui/helpers/cn'
 
 const NORMAL_COLOR_COUNT = 8
 
