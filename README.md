@@ -40,7 +40,7 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 - **Git changes.** Stage, unstage, discard and commit, switch branches, fetch, and read diffs.
 - **Team of agents (wot).** Ask your agent to bring in another one by name ("ask gemini to review this"). It summons any agent CLI installed on your computer; members show under the terminal that summoned them in Projects, where you can watch and stop them.
 - **Session history and Resume.** Browse, search and resume your Claude, Codex, Gemini CLI, OpenCode, Kilo, Pi, omp and Freebuff conversations, with only the actions each agent supports (other agents keep their own history).
-- **Development helpers.** Run `package.json` scripts, see problems from the linter, see and stop listening ports, and get a notification when a long command finishes.
+- **Development helpers.** Run `package.json` scripts, see problems from the linter, see and stop listening ports, and see a dot on the tab when a long command finishes.
 - **Resource Manager.** See how much memory and CPU each terminal and the app use.
 - **Storage and memory.** One settings page that shows what is safe to clear (app cache, leftover temp files, terminal history, recent files) and clears it with a button.
 
@@ -48,7 +48,7 @@ o-bros puts real terminals, a code editor, git changes, session history and your
 
 **In short:** terminals, the team of agents (wot), the agent monitor and the working / done / asking signs work with **any** agent CLI. **History, Resume, Delete, Continue in another agent and the universal history copy** work only with the agents in the first table below. **Switching between several accounts** works only with **Claude Code and Codex**. **Plan usage limits** are shown for **Claude Code, Codex, Grok and ClinePass (Cline)**. Every other agent shows only which login it uses (Settings → Provider accounts).
 
-**Signs and notifications.** O-BROS reads the last lines of each agent's screen. The tab icon spins while the agent works, shows a check when it is done, and shows a **?** when it asks you something, such as approving a command or an edit. When you are not looking at that tab you also get a Windows notification (Settings → Terminal → Notify when finished). Plain commands that are not an agent notify too, when they ran for 8 seconds or more or ask a yes / no question.
+**Signs and notifications.** O-BROS reads the last lines of each agent's screen. The tab icon spins while the agent works, shows a check when it is done, and shows a **?** when it asks you something, such as approving a command or an edit. When you are not looking at that tab you also get a Windows notification (Settings → Terminal → Notify when finished). The notification says which agent, which terminal and which folder. Plain terminals never notify; their tab gets a dot when a command ran for 8 seconds or more or asks a yes / no question.
 
 | Agent | Approval questions it recognises |
 |---|---|

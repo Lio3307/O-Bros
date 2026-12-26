@@ -1,7 +1,6 @@
 import { terminalLabel } from '../../../shared/terminalNames'
 import { agentLabelOf } from '../../../shared/agentLaunchers'
 import { describePaneNotice, type PaneNotice } from '../../../shared/paneNoticeText'
-import { lastPathSegment } from '../../../shared/paths'
 import { useAgentCatalogStore } from '../../state/agentCatalogStore'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { useAttentionStore } from '../../state/attentionStore'
@@ -11,6 +10,7 @@ import { useWorkspaceStore, type TerminalPaneInfo, type TerminalTab } from '../.
 import { isAgentPane } from './agentStatusTracking'
 import { findTabOfPane, goToPane } from './goToPane'
 import { showGroupedNotice } from './noticeGrouping'
+import { panesNamedAfterTab } from './tabJoin'
 
 function isUserWatching(tab: TerminalTab): boolean {
   const isTabShown = useWorkspaceStore.getState().activeTabId === tab.id && useLayoutStore.getState().section === 'projects'
@@ -21,23 +21,16 @@ function agentLabelOfPane(pane: TerminalPaneInfo): string | null {
   return isAgentPane(pane.id) && pane.agentCommand !== null ? agentLabelOf(pane.agentCommand, useAgentLaunchersStore.getState().launchers, useAgentCatalogStore.getState().registry) : null
 }
 
-function describeForPane(tab: TerminalTab, paneId: string, notice: PaneNotice): { title: string; body: string } {
-  const pane = tab.panes[paneId]
-  const folderName = pane.cwd === null ? 'your home folder' : lastPathSegment(pane.cwd)
-  const hasOwnTitle = !tab.isTitleFromAgent && tab.title !== folderName && !tab.title.startsWith('Home')
-  const agentLabel = agentLabelOfPane(pane)
-  const hasLookalikeBeside = Object.values(tab.panes).some((other) => other.id !== paneId && agentLabelOfPane(other) === agentLabel)
-  return describePaneNotice(notice, { agentLabel, folderName, customTabTitle: hasOwnTitle ? tab.title : null, paneTitle: hasLookalikeBeside ? terminalLabel(pane.title) : null })
-}
-
 export function announceForPane(paneId: string, notice: PaneNotice): void {
   const tab = findTabOfPane(paneId)
   if (tab === null || isUserWatching(tab)) {
     return
   }
   useAttentionStore.getState().mark(tab.id)
-  if (useTerminalSettingsStore.getState().notifyWhenFinished) {
-    const { title, body } = describeForPane(tab, paneId, notice)
-    showGroupedNotice({ title, body, open: () => goToPane(paneId) })
+  const pane = panesNamedAfterTab(tab)[paneId]
+  const agentLabel = agentLabelOfPane(pane)
+  if (agentLabel !== null && useTerminalSettingsStore.getState().notifyWhenFinished) {
+    const text = describePaneNotice(notice, { agentLabel, terminalName: terminalLabel(pane.title), folder: pane.cwd })
+    showGroupedNotice({ ...text, open: () => goToPane(paneId) })
   }
 }

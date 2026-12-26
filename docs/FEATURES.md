@@ -14,7 +14,7 @@ A reference for everything o-bros does and where its settings live.
 | Drop a path | Drag a file or folder from the Files panel, or a file from your file manager, onto a terminal to paste its quoted path. |
 | Send path | Right-click an item in the file tree and choose **Send Path to Terminal**. |
 | Open file at line | `Ctrl+click` (`Cmd+click` on macOS) a reference such as `src/App.tsx:12:5`, `E:\repo\a.ts:7` or `src/a.ts(12,5)` to open that file at that line in the editor. Relative paths are resolved from the folder the terminal started in. A file that does not exist, or is outside your opened folders, shows a message instead. |
-| Finished notification | If a terminal prints for 8 seconds or more and then stays quiet for 4 seconds while you are in another tab or app, you get a notification and a dot on its tab. Turn it off in Settings → Terminal. |
+| Agent notification | When an agent finishes or asks you something while you are in another tab or app, you get a notification with the agent, the terminal name and the folder. Turn it off in Settings → Terminal. Plain terminals never notify; their tab gets a dot when a command that ran for 8 seconds or more ends. |
 | History size | How many lines each terminal keeps (1,000 to 10,000). A smaller number uses less memory. Settings → Terminal. |
 
 Terminals only start when their tab is first shown, and the GPU renderer is released for hidden terminals, so many open tabs stay cheap.
@@ -267,7 +267,7 @@ Short messages (toasts) appear bottom right, with an icon for success, warning o
 | Project folders | Add and remove folders |
 | Editor | Auto save and delay, linter mode, format on save, enabled languages |
 | Language servers | Which language server each language uses, turn one off, or your own command (not included in backups, because a command runs when you open a file) |
-| Terminal | History size, finished notification |
+| Terminal | History size, agent notifications |
 | Storage and memory | Clear app cache, leftover temporary files, terminal history, recent files, saved conversations |
 | Shortcuts | Change the keys that split, close and open terminals |
 | About and updates | Version, check for updates, download, releases page |

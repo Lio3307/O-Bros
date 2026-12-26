@@ -70,7 +70,7 @@ export function TerminalSettingsPage() {
       <SettingsSection
         title="Notifications"
         description="Sent only while you are looking at something else."
-        details="Agents notify once per message you send. Other commands notify when they end after 8 seconds or more. Questions notify right away."
+        details="Agents notify once per message you send, and right away when they ask a question. Plain terminals never notify; a dot on the tab shows that a long command ended."
       >
         <label className="toggle-row">
           <input
@@ -78,7 +78,7 @@ export function TerminalSettingsPage() {
             checked={notifyWhenFinished}
             onChange={(event) => setNotifyWhenFinished(event.target.checked)}
           />
-          <span>Notify me when an agent or command finishes or asks me a question while I am elsewhere</span>
+          <span>Notify me when an agent finishes or asks me a question while I am elsewhere</span>
         </label>
       </SettingsSection>
     </SettingsPageLayout>

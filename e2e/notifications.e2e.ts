@@ -57,7 +57,7 @@ test.afterEach(async () => {
   await app.close()
 })
 
-test('notifies for a command that ended, never for a running dev server or an unsent prompt', async () => {
+test('a plain terminal never notifies; its tab only gets a dot when a long command ended', async () => {
   test.setTimeout(120_000)
   const tabs = app.window.locator('.tab')
   await openPlainTerminal()
@@ -89,16 +89,18 @@ test('notifies for a command that ended, never for a running dev server or an un
   await app.window.keyboard.press('Enter')
   await app.window.waitForTimeout(500)
   await tabs.nth(1).click()
-  await expect.poll(notices, { timeout: 30_000 }).toHaveLength(1)
-  const [notice] = await notices()
-  expect(notice.title).toBe('Command finished')
-  expect(notice.body).toContain('In ')
+  await expect(tabs.nth(0).locator('.tab-attention-dot')).toBeVisible({ timeout: 30_000 })
+  expect(await notices()).toEqual([])
 })
 
-test('two panes that look alike: the notice names the pane, and clicking it goes to that pane', async () => {
+test('an agent notice says the terminal and folder, and clicking it goes to that pane', async () => {
   test.setTimeout(120_000)
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
+  await catchNotices()
+  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
   const tabs = app.window.locator('.tab')
-  await openPlainTerminal()
+  await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
+  await app.window.waitForTimeout(6000)
   await app.window.locator('button[title^="Split right"]').first().click()
   const panes = app.window.locator('.pane-frame')
   await expect(panes).toHaveCount(2)
@@ -114,7 +116,7 @@ test('two panes that look alike: the notice names the pane, and clicking it goes
 
   await expect.poll(notices, { timeout: 30_000 }).toHaveLength(1)
   const [notice] = await notices()
-  expect(notice.title).toBe(`Command finished: Terminal ${jobPaneTitle}`)
+  expect(notice).toEqual({ title: 'ShellAgent finished its reply', body: `${jobPaneTitle}\n${app.projectFolder}` })
 
   await app.window.evaluate(() => (window as unknown as { lastNotice: { onclick: () => void } }).lastNotice.onclick())
   const focusedPane = app.window.locator('.pane-frame-focused')

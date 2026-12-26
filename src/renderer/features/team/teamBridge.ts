@@ -1,3 +1,4 @@
+import { noticeText } from '../../../shared/paneNoticeText'
 import type { TeamMember, WotRendererRequest } from '../../../shared/types'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { useLayoutStore } from '../../state/layoutStore'
@@ -35,8 +36,7 @@ function isWatchingMember(member: TeamMember): boolean {
 
 function notifyWaiting(member: TeamMember): void {
   showGroupedNotice({
-    title: `Team member "${member.name}" is waiting`,
-    body: 'It is asking a question. Click to see it.',
+    ...noticeText(`${member.agentName} is asking you a question`, `Team member ${member.name}`, member.cwd),
     open: () => {
       window.focus()
       openTeamMember(member)

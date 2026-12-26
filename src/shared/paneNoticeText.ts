@@ -1,35 +1,41 @@
+import { lastPathSegment } from './paths'
 import { pluralize } from './pluralize'
 
 export type PaneNotice = 'finished' | 'asking'
 
 export interface PaneNoticeSource {
-  agentLabel: string | null
-  folderName: string
-  customTabTitle: string | null
-  paneTitle: string | null
+  agentLabel: string
+  terminalName: string
+  folder: string | null
 }
 
-export function describePaneNotice(notice: PaneNotice, source: PaneNoticeSource): { title: string; body: string } {
-  const { agentLabel, folderName, customTabTitle, paneTitle } = source
-  const tabPart = customTabTitle === null ? '' : `, tab "${customTabTitle}"`
-  const place = `In ${folderName}${tabPart}.`
-  const titleEnding = paneTitle === null ? '' : `: ${paneTitle}`
-  if (notice === 'asking') {
-    return {
-      title: `${agentLabel === null ? 'A command' : agentLabel} is asking you a question${titleEnding}`,
-      body: `${place} It needs your answer to go on.`
-    }
-  }
-  return agentLabel === null
-    ? { title: `Command finished${titleEnding}`, body: `${place} Click to see the result.` }
-    : { title: `${agentLabel} finished its reply${titleEnding}`, body: `${place} It is waiting for your next message.` }
+export interface NoticeText {
+  title: string
+  body: string
+  summary: string
+}
+
+const HOME_FOLDER = 'Home folder'
+
+const WHAT_HAPPENED: Record<PaneNotice, string> = {
+  finished: 'finished its reply',
+  asking: 'is asking you a question'
+}
+
+export function noticeText(title: string, name: string, folder: string | null): NoticeText {
+  const folderName = folder === null ? HOME_FOLDER : lastPathSegment(folder)
+  return { title, body: `${name}\n${folder ?? HOME_FOLDER}`, summary: `${title}: ${name} (${folderName})` }
+}
+
+export function describePaneNotice(notice: PaneNotice, { agentLabel, terminalName, folder }: PaneNoticeSource): NoticeText {
+  return noticeText(`${agentLabel} ${WHAT_HAPPENED[notice]}`, terminalName, folder)
 }
 
 const LISTED_NOTICES = 3
 
-export function describeNoticeGroup(titles: string[]): { title: string; body: string } {
-  const listed = titles.slice(0, LISTED_NOTICES)
-  const unlisted = titles.length - listed.length
+export function describeNoticeGroup(summaries: string[]): { title: string; body: string } {
+  const listed = summaries.slice(0, LISTED_NOTICES)
+  const unlisted = summaries.length - listed.length
   const lines = unlisted > 0 ? [...listed, `and ${unlisted} more`] : listed
-  return { title: `${pluralize(titles.length, 'more terminal needs', 'more terminals need')} you`, body: lines.join('\n') }
+  return { title: `${pluralize(summaries.length, 'more agent needs', 'more agents need')} you`, body: lines.join('\n') }
 }

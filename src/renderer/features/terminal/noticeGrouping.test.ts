@@ -10,7 +10,7 @@ class FakeNotification {
   }
 }
 
-const notice = (title: string) => ({ title, body: 'body', open: () => undefined })
+const notice = (title: string) => ({ title, body: 'body', summary: `${title}: api`, open: () => undefined })
 
 describe('grouped system notifications', () => {
   afterEach(() => {
@@ -24,12 +24,12 @@ describe('grouped system notifications', () => {
     vi.useFakeTimers()
     vi.stubGlobal('Notification', FakeNotification)
     showGroupedNotice(notice('Gemini finished its reply'))
-    showGroupedNotice(notice('Command finished'))
+    showGroupedNotice(notice('Claude finished its reply'))
     showGroupedNotice(notice('Codex is asking you a question'))
     expect(shown).toEqual(['Gemini finished its reply | body'])
 
     vi.advanceTimersByTime(4000)
-    expect(shown[1]).toBe('2 more terminals need you | Command finished\nCodex is asking you a question')
+    expect(shown[1]).toBe('2 more agents need you | Claude finished its reply: api\nCodex is asking you a question: api')
   })
 
   it('shows a lone notice after a quiet moment right away', () => {
