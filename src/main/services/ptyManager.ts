@@ -1,3 +1,4 @@
+import { addNewlyInstalledFoldersToPath } from './systemPath'
 import { spawn, type IPty } from '@lydell/node-pty'
 import type { WebContents } from 'electron'
 import { homedir } from 'node:os'
@@ -28,6 +29,7 @@ const INITIAL_COLUMNS = 80
 const INITIAL_ROWS = 24
 
 const runningTerminals = new Map<string, Pick<IPty, 'pid' | 'write' | 'resize' | 'kill'>>()
+const typedBeforeStart = new Map<string, string>()
 let isShuttingDown = false
 
 function defaultShell(): string {
@@ -88,10 +90,20 @@ function createBatchedSender(send: (chunk: string) => void) {
 }
 
 export async function createTerminal(owner: WebContents, request: PtyCreateRequest): Promise<void> {
+  typedBeforeStart.set(request.id, '')
+  try {
+    await startTerminal(owner, request)
+    writeToTerminal(request.id, typedBeforeStart.get(request.id) ?? '')
+  } finally {
+    typedBeforeStart.delete(request.id)
+  }
+}
+
+async function startTerminal(owner: WebContents, request: PtyCreateRequest): Promise<void> {
   if (request.cwd !== null && !(await isFolder(request.cwd))) {
     throw new Error(`The folder is not available: ${request.cwd}`)
   }
-  const providerVariables = request.startsAgent ? await customProviderEnvironment(request.provider) : {}
+  const [providerVariables] = await Promise.all([request.startsAgent ? customProviderEnvironment(request.provider) : {}, addNewlyInstalledFoldersToPath()])
   if (isShuttingDown) {
     return
   }
@@ -180,9 +192,12 @@ export function listRunningTerminals(): { id: string; pid: number }[] {
 
 export function writeToTerminal(id: string, data: string): void {
   const terminal = runningTerminals.get(id)
-  if (terminal !== undefined) {
+  const typedEarlier = typedBeforeStart.get(id)
+  if (terminal !== undefined && data !== '') {
     noteTerminalInput(id)
     terminal.write(data)
+  } else if (terminal === undefined && typedEarlier !== undefined) {
+    typedBeforeStart.set(id, typedEarlier + data)
   }
 }
 

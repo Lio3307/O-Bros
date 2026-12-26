@@ -95,13 +95,17 @@ function useFailedChecks(): FailedCheck[] {
   )
 }
 
+function describeFailedCheck(check: FailedCheck): string {
+  return `${check.name}: usage could not be read. ${check.errorMessage}`
+}
+
 function FailedUsage({ checks, onClick }: { checks: FailedCheck[]; onClick: () => void }) {
   return (
     <>
       <button
         type="button"
         className="status-usage"
-        title={[...checks.map((check) => `${check.name}: usage could not be read. ${check.errorMessage}`), 'Click for details'].join('\n')}
+        title={[...checks.map(describeFailedCheck), 'Click for details'].join('\n')}
         onClick={onClick}
       >
         {checks[0].mark(16)}
@@ -141,7 +145,7 @@ function UsageSummary({ onClick }: { onClick: () => void }) {
       <button
         type="button"
         className="status-usage"
-        title={[...sources.map(describeSource), 'Click for details'].join('\n')}
+        title={[...sources.map(describeSource), ...failedChecks.map(describeFailedCheck), 'Click for details'].join('\n')}
         onClick={onClick}
       >
         {lead.mark(16)}
@@ -150,10 +154,13 @@ function UsageSummary({ onClick }: { onClick: () => void }) {
           <span className="status-percent">{compact.percent}</span>
           <span className="status-window-reset">{compact.remaining}</span>
         </span>
-        {others.length > 0 && (
+        {others.length + failedChecks.length > 0 && (
           <span className="status-other-marks">
             {others.map((source) => (
               <Fragment key={source.key}>{source.mark(12)}</Fragment>
+            ))}
+            {failedChecks.map((check) => (
+              <Fragment key={check.key}>{check.mark(12)}—</Fragment>
             ))}
           </span>
         )}

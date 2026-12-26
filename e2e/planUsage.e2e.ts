@@ -1,5 +1,7 @@
 import { openSettings, reloadApp } from './appSetup'
 import { expect, test } from '@playwright/test'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 const GROK_TOKEN = 'fake-grok-token-123'
@@ -165,4 +167,26 @@ test('a failed usage check keeps a small meter in the status bar that says why',
   await expect(usageButton).toHaveAttribute('title', /Claude: usage could not be read\. The usage service is busy/)
   await usageButton.click()
   await expect(app.window.getByRole('dialog', { name: 'Usage' })).toContainText('Usage could not be read: The usage service is busy')
+})
+
+test('says when a Claude login ended instead of hiding the meter, alone and next to an agent that still has numbers', async () => {
+  test.setTimeout(90_000)
+  const now = Date.now()
+  app = await launchApp({
+    separateHome: true,
+    homeFiles: { '.claude/.credentials.json': JSON.stringify({ claudeAiOauth: { accessToken: '', refreshToken: '', expiresAt: 0 } }) }
+  })
+  const meter = app.window.locator('.status-usage[title*="Your Claude login ended"]')
+  await expect(meter).toContainText('Usage', { timeout: 15_000 })
+
+  const grokLogin = { 'https://auth.x.ai::client': { key: GROK_TOKEN, expires_at: new Date(now + 48 * HOUR_MS).toISOString() } }
+  await mkdir(join(app.homeFolder ?? '', '.grok'))
+  await writeFile(join(app.homeFolder ?? '', '.grok', 'auth.json'), JSON.stringify(grokLogin), 'utf8')
+  await answerUsageRequests({
+    grok: { config: { creditUsagePercent: 38, currentPeriod: { start: new Date(now - 72 * HOUR_MS).toISOString(), end: new Date(now + 96 * HOUR_MS).toISOString() } } },
+    cline: {}
+  })
+  await reloadApp(app)
+  await expect(meter).toContainText('38%', { timeout: 15_000 })
+  await expect(meter.locator('.status-other-marks')).toContainText('—')
 })

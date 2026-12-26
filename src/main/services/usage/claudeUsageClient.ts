@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import type { AccountUsage } from '../../../shared/types'
 import { readJsonIfExists } from '../fileSystem'
 import { parseClaudeUsage, type ClaudeUsagePayload } from './claudeUsageParser'
-import { fetchJson } from './providerRequest'
+import { fetchJson, UsageRequestError } from './providerRequest'
 
 const CLAUDE_USAGE_URL = 'https://api.anthropic.com/api/oauth/usage'
 const CLAUDE_OAUTH_BETA_HEADER = 'oauth-2025-04-20'
@@ -13,7 +13,12 @@ interface ClaudeCredentialsFile {
 
 export async function fetchClaudeUsage(configDir: string): Promise<AccountUsage> {
   const credentials = await readJsonIfExists<ClaudeCredentialsFile>(join(configDir, '.credentials.json'))
-  const accessToken = credentials?.claudeAiOauth?.accessToken
+  const login = credentials?.claudeAiOauth
+  const accessToken = login?.accessToken
+
+  if (login !== undefined && !accessToken) {
+    throw new UsageRequestError('Your Claude login ended. Run claude in a terminal and type /login to sign in again.')
+  }
 
   if (!accessToken) {
     return {
