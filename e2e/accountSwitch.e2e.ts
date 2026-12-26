@@ -1,3 +1,4 @@
+import { openPlainTerminal, openSettings, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -18,17 +19,16 @@ async function writeConversation(accountFolder: string, sessionId: string, text:
 }
 
 async function openAccounts(): Promise<void> {
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.getByRole('button', { name: 'Provider accounts' }).click()
+  await openSettings(app, 'Provider accounts')
 }
 
 function card(name: string) {
   return app.window.locator('.account-card', { hasText: name })
 }
 
-async function openPlainTerminal(): Promise<void> {
+async function openReadyTerminal(): Promise<void> {
   await app.window.getByTitle('Projects', { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await app.window.waitForTimeout(3000)
 }
 
@@ -43,7 +43,7 @@ test.beforeEach(async () => {
   await writeConversation('.claude-work', 'work-talk', 'Talk of the work account')
   await app.window.evaluate(() => localStorage.setItem('o-bros.agentsAfterRestart', 'plain'))
   await app.window.reload()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
 })
 
 test.afterEach(async () => {
@@ -55,7 +55,7 @@ test('the chosen account is used in plain terminals and kept after a restart, an
   await openAccounts()
   await card('.claude-work').getByRole('button', { name: 'Use' }).click()
   await expect(app.window.getByText('New terminals now use work.')).toBeVisible()
-  await openPlainTerminal()
+  await openReadyTerminal()
   await typeLine(app, 'claude first')
   expect(await lineOfRun('first')).toContain('.claude-work')
 
@@ -65,7 +65,7 @@ test('the chosen account is used in plain terminals and kept after a restart, an
   await expect(card('.claude-work')).toContainText('Active')
   await card('System default').getByRole('button', { name: 'Use' }).click()
 
-  await openPlainTerminal()
+  await openReadyTerminal()
   await typeLine(app, 'claude second')
   expect(await lineOfRun('second')).not.toContain('.claude-work')
 

@@ -1,5 +1,5 @@
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import { RowText } from '../../ui/molecules/RowText'
-import { useEffect, useState } from 'react'
 import type { AgentLogin, AgentLoginKind } from '../../../shared/agentLogins'
 import { useRefreshStore } from '../../state/refreshStore'
 import { AgentName } from '../../ui/organisms/AgentName'
@@ -50,19 +50,8 @@ function AgentLoginRow({ login }: { login: AgentLogin }) {
 }
 
 export function OtherAgentLogins() {
-  const [logins, setLogins] = useState<AgentLogin[] | null>(null)
   const lastRefreshedAt = useRefreshStore((state) => state.lastRefreshedAt)
-
-  useEffect(() => {
-    let isCurrent = true
-    window.api.accounts
-      .agentLogins()
-      .then((found) => isCurrent && setLogins(found))
-      .catch(() => isCurrent && setLogins([]))
-    return () => {
-      isCurrent = false
-    }
-  }, [lastRefreshedAt])
+  const [logins] = useLoaded(() => window.api.accounts.agentLogins(), [], [lastRefreshedAt])
 
   if (logins !== null && logins.length === 0) {
     return null

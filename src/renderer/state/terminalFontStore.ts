@@ -1,3 +1,4 @@
+import { clamp } from '../../shared/clamp'
 import { create } from 'zustand'
 import { readStored, writeStored } from './browserStorage'
 
@@ -14,7 +15,7 @@ interface TerminalFontState {
 }
 
 function clampFontSize(size: number): number {
-  return Math.min(Math.max(size, MIN_FONT_SIZE), MAX_FONT_SIZE)
+  return clamp(size, MIN_FONT_SIZE, MAX_FONT_SIZE)
 }
 
 function loadSavedFontSize(): number {

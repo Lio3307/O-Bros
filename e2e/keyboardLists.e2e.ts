@@ -1,3 +1,4 @@
+import { reloadApp } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
@@ -17,8 +18,7 @@ test.beforeEach(async () => {
     git('branch', `feature-${number}`)
     await writeFile(join(project, `file-${number}.txt`), 'x', 'utf8')
   }
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await app.window.getByTitle(project, { exact: true }).click()
 })
 

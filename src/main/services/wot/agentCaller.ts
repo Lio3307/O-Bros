@@ -1,3 +1,4 @@
+import { pathSegments, withoutExtension } from '../resources/programPath'
 import { collectProcessTree, readProcessTableNow, startedBefore, type ProcessEntry } from '../resources/processTable'
 import { terminalPidOf } from '../ptyManager'
 import { terminalFactsOf } from '../terminalFacts'
@@ -8,19 +9,12 @@ const MAX_ANCESTORS = 40
 const EXECUTABLE_TOKENS = 2
 const PROGRAM_SUFFIXES = ['', '-cli', '-code']
 const FILE_EXTENSIONS = ['.exe', '.cmd', '.bat', '.ps1', '.js', '.mjs', '.cjs']
-const SEGMENT_SEPARATORS = ['\\', '/']
 
-function withoutExtension(segment: string): string {
-  const extension = FILE_EXTENSIONS.find((candidate) => segment.endsWith(candidate))
-  return extension === undefined ? segment : segment.slice(0, segment.length - extension.length)
-}
-
-function pathSegments(text: string): string[] {
-  let segments = [text.toLowerCase().split('"').join('').split("'").join('')]
-  for (const separator of SEGMENT_SEPARATORS) {
-    segments = segments.flatMap((segment) => segment.split(separator))
-  }
-  return segments.map(withoutExtension).filter((segment) => segment !== '')
+function programWords(text: string): string[] {
+  const unquoted = text.toLowerCase().split('"').join('').split("'").join('')
+  return pathSegments(unquoted)
+    .map((segment) => withoutExtension(segment, FILE_EXTENSIONS))
+    .filter((segment) => segment !== '')
 }
 
 function leadingArguments(commandLine: string, count: number): string[] {
@@ -48,7 +42,7 @@ function leadingArguments(commandLine: string, count: number): string[] {
 }
 
 function executableParts(entry: ProcessEntry): string[] {
-  return [entry.name, ...leadingArguments(entry.commandLine, EXECUTABLE_TOKENS)].flatMap(pathSegments)
+  return [entry.name, ...leadingArguments(entry.commandLine, EXECUTABLE_TOKENS)].flatMap(programWords)
 }
 
 export function agentProgramOf(entry: ProcessEntry, programs: string[]): string | null {

@@ -1,7 +1,7 @@
 import { Switch } from '../../../ui/atoms/Switch'
 import { isPlanProviderOnComputer, PLAN_PROVIDERS, planUsageRowOf, type PlanProviderInfo, type PlanReadingFacts } from '../../../../shared/planProviders'
 import type { ProviderId } from '../../../../shared/types'
-import { selectActiveAccount, useAccountsStore } from '../../../state/accountsStore'
+import { useActiveUsage } from '../../../state/activeUsage'
 import { useInstalledCommandsStore } from '../../../state/installedCommandsStore'
 import { useUsageStore } from '../../../state/usageStore'
 import { useUsageVisibilityStore } from '../../../state/usageVisibilityStore'
@@ -19,8 +19,7 @@ const TONE_OF_STATE: Record<ReturnType<typeof planUsageRowOf>['state'], StatusTo
 }
 
 function useReadingOf(provider: PlanProviderInfo): PlanReadingFacts {
-  const account = useAccountsStore((state) => (provider.kind === 'account' ? selectActiveAccount(state, provider.id as ProviderId) : null))
-  const accountUsage = useUsageStore((state) => (account === null ? undefined : state.usageByAccountId[account.id]))
+  const accountUsage = useActiveUsage(provider.kind === 'account' ? (provider.id as ProviderId) : null)
   const plan = useUsageStore((state) => state.plans.find((candidate) => candidate.id === provider.id))
   if (provider.kind === 'plan') {
     return { hasNumbers: plan !== undefined && plan.windows.length > 0, errorMessage: plan?.errorMessage ?? null }

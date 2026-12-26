@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { hasConflictMarkers } from '../../shared/conflictMarkers'
 import type { GitOperation, GitOperationKind, GitResolveRequest } from '../../shared/types'
 import { assertInsideProjectRoots, isInsideDirectory } from '../pathGuard'
-import { pathExists } from './fileSystem'
+import { pathExists, readTextIfExists } from './fileSystem'
 import { runGit } from './gitRunner'
 
 const BRANCH_PREFIX = 'refs/heads/'
@@ -28,12 +27,8 @@ function runGitWithoutEditor(repoPath: string, args: string[]): Promise<string> 
   return runGit(repoPath, args, { env: { ...process.env, GIT_EDITOR: 'true' } })
 }
 
-async function readTextIfExists(path: string): Promise<string | null> {
-  try {
-    return (await readFile(path, 'utf8')).trim()
-  } catch {
-    return null
-  }
+async function readTrimmedText(path: string): Promise<string | null> {
+  return (await readTextIfExists(path).catch(() => null))?.trim() ?? null
 }
 
 async function commitSubject(repoPath: string, ref: string): Promise<string | null> {
@@ -54,7 +49,7 @@ async function branchNameOf(repoPath: string, ref: string): Promise<string | nul
 
 async function rebasedBranch(gitDir: string): Promise<string | null> {
   for (const folder of ['rebase-merge', 'rebase-apply']) {
-    const headName = await readTextIfExists(join(gitDir, folder, 'head-name'))
+    const headName = await readTrimmedText(join(gitDir, folder, 'head-name'))
     if (headName !== null) {
       return headName.startsWith(BRANCH_PREFIX) ? headName.slice(BRANCH_PREFIX.length) : headName
     }
@@ -94,7 +89,7 @@ export async function resolveConflict(request: GitResolveRequest): Promise<void>
     throw new Error(`Path is outside the opened project folders: ${request.filePath}`)
   }
   if (request.side === null) {
-    const content = await readTextIfExists(fullPath)
+    const content = await readTrimmedText(fullPath)
     if (content !== null && hasConflictMarkers(content)) {
       throw new Error(`${request.filePath} still has conflict markers (<<<<<<< and >>>>>>>). Edit them out first.`)
     }

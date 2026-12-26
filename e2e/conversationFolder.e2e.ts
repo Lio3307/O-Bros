@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -25,8 +25,7 @@ test('moves an agent conversation folder to a chosen folder and back', async () 
     const chosenFolder = join(home, '..', 'other-drive', 'chat-history')
     await chooseInDialog(app, chosenFolder)
 
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+    await openSettings(app, 'Storage and memory')
     const clineRow = app.window.locator('.conversation-row', { hasText: 'Cline' })
     const openCodeRow = app.window.locator('.conversation-row', { hasText: 'OpenCode' })
     await clineRow.locator('.conversation-row-head').click({ timeout: 20_000 })

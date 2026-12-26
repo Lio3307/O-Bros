@@ -1,5 +1,6 @@
+import { openTerminalIn, reloadApp } from './appSetup'
+import { git } from './gitHelper'
 import { expect, test } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
@@ -11,10 +12,6 @@ let app: RunningApp
 test.afterEach(async () => {
   await app.close()
 })
-
-function git(cwd: string, ...args: string[]): void {
-  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'init.defaultBranch=main', ...args], { cwd })
-}
 
 test('the Files panel says whether the folder is in git and marks new, changed and deleted files', async () => {
   app = await launchApp()
@@ -34,8 +31,7 @@ test('the Files panel says whether the folder is in git and marks new, changed a
   await writeFile(join(repo, 'staged.ts'), 'export const staged = 1\n', 'utf8')
   git(repo, 'add', 'staged.ts')
 
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await app.window.getByTitle(repo, { exact: true }).click()
   await app.window.getByTitle('Toggle files panel').click()
   const panel = app.window.locator('.files-panel')
@@ -74,11 +70,9 @@ test('the Files panel shows the folder of the terminal in use, not only the proj
   const subfolder = join(app.projectFolder, 'app')
   await mkdir(subfolder)
   await writeFile(join(subfolder, 'inside.txt'), 'inside\n', 'utf8')
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
 
-  await app.window.getByTitle(subfolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app, subfolder)
   await app.window.getByTitle('Toggle files panel').click()
   const panel = app.window.locator('.files-panel')
   await expect(panel.locator('.panel-title')).toHaveText('app')
@@ -88,7 +82,6 @@ test('the Files panel shows the folder of the terminal in use, not only the proj
   await expect(app.window.locator('.tab', { hasText: 'inside.txt' })).toHaveClass(/tab-active/)
   await expect(panel.locator('.panel-title')).toHaveText('app')
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await expect(panel.locator('.panel-title')).toHaveText('sample-project')
 })

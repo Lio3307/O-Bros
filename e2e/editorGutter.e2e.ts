@@ -1,3 +1,4 @@
+import { quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -16,11 +17,8 @@ test.afterEach(async () => {
 test('line numbers stay readable when long lines scroll sideways, and fold arrows show on hover', async () => {
   app = await launchApp()
   await writeFile(join(app.projectFolder, 'bun.lock'), LOCK, 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('bun.lock')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'bun.lock')
   await expect(app.window.locator('.cm-content')).toContainText('lockfileVersion')
 
   await app.window.locator('.cm-scroller').evaluate((scroller) => {
@@ -57,11 +55,8 @@ test('the problem list of a line with many problems fits on screen, scrolls, and
   app = await launchApp()
   const manyUnused = Array.from({ length: 40 }, (_, index) => `function f${index}(e){}`).join(';')
   await writeFile(join(app.projectFolder, 'bundle.js'), `(function(){${manyUnused}})()\n`, 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('bundle.js')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'bundle.js')
   const marker = app.window.locator('.cm-lint-marker').first()
   await marker.waitFor({ state: 'visible', timeout: 30_000 })
 

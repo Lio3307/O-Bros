@@ -1,7 +1,8 @@
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import { RowText } from '../../ui/molecules/RowText'
 import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { Square } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   choiceFor,
   type LanguageServerSource,
@@ -149,19 +150,8 @@ function RunningServers() {
 export function LanguageServersPage() {
   const choices = useLanguageServerStore((state) => state.choices)
   const activeProjectPath = useProjectsStore((state) => state.activeProjectPath)
-  const [servers, setServers] = useState<LanguageServerStatus[] | null>(null)
   const [lookCount, setLookCount] = useState(0)
-
-  useEffect(() => {
-    let isCurrent = true
-    window.api.lsp
-      .statuses(activeProjectPath, choices)
-      .then((found) => isCurrent && setServers(found))
-      .catch(() => isCurrent && setServers([]))
-    return () => {
-      isCurrent = false
-    }
-  }, [activeProjectPath, choices, lookCount])
+  const [servers] = useLoaded(() => window.api.lsp.statuses(activeProjectPath, choices), [], [activeProjectPath, choices, lookCount])
 
   const installed = servers?.filter((server) => server.source !== null) ?? []
   const missing = servers?.filter((server) => server.source === null) ?? []

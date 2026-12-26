@@ -1,3 +1,4 @@
+import { quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -13,11 +14,8 @@ test.afterEach(async () => {
 
 async function openSample(): Promise<void> {
   await writeFile(join(app.projectFolder, 'sample.js'), SOURCE, 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('sample.js')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'sample.js')
   await expect(app.window.locator('.cm-content')).toContainText('console.log')
   await app.window.locator('.cm-content').click()
   await app.window.keyboard.press('ControlOrMeta+Home')

@@ -1,3 +1,5 @@
+import { isPlainLetterOrDigit } from './characters'
+import { includesAny, normalizedText } from './textMatch'
 import { shortAgentName } from './agentLaunchers'
 
 const MIN_WORD_LENGTH = 4
@@ -33,19 +35,11 @@ export interface CommitTrace {
   reasons: string[]
 }
 
-function normalize(text: string): string {
-  return text.trim().toLowerCase()
-}
-
-function isWordCharacter(character: string): boolean {
-  return (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')
-}
-
 function wordsOf(text: string): string[] {
   const words: string[] = []
   let current = ''
   for (const character of text.toLowerCase()) {
-    if (isWordCharacter(character)) {
+    if (isPlainLetterOrDigit(character)) {
       current += character
       continue
     }
@@ -58,7 +52,7 @@ function wordsOf(text: string): string[] {
 }
 
 export function agentHintsFrom(agentNames: string[]): AgentHints {
-  const names = agentNames.flatMap((name) => [normalize(name), normalize(shortAgentName(name))]).filter((name) => name !== '')
+  const names = agentNames.flatMap((name) => [normalizedText(name), normalizedText(shortAgentName(name))]).filter((name) => name !== '')
   const words = agentNames
     .flatMap(wordsOf)
     .filter((word) => word.length >= MIN_WORD_LENGTH && !GENERIC_WORDS.includes(word))
@@ -69,13 +63,8 @@ export function mentionsAgent(text: string, hints: AgentHints): boolean {
   return wordsOf(text).some((word) => hints.words.includes(word))
 }
 
-function isAgentEmail(email: string): boolean {
-  const lowered = email.toLowerCase()
-  return AGENT_EMAIL_MARKS.some((mark) => lowered.includes(mark))
-}
-
 function isAgentPerson(name: string, email: string, hints: AgentHints): boolean {
-  return isAgentEmail(email) || hints.names.includes(normalize(name))
+  return includesAny(email, AGENT_EMAIL_MARKS) || hints.names.includes(normalizedText(name))
 }
 
 function personOf(text: string): { name: string; email: string } {

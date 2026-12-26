@@ -38,7 +38,7 @@ function unquote(text: string): string {
   return text
 }
 
-function withoutComment(text: string): string {
+function indexOutsideQuotes(text: string, isMatch: (character: string, index: number) => boolean): number {
   let openQuote: string | null = null
   for (let index = 0; index < text.length; index += 1) {
     const character = text.charAt(index)
@@ -46,27 +46,25 @@ function withoutComment(text: string): string {
       openQuote = character === openQuote ? null : openQuote
     } else if (QUOTES.includes(character)) {
       openQuote = character
-    } else if (character === '#' && (index === 0 || text.charAt(index - 1) === ' ')) {
-      const rest = text.slice(index).split(' ')[0]
-      return normalizeHexColor(rest) !== null && text.slice(0, index).trim() === '' ? rest : text.slice(0, index)
-    }
-  }
-  return text
-}
-
-function keySeparatorIndex(text: string): number {
-  let openQuote: string | null = null
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text.charAt(index)
-    if (openQuote !== null) {
-      openQuote = character === openQuote ? null : openQuote
-    } else if (QUOTES.includes(character)) {
-      openQuote = character
-    } else if (character === ':' && (index === text.length - 1 || text.charAt(index + 1) === ' ')) {
+    } else if (isMatch(character, index)) {
       return index
     }
   }
   return -1
+}
+
+function withoutComment(text: string): string {
+  const commentAt = indexOutsideQuotes(text, (character, index) => character === '#' && (index === 0 || text.charAt(index - 1) === ' '))
+  if (commentAt === -1) {
+    return text
+  }
+  const before = text.slice(0, commentAt)
+  const rest = text.slice(commentAt).split(' ')[0]
+  return normalizeHexColor(rest) !== null && before.trim() === '' ? rest : before
+}
+
+function keySeparatorIndex(text: string): number {
+  return indexOutsideQuotes(text, (character, index) => character === ':' && (index === text.length - 1 || text.charAt(index + 1) === ' '))
 }
 
 function yamlLineOf(rawLine: string): YamlLine | null {

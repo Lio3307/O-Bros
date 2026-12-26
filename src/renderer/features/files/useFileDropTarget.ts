@@ -1,3 +1,4 @@
+import { hasLeftElement } from '../../ui/helpers/dragLeave'
 import { useState, type DragEvent } from 'react'
 import { acceptsDroppedPaths, droppedPaths } from './dragData'
 
@@ -20,8 +21,7 @@ export function useFileDropTarget(onDropPaths: (paths: string[]) => void): { isD
   }
 
   function onDragLeave(event: DragEvent): void {
-    const isStillInside = event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
-    if (!isStillInside) {
+    if (hasLeftElement(event)) {
       setIsDropTarget(false)
     }
   }

@@ -1,3 +1,4 @@
+import { openSettings, selectProject, showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
@@ -25,18 +26,7 @@ test.beforeEach(async () => {
   await new Promise<void>((resolve) => providerServer.listen(0, '127.0.0.1', resolve))
   providerUrl = `http://127.0.0.1:${(providerServer.address() as AddressInfo).port}`
   app = await launchApp()
-  await app.window.evaluate(
-    ({ launchers, shown }) => {
-      localStorage.setItem('o-bros.agentLaunchers', launchers)
-      localStorage.setItem('o-bros.shownAgents', shown)
-    },
-    {
-      launchers: JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]),
-      shown: JSON.stringify(['shell-agent'])
-    }
-  )
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
 })
 
 test.afterEach(async () => {
@@ -53,8 +43,7 @@ function printVariablesCommand(): string {
 
 test('starts an agent with a custom provider whose key is stored encrypted and never exported', async () => {
   test.setTimeout(120_000)
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Provider accounts' }).click()
+  await openSettings(app, 'Provider accounts')
   await app.window.getByRole('button', { name: 'Add provider' }).click()
   await app.window.getByPlaceholder('My proxy').fill('Team proxy')
   await app.window.getByPlaceholder('https://api.example.com/anthropic').fill(providerUrl)
@@ -86,7 +75,7 @@ test('starts an agent with a custom provider whose key is stored encrypted and n
   await expect(app.window.locator('.launcher-provider')).toHaveText('Team proxy')
 
   await app.window.getByTitle('Projects', { exact: true }).click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent' }).click()
   const input = app.window.locator('.workspace .xterm-helper-textarea').first()
   await input.waitFor({ state: 'attached' })

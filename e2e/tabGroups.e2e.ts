@@ -1,3 +1,4 @@
+import { openPlainTerminal, saveShot, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -7,10 +8,10 @@ let app: RunningApp
 
 test.beforeEach(async () => {
   app = await launchApp()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   for (let count = 1; count <= 4; count += 1) {
     await expect(async () => {
-      await app.window.getByTitle('Plain terminal in the selected folder').click()
+      await openPlainTerminal(app)
       await expect(app.window.locator('.tab')).toHaveCount(count, { timeout: 1000 })
     }).toPass({ timeout: 15_000 })
   }
@@ -36,18 +37,12 @@ async function choose(label: string): Promise<void> {
   await app.window.locator('.popup-menu-item', { hasText: label }).click()
 }
 
-async function shot(name: string): Promise<void> {
-  if (SHOTS !== undefined) {
-    await app.window.screenshot({ path: `${SHOTS}/${name}.png` })
-  }
-}
-
 async function groupSecondAndFourth(): Promise<void> {
   await tab('2').click({ modifiers: ['ControlOrMeta'] })
   await expect(app.window.locator('.tab-selected')).toHaveCount(2)
-  await shot('selected')
+  await saveShot(app, SHOTS, 'selected')
   await tab('2').click({ button: 'right' })
-  await shot('menu')
+  await saveShot(app, SHOTS, 'menu')
   await choose('Group 2 terminals…')
   await app.window.getByPlaceholder('Group name').fill('Backend')
   await app.window.keyboard.press('Enter')
@@ -63,13 +58,13 @@ test('selected terminals become a group that collapses, pins, and comes back aft
   await groupHeader().click({ button: 'right' })
   await choose('Pin group')
   await expect(titles()).toHaveText(['2', '4', '1', '3'])
-  await shot('group')
+  await saveShot(app, SHOTS, 'group')
 
   await tab('3').click()
   await groupHeader().click()
   await expect(titles()).toHaveText(['1', '3'])
   await expect(groupHeader()).toContainText('2')
-  await shot('collapsed')
+  await saveShot(app, SHOTS, 'collapsed')
 
   await expect.poll(() => app.window.evaluate(() => localStorage.getItem('o-bros.session') ?? '')).toContain('"isCollapsed":true')
   await app.window.reload()

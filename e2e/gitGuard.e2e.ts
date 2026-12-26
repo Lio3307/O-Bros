@@ -1,3 +1,4 @@
+import { openPlainTerminal, openTerminalIn, reloadApp, selectProject, showShellAgent } from './appSetup'
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { existsSync } from 'node:fs'
@@ -16,36 +17,30 @@ const IDENTITY = '-c user.email=e2e@example.com -c user.name=e2e'
 
 test.beforeEach(async () => {
   app = await launchApp()
-  await app.window.evaluate(
-    ({ launchers, shown, identity }) => {
-      localStorage.setItem('o-bros.agentLaunchers', launchers)
-      localStorage.setItem('o-bros.shownAgents', shown)
-      localStorage.setItem('o-bros.agentCommitIdentity', identity)
-      localStorage.setItem('o-bros.agentGitPolicy', 'ask')
-    },
-    {
-      launchers: JSON.stringify([{ id: 'shell-agent', name: 'ShellAgent', command: SHELL_AGENT_COMMAND }]),
-      shown: JSON.stringify(['shell-agent']),
-      identity: JSON.stringify({ name: 'Project Owner', email: 'owner@example.com' })
-    }
-  )
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await app.window.evaluate((identity) => {
+    localStorage.setItem('o-bros.agentCommitIdentity', identity)
+    localStorage.setItem('o-bros.agentGitPolicy', 'ask')
+  }, JSON.stringify({ name: 'Project Owner', email: 'owner@example.com' }))
+  await showShellAgent(app, SHELL_AGENT_COMMAND)
 })
 
 test.afterEach(async () => {
   await app.close()
 })
 
-test('asks the user before an agent commits, and blocks it when refused', async () => {
-  test.setTimeout(120_000)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+async function startAgentInNewRepository(): Promise<void> {
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent' }).click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
 
   await typeInTerminal(app, savedOutput('git init -q', 'init-proof.txt'))
   await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
+}
+
+test('asks the user before an agent commits, and blocks it when refused', async () => {
+  test.setTimeout(120_000)
+  await startAgentInNewRepository()
 
   await typeInTerminal(app, savedOutput(`git ${IDENTITY} commit --allow-empty -m first-commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"`, 'first-proof.txt'))
   await expect(app.window.getByText('Allow it to commit?')).toBeVisible({ timeout: 30_000 })
@@ -73,15 +68,8 @@ test('asks the user before an agent commits, and blocks it when refused', async 
 test('asks for the commit name and email the first time an agent commits', async () => {
   test.setTimeout(120_000)
   await app.window.evaluate(() => localStorage.removeItem('o-bros.agentCommitIdentity'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByRole('button', { name: 'ShellAgent' }).click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
-  await app.window.waitForTimeout(SHELL_AGENT_START_MS)
-
-  await typeInTerminal(app, savedOutput('git init -q', 'init-proof.txt'))
-  await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)
+  await reloadApp(app)
+  await startAgentInNewRepository()
   await typeInTerminal(app, savedOutput('git commit --allow-empty -m asked-identity', 'commit-proof.txt'))
 
   await app.window.getByRole('button', { name: 'Allow' }).click()
@@ -98,9 +86,8 @@ test('asks for the commit name and email the first time an agent commits', async
 test('refuses agent commits, branches and worktrees by default without asking', async () => {
   test.setTimeout(120_000)
   await app.window.evaluate(() => localStorage.removeItem('o-bros.agentGitPolicy'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await reloadApp(app)
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent' }).click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
@@ -133,7 +120,7 @@ test('refuses agent commits, branches and worktrees by default without asking', 
   }
   await expect(app.window.getByText('Allow it to commit?')).toHaveCount(0)
 
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
   const plainTerminal = app.window.locator('.workspace .xterm-helper-textarea').last()
   await plainTerminal.focus()
@@ -149,16 +136,13 @@ test('stops an agent in Git Bash when more commands follow, and its other ways t
   test.skip(!isWindows || !existsSync(GIT_BASH), 'needs Git Bash on Windows')
   test.setTimeout(120_000)
   await app.window.evaluate(() => localStorage.removeItem('o-bros.agentGitPolicy'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   const runInGitBash = `const result = require('child_process').spawnSync(${JSON.stringify(GIT_BASH)}, ['-c', process.argv[2]], { encoding: 'utf8' }); console.log(result.stdout + result.stderr)`
   for (const folder of ['claude-code', 'plain-tool']) {
     await mkdir(join(app.projectFolder, 'tools', folder), { recursive: true })
     await writeFile(join(app.projectFolder, 'tools', folder, 'cli.js'), runInGitBash, 'utf8')
   }
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await openTerminalIn(app)
   const setup = 'git init; git config user.name Me; git config user.email me@example.com; git config alias.first second; git config alias.second commit; echo ready'
   await typeInTerminal(app, savedOutput(setup, 'init-proof.txt'))
   await expect.poll(() => readProof(app, 'init-proof.txt'), { timeout: 30_000 }).toContain('ready')
@@ -184,9 +168,7 @@ test('asks about an agent that just started, even while the process list is read
     `require('child_process').execSync('git ${IDENTITY} commit --allow-empty -m by-agent', { stdio: 'inherit' })`,
     'utf8'
   )
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await openTerminalIn(app)
   await typeInTerminal(app, savedOutput('git init', 'init-proof.txt'))
   await expect.poll(() => readProof(app, 'init-proof.txt'), { timeout: 30_000 }).toContain('Initialized')
   await app.window.evaluate('void setInterval(() => window.api.resources.get().catch(() => undefined), 200)')

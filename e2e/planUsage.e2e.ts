@@ -1,3 +1,4 @@
+import { openSettings, reloadApp } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -66,8 +67,7 @@ test('shows Grok and ClinePass plan limits from their own sign-ins, and never sh
       }
     }
   })
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
 
   const usageButton = app.window.locator('.status-usage').first()
   await expect(usageButton).toContainText('64%', { timeout: 20_000 })
@@ -88,8 +88,7 @@ test('shows Grok and ClinePass plan limits from their own sign-ins, and never sh
   expect(page).not.toContain(CLINE_TOKEN)
 
   await app.window.keyboard.press('Escape')
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Agents' }).click()
+  await openSettings(app, 'Agents')
   const grokSwitch = app.window.getByRole('switch', { name: 'Show Grok in the status bar' })
   await expect(grokSwitch).toBeChecked()
   await expect(app.window.getByRole('switch', { name: 'Show ClinePass in the status bar' })).toBeChecked()
@@ -118,11 +117,9 @@ test('shows no usage without numbers, and Settings says why and how to fix it', 
     }
   })
   await answerUsageRequests({ grok: {}, cline: { success: true, data: { limits: [] } } })
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
 
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Agents' }).click()
+  await openSettings(app, 'Agents')
   await expect(app.window.getByText('The Grok sign-in has expired. Run grok login again, then Rescan.')).toBeVisible({ timeout: 20_000 })
   await expect(app.window.getByText('This account has no ClinePass plan with limits')).toBeVisible()
   const meter = app.window.locator('.settings-section', { has: app.window.getByRole('heading', { name: 'Usage meter' }) })
@@ -161,8 +158,7 @@ test('a failed usage check keeps a small meter in the status bar that says why',
     globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) =>
       String(input).startsWith('https://api.anthropic.com/') ? new Response('{}', { status: 429 }) : realFetch(input, init)
   })
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
 
   const usageButton = app.window.locator('.status-usage').first()
   await expect(usageButton).toContainText('Usage', { timeout: 20_000 })

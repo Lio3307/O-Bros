@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/clamp'
 import type { UsageWindow } from '../../../shared/types'
 
 const MAX_PERCENT = 100
@@ -8,7 +9,7 @@ export function buildUsageWindow(percentUsed: unknown, resetsAtMs: number | null
   if (typeof percentUsed !== 'number' || !Number.isFinite(percentUsed) || resetsAtMs === null) {
     return null
   }
-  const clamped = Math.min(Math.max(percentUsed, MIN_PERCENT), MAX_PERCENT)
+  const clamped = clamp(percentUsed, MIN_PERCENT, MAX_PERCENT)
   return { percentUsed: Math.round(clamped), resetsAt: resetsAtMs }
 }
 

@@ -1,7 +1,6 @@
 import { FitAddon } from '@xterm/addon-fit'
 import { Terminal } from '@xterm/xterm'
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
-import { PopupMenu } from '../../ui/molecules/PopupMenu'
 import { pasteClipboardImage } from './pasteClipboardImage'
 import { copyTerminalSelection, isCopyShortcut } from './terminalCopy'
 import type { AccountRef } from '../../../shared/types'
@@ -87,7 +86,7 @@ export function TerminalView({ paneId, cwd, accounts, startCommand, startsAgent,
   const colorTheme = useActiveColorTheme()
   const surfaceAlpha = useSurfaceAlpha()
   const { searchAddon, openSearch, closeSearch, forgetSearch } = useTerminalSearch(terminalRef)
-  const { contextMenu, closeContextMenu, menuHandlers } = useTerminalContextMenu(terminalRef, paneId)
+  const { menu, menuHandlers } = useTerminalContextMenu(terminalRef, paneId)
   const { isDropTarget, dropHandlers } = useFileDropTarget(pastePaths)
   const startingLabel = startsAgent && startCommand !== null ? `Starting ${agentLabelOf(startCommand, launchers)}…` : 'Starting the terminal…'
 
@@ -259,7 +258,7 @@ export function TerminalView({ paneId, cwd, accounts, startCommand, startsAgent,
           <LoadingText text={startingLabel} isDelayed />
         </div>
       )}
-      {contextMenu !== null && <PopupMenu x={contextMenu.x} y={contextMenu.y} items={contextMenu.items} onClose={closeContextMenu} />}
+      {menu}
       {searchAddon !== null && <TerminalSearchBar searchAddon={searchAddon} onClose={closeSearch} />}
     </>
   )

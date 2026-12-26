@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openPlainTerminal } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -23,6 +23,6 @@ test('opens a folder inside an opened project as its own project, and lists its 
   await expect(app.window.locator('.toast', { hasText: 'already inside' })).toHaveCount(0)
 
   await app.window.locator('.root-header').getByTitle(inner, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await expect(app.window.locator('.row-session .row-name').getByText('1', { exact: true })).toHaveCount(1)
 })

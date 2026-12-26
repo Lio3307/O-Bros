@@ -1,3 +1,4 @@
+import { reloadApp, saveLaunchers, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -94,12 +95,8 @@ test.beforeEach(async () => {
     { id: 'fake', name: 'Fake agent', command: 'fakeagent' },
     { id: 'missing', name: 'Not installed agent', command: 'no-such-agent-here' }
   ]
-  await app.window.evaluate((saved) => {
-    localStorage.setItem('o-bros.agentLaunchers', saved)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['codex']))
-  }, JSON.stringify(launchers))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await saveLaunchers(app, launchers, ['codex'])
+  await reloadApp(app)
 })
 
 test.afterEach(async () => {
@@ -222,7 +219,7 @@ test('links the continued Codex conversation into the same thread by its handoff
 
 test('continues the conversation of a running agent tab in another agent', async () => {
   test.setTimeout(180_000)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'Codex' }).first().click()
   const terminalInput = app.window.locator('.workspace .xterm-helper-textarea').first()
   await terminalInput.waitFor({ state: 'attached' })

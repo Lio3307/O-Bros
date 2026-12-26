@@ -29,18 +29,18 @@ export async function stashChanges(request: GitStashRequest): Promise<void> {
   }
 }
 
-export async function applyStash(request: GitStashRefRequest): Promise<void> {
+async function changeStash(request: GitStashRefRequest, action: 'pop' | 'drop'): Promise<void> {
   await assertInsideProjectRoots(request.repoPath)
   if (!isStashRef(request.ref)) {
     throw new Error('That is not a stash.')
   }
-  await runGit(request.repoPath, ['stash', 'pop', request.ref])
+  await runGit(request.repoPath, ['stash', action, request.ref])
 }
 
-export async function dropStash(request: GitStashRefRequest): Promise<void> {
-  await assertInsideProjectRoots(request.repoPath)
-  if (!isStashRef(request.ref)) {
-    throw new Error('That is not a stash.')
-  }
-  await runGit(request.repoPath, ['stash', 'drop', request.ref])
+export function applyStash(request: GitStashRefRequest): Promise<void> {
+  return changeStash(request, 'pop')
+}
+
+export function dropStash(request: GitStashRefRequest): Promise<void> {
+  return changeStash(request, 'drop')
 }

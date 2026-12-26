@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -9,8 +10,7 @@ test.afterEach(async () => {
 
 test('a terminal stays inside its area so the status bar can still be clicked', async () => {
   app = await launchApp({ separateHome: true })
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await app.window.waitForTimeout(3000)
 
   const layout = await app.window.evaluate(() => {

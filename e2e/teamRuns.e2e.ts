@@ -1,3 +1,4 @@
+import { installSharedSkill, openTerminalIn } from './appSetup'
 import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
@@ -72,15 +73,8 @@ async function calls(): Promise<{ args: string[]; task: string }[]> {
 
 test.beforeEach(async () => {
   app = await launchApp({ separateHome: true, binFiles: { 'fake-codex.cjs': FAKE_CODEX, ...WRAPPERS } })
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
-  const sharedRow = app.window.locator('.table-row', { hasText: 'Shared skills folder' })
-  await sharedRow.getByRole('button', { name: 'Install' }).click()
-  await expect(sharedRow.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 15_000 })
-  await app.window.getByTitle('Projects').click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 })
 
 test.afterEach(async () => {

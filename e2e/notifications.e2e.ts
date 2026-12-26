@@ -1,4 +1,4 @@
-import { showShellAgent } from './appSetup'
+import { openPlainTerminal, selectProject, showShellAgent } from './appSetup'
 import { typeLine } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
@@ -39,8 +39,8 @@ function catchNotices(): Promise<void> {
   })
 }
 
-async function openPlainTerminal(): Promise<void> {
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+async function openReadyTerminal(): Promise<void> {
+  await openPlainTerminal(app)
   await app.window.waitForTimeout(3000)
 }
 
@@ -50,7 +50,7 @@ test.beforeEach(async () => {
   await writeFile(join(app.projectFolder, 'job.js'), SLOW_JOB)
   await writeFile(join(app.projectFolder, 'tool.js'), REPAINTING_TOOL)
   await catchNotices()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
 })
 
 test.afterEach(async () => {
@@ -60,8 +60,8 @@ test.afterEach(async () => {
 test('a plain terminal never notifies; its tab only gets a dot when a long command ended', async () => {
   test.setTimeout(120_000)
   const tabs = app.window.locator('.tab')
-  await openPlainTerminal()
-  await openPlainTerminal()
+  await openReadyTerminal()
+  await openReadyTerminal()
   await expect(tabs).toHaveCount(2)
 
   await tabs.nth(0).click()
@@ -97,7 +97,7 @@ test('an agent notice says the terminal and folder, and clicking it goes to that
   test.setTimeout(120_000)
   await showShellAgent(app, SHELL_AGENT_COMMAND)
   await catchNotices()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   const tabs = app.window.locator('.tab')
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
   await app.window.waitForTimeout(6000)
@@ -111,7 +111,7 @@ test('an agent notice says the terminal and folder, and clicking it goes to that
   await app.window.keyboard.type('node job.js')
   await app.window.keyboard.press('Enter')
   await panes.nth(1).locator('.xterm').click()
-  await openPlainTerminal()
+  await openReadyTerminal()
   await expect(tabs).toHaveCount(2)
 
   await expect.poll(notices, { timeout: 30_000 }).toHaveLength(1)
@@ -129,11 +129,11 @@ test('a busy workspace stays quiet while you switch between tabs and split panes
   test.setTimeout(180_000)
   await showShellAgent(app, SHELL_AGENT_COMMAND)
   await catchNotices()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   const tabs = app.window.locator('.tab')
   const panes = app.window.locator('.pane-slot:not(.pane-slot-hidden) .pane-frame')
 
-  await openPlainTerminal()
+  await openReadyTerminal()
   await app.window.locator('.tab-bar-actions').getByTitle(/^Split right/).click()
   await panes.nth(1).locator('button[title^="Split right"]').click()
   await expect(panes).toHaveCount(3)
@@ -144,7 +144,7 @@ test('a busy workspace stays quiet while you switch between tabs and split panes
     await typeLine(app, command)
   }
   for (let count = 0; count < 3; count++) {
-    await openPlainTerminal()
+    await openReadyTerminal()
     await typeLine(app, 'dir')
   }
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()

@@ -27,11 +27,7 @@ const settingsCommands: AppCommand[] = SETTINGS_PAGES.map(({ page, label }) => (
   title: `Open ${label}`,
   group: 'Settings',
   keywords: ['settings', 'preferences'],
-  run: () => {
-    const layout = useLayoutStore.getState()
-    layout.selectSettingsPage(page)
-    layout.openSection('settings')
-  }
+  run: () => useLayoutStore.getState().openSettingsPage(page)
 }))
 
 export const NAVIGATION_COMMANDS: AppCommand[] = [

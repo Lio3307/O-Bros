@@ -1,4 +1,4 @@
-import { showShellAgent } from './appSetup'
+import { openPlainTerminal, openSettings, selectProject, showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -51,7 +51,7 @@ async function run(command: string, fileName: string): Promise<void> {
 }
 
 async function startShellAgent(): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent' }).click()
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
@@ -81,7 +81,7 @@ test('asks before an agent changes GitHub with gh, removes its credit lines, and
   await expect.poll(() => readProof('cut-proof.txt'), { timeout: 30_000 }).toContain('Windows cut this gh command at its first line break')
   expect(await readProof('cut-proof.txt')).not.toContain('FAKE-GH')
 
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await app.window.waitForTimeout(SHELL_AGENT_START_MS)
   await run('gh pr merge 2', 'mine-proof.txt')
   await expect.poll(() => readProof('mine-proof.txt'), { timeout: 30_000 }).toContain('FAKE-GH pr|merge|2')
@@ -91,8 +91,7 @@ test('asks before an agent changes GitHub with gh, removes its credit lines, and
 
 test('refuses agent gh changes without asking when set to Never allow on the Agent permissions page', async () => {
   test.setTimeout(120_000)
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Agent permissions' }).click()
+  await openSettings(app, 'Agent permissions')
   const hostSection = app.window.locator('.settings-section').filter({ has: app.window.getByRole('heading', { name: 'GitHub and GitLab' }) })
   await hostSection.getByRole('button', { name: 'Never allow' }).click()
   await expect(hostSection.getByText('Agents are refused right away')).toBeVisible()

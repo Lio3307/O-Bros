@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -11,8 +12,7 @@ let app: RunningApp
 test.beforeEach(async () => {
   app = await launchApp()
   await drawTerminalsAsText(app)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await app.window.locator('.terminal-host').last().waitFor()
   await app.window.waitForTimeout(2500)
   await app.application.evaluate(({ clipboard }) => clipboard.writeText('echo from-the-clipboard'))

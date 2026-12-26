@@ -1,10 +1,9 @@
 import { app } from 'electron'
 import { readFileSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { repositorySearchDepthOf } from '../shared/repositorySearch'
 import { historyKeepDaysOf } from '../shared/universalHistory'
-import { readJsonIfExists } from './services/fileSystem'
+import { readJsonIfExists, writeJson } from './services/fileSystem'
 
 interface Settings {
   projectRoots: string[]
@@ -45,6 +44,5 @@ export function loadSettingsBeforeStart(): Settings {
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
-  await mkdir(dirname(settingsFilePath()), { recursive: true })
-  await writeFile(settingsFilePath(), JSON.stringify(settings, null, 2), 'utf8')
+  await writeJson(settingsFilePath(), settings, 2)
 }

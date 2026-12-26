@@ -1,4 +1,4 @@
-import { showShellAgent } from './appSetup'
+import { openPlainTerminal, selectProject, showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -10,7 +10,7 @@ let app: RunningApp
 test.beforeEach(async () => {
   app = await launchApp()
   await showShellAgent(app, SHELL_AGENT_COMMAND)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
 })
 
 test.afterEach(async () => {
@@ -39,7 +39,7 @@ test('asks before closing a terminal whose agent is running, and keeps it on can
 })
 
 test('closes a plain terminal at once', async () => {
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await expect(tab('1')).toBeVisible()
 
   await tab('1').getByTitle('Close', { exact: false }).click()

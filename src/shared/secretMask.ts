@@ -1,3 +1,5 @@
+import { isDigit, isLetter } from './characters'
+
 export const HIDDEN = '[hidden]'
 const HIDDEN_KEY_BLOCK = '[hidden private key]'
 const MIN_PREFIXED_KEY_LENGTH = 16
@@ -69,15 +71,6 @@ const REFERENCE_STARTS = ['{', '(', '[', '$', '<', '%', '*', 'process.env', 'os.
 export interface MaskResult {
   text: string
   hiddenCount: number
-}
-
-function isLetter(character: string): boolean {
-  const lower = character.toLowerCase()
-  return lower !== character.toUpperCase() || (lower >= 'a' && lower <= 'z')
-}
-
-function isDigit(character: string): boolean {
-  return character >= '0' && character <= '9'
 }
 
 function isKeyCharacter(character: string): boolean {

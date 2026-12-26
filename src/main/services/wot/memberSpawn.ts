@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { providerOfCommand, type AgentLauncher } from '../../../shared/agentLaunchers'
 import { withoutSharedServer } from '../../../shared/codexStandalone'
 import { headlessAgentOf, type MemberAccess } from '../../../shared/headlessAgents'
-import { comparablePath, isDriveRoot, resolvePath } from '../../../shared/paths'
+import { isSamePath, isDriveRoot, resolvePath } from '../../../shared/paths'
 import { commandWithSessionId } from '../../../shared/sessionCommand'
 import { commandWithArguments, shellKindOf } from '../../../shared/shellCommand'
 import { findTeamAgent, listTeamAgents, type TeamAgentOption } from '../../../shared/teamAgents'
@@ -68,8 +68,7 @@ export interface SpawnOutcome {
 
 function projectFolderOf(callerPaneId: string): string {
   const cwd = terminalFactsOf(callerPaneId)?.cwd ?? null
-  const isHome =
-    cwd !== null && comparablePath(cwd, IS_PATH_CASE_INSENSITIVE) === comparablePath(homedir(), IS_PATH_CASE_INSENSITIVE)
+  const isHome = cwd !== null && isSamePath(cwd, homedir(), IS_PATH_CASE_INSENSITIVE)
   if (cwd === null || isHome) {
     throw new WotError('not-allowed', NO_PROJECT_MESSAGE)
   }

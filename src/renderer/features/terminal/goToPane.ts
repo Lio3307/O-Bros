@@ -1,8 +1,8 @@
 import { useLayoutStore } from '../../state/layoutStore'
-import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
+import { tabWithPane, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 
 export function findTabOfPane(paneId: string): TerminalTab | null {
-  return useWorkspaceStore.getState().tabs.filter(isTerminalTab).find((tab) => paneId in tab.panes) ?? null
+  return tabWithPane(useWorkspaceStore.getState().tabs, paneId) ?? null
 }
 
 export function goToPane(paneId: string): void {

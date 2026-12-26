@@ -1,25 +1,15 @@
+import { usePopupMenu } from '../../ui/molecules/usePopupMenu'
 import type { Terminal } from '@xterm/xterm'
-import { useCallback, useState, type MouseEvent, type RefObject } from 'react'
+import type { MouseEvent, RefObject } from 'react'
 import { useShortcutLabel } from '../../state/shortcutsStore'
-import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
-import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
+import { useWorkspaceStore } from '../../state/workspaceStore'
+import { findTabOfPane } from './goToPane'
 import { terminalMenuItems } from './terminalContextMenu'
 
 const RIGHT_BUTTON = 2
 
-interface OpenContextMenu {
-  x: number
-  y: number
-  items: PopupMenuItem[]
-}
-
-function tabOfPane(paneId: string): TerminalTab | undefined {
-  return useWorkspaceStore.getState().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
-}
-
 export function useTerminalContextMenu(terminalRef: RefObject<Terminal | null>, paneId: string) {
-  const [contextMenu, setContextMenu] = useState<OpenContextMenu | null>(null)
-  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+  const { menu, showAtPointer } = usePopupMenu()
   const splitRightHint = useShortcutLabel('splitRight')
   const splitDownHint = useShortcutLabel('splitDown')
 
@@ -33,12 +23,12 @@ export function useTerminalContextMenu(terminalRef: RefObject<Terminal | null>, 
     event.preventDefault()
     event.stopPropagation()
     const terminal = terminalRef.current
-    const tab = tabOfPane(paneId)
-    if (terminal === null || tab === undefined) {
+    const tab = findTabOfPane(paneId)
+    if (terminal === null || tab === null) {
       return
     }
     useWorkspaceStore.getState().focusPane(tab.id, paneId)
-    setContextMenu({ x: event.clientX, y: event.clientY, items: terminalMenuItems({ terminal, tab, paneId, splitRightHint, splitDownHint }) })
+    showAtPointer(event, terminalMenuItems({ terminal, tab, paneId, splitRightHint, splitDownHint }))
   }
 
   const menuHandlers = {
@@ -47,5 +37,5 @@ export function useTerminalContextMenu(terminalRef: RefObject<Terminal | null>, 
     onContextMenuCapture: openContextMenu
   }
 
-  return { contextMenu, closeContextMenu, menuHandlers }
+  return { menu, menuHandlers }
 }

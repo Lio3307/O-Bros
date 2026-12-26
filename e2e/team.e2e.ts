@@ -1,3 +1,4 @@
+import { installSharedSkill, openSettings, openTerminalIn, reloadApp, saveLaunchers } from './appSetup'
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
@@ -43,30 +44,18 @@ test.beforeEach(async () => {
   const agentPath = join(app.projectFolder, 'fake-agent.cjs')
   await writeFile(agentPath, FAKE_AGENT_SOURCE, 'utf8')
   const launchers = [{ id: 'fake', name: 'Fake', command: `node "${agentPath}"` }]
-  await app.window.evaluate((saved) => localStorage.setItem('o-bros.agentLaunchers', saved), JSON.stringify(launchers))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await saveLaunchers(app, launchers)
+  await reloadApp(app)
 })
 
 test.afterEach(async () => {
   await app.close()
 })
 
-async function installSharedSkill(): Promise<void> {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
-  const sharedRow = app.window.locator('.table-row', { hasText: 'Shared skills folder' })
-  await sharedRow.getByRole('button', { name: 'Install' }).click()
-  await expect(sharedRow.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 15_000 })
-  await app.window.getByTitle('Projects').click()
-}
-
 test('an agent summons a hidden team member, reads it and stops it', async () => {
   test.setTimeout(120_000)
-  await installSharedSkill()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 
   await typeInTerminal(app, savedOutput('wot status', 'status-proof.txt'))
   await expect.poll(() => readProof(app, 'status-proof.txt'), { timeout: 30_000 }).toContain('O-BROS is running')
@@ -106,10 +95,8 @@ test('an agent summons a hidden team member, reads it and stops it', async () =>
 })
 
 test('tells the agent when the requested agent is unknown', async () => {
-  await installSharedSkill()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 
   await typeInTerminal(app, savedOutput('wot spawn superbot --name x --task hi', 'unknown-proof.txt'))
   await expect.poll(() => readProof(app, 'unknown-proof.txt'), { timeout: 30_000 }).toContain('is not an agent O-BROS knows')
@@ -117,14 +104,11 @@ test('tells the agent when the requested agent is unknown', async () => {
 
 test('keeps team features off until the skill is installed, and shows its version', async () => {
   await expect(app.window.getByTitle('Team (wot)')).toHaveCount(0)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await openTerminalIn(app)
   await typeInTerminal(app, savedOutput('wot status', 'off-proof.txt'))
   await expect.poll(() => readProof(app, 'off-proof.txt'), { timeout: 30_000 }).toContain('WOT_NOT_INSTALLED')
 
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
+  await openSettings(app, 'Team (wot)')
   const sharedRow = app.window.locator('.table-row', { hasText: 'Shared skills folder' })
   await expect(sharedRow.getByText('Not installed', { exact: false })).toBeVisible({ timeout: 15_000 })
   await sharedRow.getByRole('button', { name: 'Install' }).click()
@@ -133,10 +117,8 @@ test('keeps team features off until the skill is installed, and shows its versio
 
 test('stops team members when the terminal that summoned them closes', async () => {
   test.setTimeout(120_000)
-  await installSharedSkill()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 
   await typeInTerminal(app, savedOutput('wot spawn fake --name helper --task "hello team"', 'spawn-proof.txt'))
   await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('hello team')
@@ -157,13 +139,10 @@ test('wot spawn returns at once while a slow agent is still starting, and the ta
   const slowAgentPath = join(app.projectFolder, 'slow-agent.cjs')
   await writeFile(slowAgentPath, "setTimeout(() => require(require('path').join(__dirname, 'fake-agent.cjs')), 20000)\n", 'utf8')
   const launchers = [{ id: 'slow', name: 'Slow', command: `node "${slowAgentPath}"` }]
-  await app.window.evaluate((saved) => localStorage.setItem('o-bros.agentLaunchers', saved), JSON.stringify(launchers))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await installSharedSkill()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await saveLaunchers(app, launchers)
+  await reloadApp(app)
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 
   const startedAt = Date.now()
   await typeInTerminal(app, savedOutput('wot spawn slow --name late --task "hello later"', 'spawn-proof.txt'))
@@ -182,13 +161,10 @@ test('a member summoned first gets the task sent while it is still starting', as
   const slowAgentPath = join(app.projectFolder, 'slow-agent.cjs')
   await writeFile(slowAgentPath, "setTimeout(() => require(require('path').join(__dirname, 'fake-agent.cjs')), 15000)\n", 'utf8')
   const launchers = [{ id: 'slow', name: 'Slow', command: `node "${slowAgentPath}"` }]
-  await app.window.evaluate((saved) => localStorage.setItem('o-bros.agentLaunchers', saved), JSON.stringify(launchers))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await installSharedSkill()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await saveLaunchers(app, launchers)
+  await reloadApp(app)
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 
   await typeInTerminal(app, savedOutput('wot spawn slow --name early', 'spawn-proof.txt'))
   await expect.poll(() => readProof(app, 'spawn-proof.txt'), { timeout: 15_000 }).toContain('Write its task and send it')

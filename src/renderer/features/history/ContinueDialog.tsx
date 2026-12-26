@@ -24,8 +24,7 @@ const TITLE_ID = 'continue-dialog-title'
 
 function openAgentSettings(close: () => void): void {
   close()
-  useLayoutStore.getState().selectSettingsPage('agents')
-  useLayoutStore.getState().showSection('settings')
+  useLayoutStore.getState().openSettingsPage('agents')
 }
 
 function hintFor(command: string, isSameAgent: boolean): string | undefined {

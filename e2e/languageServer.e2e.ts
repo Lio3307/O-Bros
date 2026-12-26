@@ -1,3 +1,4 @@
+import { openSettings, openTerminalIn, quickOpen } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { access, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
@@ -23,12 +24,8 @@ async function isServerInstalled(): Promise<boolean> {
 }
 
 async function openFile(app: RunningApp, name: string): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill(name)
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await openTerminalIn(app)
+  await quickOpen(app, name)
   await app.window.locator('.cm-content').waitFor({ state: 'visible' })
 }
 
@@ -85,8 +82,7 @@ test('gives TypeScript code intelligence from the installed language server', as
     await expect(app.window.locator('.resource-row', { hasText: 'TypeScript and JavaScript' })).toContainText('MB', { timeout: 20_000 })
     await app.window.keyboard.press('Escape')
 
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Language servers' }).click()
+    await openSettings(app, 'Language servers')
     await expect(app.window.locator('.language-server-row', { hasText: 'open file' })).toContainText('TypeScript and JavaScript')
   } finally {
     await app.close()

@@ -1,3 +1,4 @@
+import { openTerminalIn, quickOpen } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -28,14 +29,10 @@ test('slow lists show what they are loading instead of an empty or wrong message
   await expect(app.window.getByText('Reading your conversations…')).toHaveCount(0)
 
   await app.window.getByTitle('Projects', { exact: true }).click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await expect(app.window.getByText('Starting the terminal…')).toHaveCount(0, { timeout: 15_000 })
 
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('notes')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await quickOpen(app, 'notes')
   await expect(app.window.locator('.cm-content')).toContainText('first line')
   await expect(app.window.getByText('Opening notes.txt…')).toHaveCount(0)
 })

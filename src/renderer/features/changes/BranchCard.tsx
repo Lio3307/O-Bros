@@ -1,5 +1,6 @@
+import { usePopupMenu } from '../../ui/molecules/usePopupMenu'
 import { ArrowDown, ArrowUp, Check, GitBranch, MoreHorizontal } from 'lucide-react'
-import { useCallback, useState, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { describeSyncState } from '../../../shared/gitSync'
 import { formatAge } from '../../../shared/time'
@@ -9,7 +10,7 @@ import { useProjectsStore } from '../../state/projectsStore'
 import { toast } from '../../state/toastStore'
 import { Button } from '../../ui/atoms/Button'
 import { Combobox, type ComboboxItem } from '../../ui/molecules/Combobox'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { RefreshButton } from '../../ui/molecules/RefreshButton'
 import { useNow } from '../../ui/helpers/useNow'
 import {
@@ -23,13 +24,6 @@ import { syncLabel } from './syncLabel'
 
 const AGE_REFRESH_MS = 30_000
 
-interface OpenMenu {
-  x: number
-  y: number
-  anchor: Element
-  items: PopupMenuItem[]
-}
-
 export function BranchCard({ status, repoPath }: { status: GitStatus; repoPath: string }) {
   const isFetching = useChangesStore((state) => state.isFetching)
   const errorMessage = useChangesStore((state) => state.errorMessage)
@@ -40,8 +34,7 @@ export function BranchCard({ status, repoPath }: { status: GitStatus; repoPath: 
   const isWorking = useChangesStore((state) => state.isWorking)
   const reloadProjects = useProjectsStore((state) => state.load)
   const now = useNow(AGE_REFRESH_MS)
-  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
-  const closeMenu = useCallback(() => setOpenMenu(null), [])
+  const { menu, showBelow } = usePopupMenu()
 
   const isUpToDate = describeSyncState(status) === 'up-to-date'
   const fetchedText =
@@ -63,7 +56,6 @@ export function BranchCard({ status, repoPath }: { status: GitStatus; repoPath: 
 
   async function showBranchActions(event: MouseEvent<HTMLButtonElement>): Promise<void> {
     const anchor = event.currentTarget
-    const bounds = anchor.getBoundingClientRect()
     try {
       const { branches, current } = await window.api.git.branches(repoPath)
       const otherBranches = branches.filter((branch) => branch !== current)
@@ -79,7 +71,7 @@ export function BranchCard({ status, repoPath }: { status: GitStatus; repoPath: 
         { label: 'Change last commit message…', onSelect: () => void amendLastCommitFlow(repoPath, status) },
         { label: 'Undo last commit', onSelect: () => void undoLastCommitFlow(repoPath, status) }
       ]
-      setOpenMenu({ x: bounds.left, y: bounds.bottom + 4, anchor, items })
+      showBelow(anchor, items)
     } catch (error) {
       toast.error(friendlyErrorMessage(error, 'Could not list the branches.'))
     }
@@ -147,7 +139,7 @@ export function BranchCard({ status, repoPath }: { status: GitStatus; repoPath: 
           <ArrowUp size={14} /> {status.upstream === null ? 'Publish' : `Push${status.ahead > 0 ? ` ${status.ahead}` : ''}`}
         </Button>
       </div>
-      {openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} anchor={openMenu.anchor} onClose={closeMenu} />}
+      {menu}
     </div>
   )
 }

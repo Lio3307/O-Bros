@@ -1,11 +1,10 @@
 import { create } from 'zustand'
 import { friendlyErrorMessage } from '../../shared/friendlyError'
 import type { GitCommit, GitCommitFile } from '../../shared/types'
+import { nextCommitLimit, type CommitPaging } from './commitPaging'
 import { toast } from './toastStore'
 
-const FIRST_PAGE_SIZE = 50
-const PAGE_STEP = 50
-const MAX_COMMITS = 200
+export const HISTORY_PAGING: CommitPaging = { pageSize: 50, maximum: 200 }
 
 interface CommitHistoryState {
   commits: GitCommit[] | null
@@ -20,7 +19,7 @@ interface CommitHistoryState {
 
 export const useCommitHistoryStore = create<CommitHistoryState>()((set, get) => ({
   commits: null,
-  limit: FIRST_PAGE_SIZE,
+  limit: HISTORY_PAGING.pageSize,
   expandedHash: null,
   filesByHash: {},
 
@@ -35,7 +34,7 @@ export const useCommitHistoryStore = create<CommitHistoryState>()((set, get) => 
   },
 
   showMore: async (repoPath) => {
-    set({ limit: Math.min(get().limit + PAGE_STEP, MAX_COMMITS) })
+    set({ limit: nextCommitLimit(get().limit, HISTORY_PAGING) })
     await get().load(repoPath)
   },
 
@@ -56,9 +55,5 @@ export const useCommitHistoryStore = create<CommitHistoryState>()((set, get) => 
     }
   },
 
-  reset: () => set({ commits: null, limit: FIRST_PAGE_SIZE, expandedHash: null, filesByHash: {} })
+  reset: () => set({ commits: null, limit: HISTORY_PAGING.pageSize, expandedHash: null, filesByHash: {} })
 }))
-
-export function canShowMoreCommits(commitCount: number, limit: number): boolean {
-  return commitCount >= limit && limit < MAX_COMMITS
-}

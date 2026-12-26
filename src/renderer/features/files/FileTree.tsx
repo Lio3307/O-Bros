@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react'
+import { usePopupMenu } from '../../ui/molecules/usePopupMenu'
+import { useEffect, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import type { DirectoryEntry } from '../../../shared/types'
 import { useFileDialogStore } from '../../state/fileDialogStore'
 import { useFileTreeStore } from '../../state/fileTreeStore'
 import { DisclosureChevron } from '../../ui/atoms/DisclosureChevron'
 import { FileTypeIcon, FolderTypeIcon } from '../../ui/organisms/FileTypeIcon'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { ShowMoreRow } from '../../ui/molecules/ShowMoreRow'
 import { LIST_BATCH_SIZE, useListBatch } from '../../ui/helpers/useListBatch'
 import { setDraggedPaths } from './dragData'
@@ -30,12 +30,6 @@ interface FileTreeProps {
 
 type TreeEntryProps = Omit<FileTreeProps, 'directoryPath'> & { entry: DirectoryEntry }
 
-interface OpenMenu {
-  x: number
-  y: number
-  items: PopupMenuItem[]
-}
-
 const INDENT_PER_LEVEL_PX = 16
 const BASE_INDENT_PX = 8
 const FILE_ICON_ALIGNMENT_PX = 18
@@ -47,10 +41,9 @@ function shownTreePaths(row: Element): string[] {
 
 function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
+  const { menu, showAtPointer } = usePopupMenu()
   const collapseRequest = useFileTreeStore((state) => state.collapseRequest)
   const openDialog = useFileDialogStore((state) => state.open)
-  const closeMenu = useCallback(() => setOpenMenu(null), [])
   const isPicked = useFileTreeStore((state) => state.pickedPaths.includes(entry.path))
   const gitKind = useGitMarksStore((state) => (entry.isDirectory ? state.marks?.folderKinds : state.marks?.fileKinds)?.get(gitMarkKey(entry.path)))
   const indent = BASE_INDENT_PX + depth * INDENT_PER_LEVEL_PX
@@ -62,9 +55,7 @@ function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
   }, [collapseRequest, entry.path])
 
   function showMenu(event: MouseEvent): void {
-    event.preventDefault()
-    const items = buildEntryMenuItems({ path: entry.path, isDirectory: entry.isDirectory, isExpanded: isExpanded && entry.hasChildren })
-    setOpenMenu({ x: event.clientX, y: event.clientY, items })
+    showAtPointer(event, buildEntryMenuItems({ path: entry.path, isDirectory: entry.isDirectory, isExpanded: isExpanded && entry.hasChildren }))
   }
 
   function startDrag(event: DragEvent): void {
@@ -99,8 +90,6 @@ function TreeEntry({ entry, depth, selectedPath, onOpenFile }: TreeEntryProps) {
       useFileTreeStore.getState().clearPicked()
     }
   }
-
-  const menu = openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} onClose={closeMenu} />
 
   if (!entry.isDirectory) {
     return (

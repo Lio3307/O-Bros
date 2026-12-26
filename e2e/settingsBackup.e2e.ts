@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -25,8 +25,7 @@ async function answerOpenDialogWith(filePath: string): Promise<void> {
 }
 
 async function openBackupPage(): Promise<void> {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Backup and restore' }).click()
+  await openSettings(app, 'Backup and restore')
 }
 
 test('exports settings to JSON and imports them back', async () => {

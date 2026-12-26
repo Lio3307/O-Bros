@@ -1,4 +1,4 @@
-import { showShellAgent } from './appSetup'
+import { openTerminalIn, reloadApp, selectProject, showShellAgent } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -25,7 +25,7 @@ test('a launched agent shows its own icon and name, and dims after a restart', a
   app = await launchApp()
   await showShellAgent(app, SHELL_AGENT_COMMAND)
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
 
   await expect(app.window.locator('.tab', { hasText: 'ShellAgent' })).toBeVisible()
@@ -33,8 +33,7 @@ test('a launched agent shows its own icon and name, and dims after a restart', a
   await expect(app.window.locator('.row-session .agent-status-icon')).toHaveCount(1)
 
   await app.window.waitForTimeout(800)
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
 
   await expect(app.window.locator('.tab', { hasText: 'ShellAgent' })).toBeVisible()
   await expect(tabIcon()).toHaveClass(/agent-status-stopped/)
@@ -45,7 +44,7 @@ test('a launched agent turns grey after you quit it and the terminal stays open'
   test.setTimeout(90_000)
   app = await launchApp()
   await showShellAgent(app, SHELL_AGENT_COMMAND)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
   await expect(tabIcon()).toHaveAttribute('title', runningTitle('ShellAgent'))
 
@@ -66,8 +65,7 @@ test('an agent typed into a plain terminal shows its icon while it runs', async 
   await mkdir(agentFolder, { recursive: true })
   await writeFile(join(agentFolder, 'cli.js'), SHORT_AGENT_SOURCE, 'utf8')
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.workspace .xterm-helper-textarea').first()
   await input.waitFor({ state: 'attached' })
   await app.window.waitForTimeout(2000)

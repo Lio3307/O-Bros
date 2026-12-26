@@ -1,5 +1,6 @@
+import { reloadApp } from './appSetup'
+import { git } from './gitHelper'
 import { expect, test } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
@@ -13,15 +14,11 @@ test.afterEach(async () => {
 const FILE_COUNT = 1200
 const BRANCH_COUNT = 300
 
-function git(...args: string[]): string {
-  return execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@e.c', ...args], { cwd: app.projectFolder }).toString().trim()
-}
-
 async function plantBigRepository(): Promise<void> {
-  git('init')
-  git('add', '.')
-  git('commit', '-m', 'first')
-  const head = git('rev-parse', 'HEAD')
+  git(app.projectFolder, 'init')
+  git(app.projectFolder, 'add', '.')
+  git(app.projectFolder, 'commit', '-m', 'first')
+  const head = git(app.projectFolder, 'rev-parse', 'HEAD')
   await mkdir(join(app.projectFolder, '.git', 'refs', 'heads', 'b'), { recursive: true })
   await Promise.all(Array.from({ length: BRANCH_COUNT }, (_, index) => writeFile(join(app.projectFolder, '.git', 'refs', 'heads', 'b', String(index)), `${head}\n`)))
   const folder = join(app.projectFolder, 'bigfolder')
@@ -30,8 +27,7 @@ async function plantBigRepository(): Promise<void> {
 }
 
 async function openProject(): Promise<void> {
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await app.window.getByTitle(app.projectFolder, { exact: true }).click({ timeout: 5000 }).catch(() => undefined)
 }
 
@@ -57,15 +53,15 @@ test('Stage all reaches every file, even past the rows shown and the command len
   test.setTimeout(180_000)
   app = await launchApp({ separateHome: true })
   await plantBigRepository()
-  git('config', 'status.showUntrackedFiles', 'all')
+  git(app.projectFolder, 'config', 'status.showUntrackedFiles', 'all')
   await openProject()
   await app.window.getByTitle('Changes', { exact: true }).click()
   await expect(app.window.locator('.row-change')).toHaveCount(500, { timeout: 60_000 })
   await expect(app.window.getByRole('button', { name: 'Show 500 more (700 not shown)' })).toBeVisible()
   await app.window.getByRole('button', { name: 'Stage all' }).click()
-  await expect.poll(() => git('diff', '--cached', '--name-only').split('\n').length, { timeout: 90_000 }).toBe(FILE_COUNT)
+  await expect.poll(() => git(app.projectFolder, 'diff', '--cached', '--name-only').split('\n').length, { timeout: 90_000 }).toBe(FILE_COUNT)
   await app.window.getByRole('button', { name: 'Unstage all' }).click()
-  await expect.poll(() => git('diff', '--cached', '--name-only'), { timeout: 90_000 }).toBe('')
+  await expect.poll(() => git(app.projectFolder, 'diff', '--cached', '--name-only'), { timeout: 90_000 }).toBe('')
 })
 
 test('the branch switcher shows the first branches and search finds the rest', async () => {

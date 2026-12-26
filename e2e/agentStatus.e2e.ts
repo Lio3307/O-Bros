@@ -1,6 +1,6 @@
-import { showShellAgent } from './appSetup'
+import { openPlainTerminal, selectProject, showShellAgent } from './appSetup'
 import { typeLine } from './terminalHelpers'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
 const isWindows = process.platform === 'win32'
@@ -14,7 +14,7 @@ let app: RunningApp
 test.beforeEach(async () => {
   app = await launchApp()
   await showShellAgent(app, SHELL_AGENT_COMMAND)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
 })
 
 test.afterEach(async () => {
@@ -63,12 +63,17 @@ const SAME_APPROVAL_TWICE = isWindows
   ? `1..2 | % { Write-Host ('Do you want to ' + 'proceed?'); Write-Host '> 1. Yes'; $null = [Console]::ReadKey($true); Write-Host -NoNewline "${POWERSHELL_ERASE(2)}"; Write-Host 'Running'; Start-Sleep -Milliseconds 300; Write-Host -NoNewline "${POWERSHELL_ERASE(1)}" }`
   : `for i in 1 2; do printf 'Do you want to %s\\n> 1. Yes\\n' proceed?; read -rs; printf '\\e[2A\\e[0JRunning\\n'; sleep 0.3; printf '\\e[1A\\e[0J'; done`
 
-test('shows the question sign again when the same approval comes back right after it was answered', async () => {
-  test.setTimeout(90_000)
+async function startShellAgent(): Promise<Locator> {
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
   const tabIcon = app.window.locator('.tab .agent-status-icon').first()
   await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
   await app.window.waitForTimeout(SHELL_START_MS)
+  return tabIcon
+}
+
+test('shows the question sign again when the same approval comes back right after it was answered', async () => {
+  test.setTimeout(90_000)
+  const tabIcon = await startShellAgent()
 
   await typeLine(app, SAME_APPROVAL_TWICE)
   await expect(tabIcon).toHaveClass(/agent-status-asking/, { timeout: 10_000 })
@@ -81,7 +86,7 @@ test('shows the question sign again when the same approval comes back right afte
 test('puts the cursor in the terminal you switch to, and in the pane you used last in a split', async () => {
   test.setTimeout(90_000)
   await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await expect.poll(focusedTerminalIsShown).toBe(true)
 
   await app.window.locator('.tab', { hasText: 'ShellAgent' }).click()
@@ -145,10 +150,7 @@ test('notifies once when an agent finishes in another tab, not again after switc
 
 test('the monitor shows the same state as the tab icon, even right after you type a key', async () => {
   test.setTimeout(90_000)
-  await app.window.getByRole('button', { name: 'ShellAgent', exact: true }).click()
-  const tabIcon = app.window.locator('.tab .agent-status-icon').first()
-  await expect(tabIcon).toHaveClass(/agent-status-ready/, { timeout: 20_000 })
-  await app.window.waitForTimeout(SHELL_START_MS)
+  const tabIcon = await startShellAgent()
   await typeLine(app, SLOW_OUTPUT)
   await expect(tabIcon).toHaveClass(/agent-status-done/, { timeout: 25_000 })
 

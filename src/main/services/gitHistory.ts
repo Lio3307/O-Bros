@@ -1,3 +1,4 @@
+import { clamp } from '../../shared/clamp'
 import type { GitCommit, GitCommitFile, GitCommitFilesRequest, GitLogRequest } from '../../shared/types'
 import { assertInsideProjectRoots } from '../pathGuard'
 import { GIT_LOG_FORMAT, isCommitHash, parseGitLog } from './gitLogParser'
@@ -18,7 +19,7 @@ async function branchArgumentsFor(request: GitLogRequest): Promise<string[]> {
 
 export async function readCommitLog(request: GitLogRequest): Promise<GitCommit[]> {
   await assertInsideProjectRoots(request.repoPath)
-  const limit = Math.min(Math.max(1, Math.floor(request.limit)), MAX_COMMITS)
+  const limit = clamp(Math.floor(request.limit), 1, MAX_COMMITS)
 
   try {
     const branchArguments = await branchArgumentsFor(request)

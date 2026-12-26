@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -12,17 +13,20 @@ test.afterEach(async () => {
   await app.close()
 })
 
-test('the close question names what is still running instead of raw command lines', async () => {
-  test.setTimeout(90_000)
+async function launchWithRunningAgent(): Promise<void> {
   app = await launchApp()
   await writeFile(join(app.projectFolder, 'fake-agent.cjs'), FAKE_AGENT, 'utf8')
   await writeFile(join(app.projectFolder, 'helper-server.cjs'), HELPER, 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await app.window.waitForTimeout(2500)
   await app.window.keyboard.type('node fake-agent.cjs')
   await app.window.keyboard.press('Enter')
   await app.window.waitForTimeout(3000)
+}
+
+test('the close question names what is still running instead of raw command lines', async () => {
+  test.setTimeout(90_000)
+  await launchWithRunningAgent()
 
   await app.application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
   const dialog = app.window.getByRole('dialog')
@@ -44,15 +48,7 @@ test('the close question names what is still running instead of raw command line
 
 test('quitting asks first, and Cancel keeps programs running and lets new terminals open', async () => {
   test.setTimeout(90_000)
-  app = await launchApp()
-  await writeFile(join(app.projectFolder, 'fake-agent.cjs'), FAKE_AGENT, 'utf8')
-  await writeFile(join(app.projectFolder, 'helper-server.cjs'), HELPER, 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.waitForTimeout(2500)
-  await app.window.keyboard.type('node fake-agent.cjs')
-  await app.window.keyboard.press('Enter')
-  await app.window.waitForTimeout(3000)
+  await launchWithRunningAgent()
 
   await app.application.evaluate(({ app: electronApp }) => electronApp.quit())
   const dialog = app.window.getByRole('dialog')

@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openSettings, openTerminalIn, reloadApp } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -46,10 +46,8 @@ test('shows a wallpaper behind see-through panels, keeps menus solid, and goes b
   await writeFile(wallpaperPath, WALLPAPER_SVG, 'utf8')
   await chooseInDialog(app, wallpaperPath)
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Appearance' }).click()
+  await openTerminalIn(app)
+  await openSettings(app, 'Appearance')
   await expect(app.window.getByRole('button', { name: 'Choose image…' })).toHaveCount(0)
   await app.window.getByRole('button', { name: 'Your image', exact: true }).click()
   await expect(app.window.getByText('Panels', { exact: true })).toHaveCount(0)
@@ -89,10 +87,8 @@ test('shows a wallpaper behind see-through panels, keeps menus solid, and goes b
 test('a Transparent look and a tone saved by an older version open as plain Solid', async () => {
   app = await launchApp({ separateHome: true })
   await app.window.evaluate(() => localStorage.setItem('o-bros.appearance', JSON.stringify({ background: 'desktop', color: 'pine' })))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Appearance' }).click()
+  await reloadApp(app)
+  await openSettings(app, 'Appearance')
   await expect(app.window.getByRole('button', { name: 'Solid', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(app.window.getByRole('button', { name: 'Pine', exact: true })).toHaveCount(0)
   await expect(app.window.getByRole('button', { name: 'Transparent', exact: true })).toHaveCount(0)

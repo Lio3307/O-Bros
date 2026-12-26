@@ -1,3 +1,4 @@
+import { formatClock } from '../../shared/time'
 import { MemoryStick, Terminal } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { formatBytes } from '../../shared/format'
@@ -41,7 +42,7 @@ function measuredText(usage: KnownUsage | undefined): string {
   if (usage === undefined || !usage.isStale || usage.measuredAt === null) {
     return ''
   }
-  return ` (last known, ${new Date(usage.measuredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+  return ` (last known, ${formatClock(usage.measuredAt)})`
 }
 
 function describeSource(source: UsageSource): string {
@@ -66,18 +67,32 @@ interface FailedCheck {
   errorMessage: string
 }
 
-function useFailedChecks(): FailedCheck[] {
+function useAccountSources(): UsageSource[] {
   const accountsState = useAccountsStore()
   const usageByAccountId = useUsageStore((state) => state.usageByAccountId)
   const hiddenSources = useUsageVisibilityStore((state) => state.hiddenSources)
-  return ACCOUNT_PROVIDER_IDS.flatMap((provider): FailedCheck[] => {
+  return ACCOUNT_PROVIDER_IDS.flatMap((provider): UsageSource[] => {
     const account = selectActiveAccount(accountsState, provider)
-    const usage = account === null ? undefined : usageByAccountId[account.id]
-    if (usage?.hasCheckFailed !== true || usage.errorMessage === null || listUsageWindows(usage).length > 0 || hiddenSources.includes(provider)) {
+    if (account === null || hiddenSources.includes(provider)) {
       return []
     }
-    return [{ key: provider, name: planProviderName(provider), mark: (size) => <ProviderMark provider={provider} size={size} />, errorMessage: usage.errorMessage }]
+    const usage = usageByAccountId[account.id]
+    return [
+      {
+        key: provider,
+        name: planProviderName(provider),
+        mark: (size) => <ProviderMark provider={provider} size={size} />,
+        windows: listUsageWindows(usage),
+        usage
+      }
+    ]
   })
+}
+
+function useFailedChecks(): FailedCheck[] {
+  return useAccountSources().flatMap(({ key, name, mark, windows, usage }) =>
+    usage?.hasCheckFailed === true && usage.errorMessage !== null && windows.length === 0 ? [{ key, name, mark, errorMessage: usage.errorMessage }] : []
+  )
 }
 
 function FailedUsage({ checks, onClick }: { checks: FailedCheck[]; onClick: () => void }) {
@@ -101,27 +116,11 @@ function FailedUsage({ checks, onClick }: { checks: FailedCheck[]; onClick: () =
 }
 
 function useUsageSources(): UsageSource[] {
-  const accountsState = useAccountsStore()
-  const usageByAccountId = useUsageStore((state) => state.usageByAccountId)
+  const accountSources = useAccountSources()
   const plans = useUsageStore((state) => state.plans)
   const hiddenSources = useUsageVisibilityStore((state) => state.hiddenSources)
-  const providers = ACCOUNT_PROVIDER_IDS.flatMap((provider): UsageSource[] => {
-    const account = selectActiveAccount(accountsState, provider)
-    if (account === null) {
-      return []
-    }
-    const usage = usageByAccountId[account.id]
-    return [
-      {
-        key: provider,
-        name: planProviderName(provider),
-        mark: (size) => <ProviderMark provider={provider} size={size} />,
-        windows: listUsageWindows(usage),
-        usage
-      }
-    ]
-  })
-  return [...providers, ...plans.map(planSource)].filter((source) => source.windows.length > 0 && !hiddenSources.includes(source.key))
+  const planSources = plans.filter((plan) => !hiddenSources.includes(plan.id)).map(planSource)
+  return [...accountSources, ...planSources].filter((source) => source.windows.length > 0)
 }
 
 function UsageSummary({ onClick }: { onClick: () => void }) {

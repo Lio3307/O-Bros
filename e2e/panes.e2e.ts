@@ -1,3 +1,4 @@
+import { openSettings, openTerminalIn } from './appSetup'
 import { typeLine } from './terminalHelpers'
 import { expect, test, type Locator } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
@@ -17,8 +18,7 @@ test.afterEach(async () => {
 const isWindows = process.platform === 'win32'
 
 async function openTerminalInProject(): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.xterm-helper-textarea').last()
   await input.waitFor({ state: 'attached' })
   await input.focus()
@@ -30,8 +30,7 @@ async function readTrimmed(fileName: string): Promise<string> {
 }
 
 async function openShortcutsPage(): Promise<void> {
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.getByText('Shortcuts', { exact: true }).first().click()
+  await openSettings(app, 'Shortcuts')
 }
 
 function shortcutButton(title: string): Locator {

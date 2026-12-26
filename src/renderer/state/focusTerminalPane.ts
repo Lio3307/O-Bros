@@ -1,14 +1,13 @@
 import { useLayoutStore } from './layoutStore'
-import { isTerminalTab, useWorkspaceStore, type TerminalPaneInfo } from './workspaceStore'
+import { tabWithPane, useWorkspaceStore, type TerminalPaneInfo } from './workspaceStore'
 
 export function findTerminalPane(paneId: string): TerminalPaneInfo | null {
-  const tab = useWorkspaceStore.getState().tabs.filter(isTerminalTab).find((candidate) => candidate.panes[paneId] !== undefined)
-  return tab?.panes[paneId] ?? null
+  return tabWithPane(useWorkspaceStore.getState().tabs, paneId)?.panes[paneId] ?? null
 }
 
 export function focusTerminalPane(paneId: string): boolean {
   const workspace = useWorkspaceStore.getState()
-  const tab = workspace.tabs.filter(isTerminalTab).find((candidate) => candidate.panes[paneId] !== undefined)
+  const tab = tabWithPane(workspace.tabs, paneId)
   if (tab === undefined) {
     return false
   }

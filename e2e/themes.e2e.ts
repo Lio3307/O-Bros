@@ -1,3 +1,4 @@
+import { openSettings, openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -59,15 +60,13 @@ function lastOverlay() {
 }
 
 async function openAppearance() {
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Appearance' }).click()
+  await openSettings(app, 'Appearance')
 }
 
 test('a theme colors the whole app, the terminal and the window buttons, in dark and light mode', async () => {
   app = await launchApp({ separateHome: true })
   await recordWindowColors()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   expect(await rootColor('--color-terminal-solid')).toBe('#000000')
 
   await openAppearance()

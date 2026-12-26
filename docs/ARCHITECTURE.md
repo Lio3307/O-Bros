@@ -204,6 +204,7 @@ flowchart TB
 - `guard/git` sends common reading commands straight to the real git, so they stay fast. Everything else goes to `git-guard.cjs`, which also follows aliases, including an alias of an alias. `git.cmd` on Windows hands every command to `git-guard.cjs`, which makes the full check: a batch `for` loop over `%*` runs zero times when the arguments have an odd number of quotes, so it would have let such commands skip the guard. This costs about 100 ms per git command in PowerShell and cmd.
 - O-BROS tells an agent's git from yours by walking the process tree from the guard to the program that started it (`agentCaller.ts`). Git Bash often ends a parent before the guard runs, so the walk cannot reach the terminal. The command then counts as an agent's when an agent is running in that terminal, and as yours when none is. Your own commands are allowed as they are, except a push whose commits still have an agent author or credit line: then you are asked first. The Push button in the Changes panel makes the same check.
 - The decision is split in two: the main process finds out who is asking and what to warn about (`gitDecision.ts`), and the renderer applies your policy and asks the question (`confirmAgentGit.ts`, with the rules in `src/shared/agentGitPolicy.ts`).
+- `git-guard.cjs` and `host-guard.cjs` share `guard-common.cjs`: asking O-BROS, refusing, and running the real program.
 - If O-BROS cannot be reached, the guard refuses rather than letting the command through. Outside O-BROS the guard is not on the `PATH` at all.
 - On Windows, `git.cmd` saves `%CMDCMDLINE%` (with delayed expansion, so nothing in it runs) in `O_BROS_CMD_LINE`. When it holds a line break, Windows has already cut `%*` at that break, so `git-guard.cjs` refuses the command instead of running the shortened one.
 
@@ -313,9 +314,9 @@ Use these before writing new markup, so every screen looks and behaves the same.
 | Folder | What goes in | May import |
 |---|---|---|
 | `ui/atoms` | One element that uses no other component: `Button`, `Switch`, `Spinner`, `StatusDot`, `UsageBar`, `DisclosureChevron` | `ui/helpers` |
-| `ui/molecules` | Reusable building blocks with a layout or behaviour: `ToggleRow`, `RowText`, `Modal`, `Combobox`, `Notice`, `Card` … | atoms, helpers |
+| `ui/molecules` | Reusable building blocks with a layout or behaviour: `ToggleRow`, `RowText`, `Modal`, `PickerDialog`, `Combobox`, `Notice`, `Card` … | atoms, helpers |
 | `ui/organisms` | Shared parts that know O-BROS: they read a store or hold app data such as agent names, state texts and file icons: `AgentIcon`, `FileTypeIcon`, `ToastHost` … | atoms, molecules, helpers, stores |
-| `ui/helpers` | Hooks and functions without markup: `cn`, `useKeyboardList`, `useListBatch` … | nothing from the app |
+| `ui/helpers` | Hooks and functions without markup: `cn`, `useKeyboardList`, `useListBatch`, `useLoaded` … | nothing from the app |
 | `features` | Screens and their own parts | everything above |
 
 **Atoms and molecules hold no app data.** Texts, options and values come in as props; only a neutral word such as "Search" may be a default, and the caller can replace it. `.oxlintrc.json` enforces the imports, so `npm run lint` fails when a low level imports a store or a feature. Keep a part in its feature until a second screen needs it.
@@ -329,7 +330,8 @@ Use these before writing new markup, so every screen looks and behaves the same.
 | `SettingsPageLayout` | The title, description and header buttons of a settings page. |
 | `SettingsSection` | A titled block inside a settings page, with an optional description and action. |
 | `SegmentedControl` | A row of choices where one is selected (Unified or Side by side diff, editor and terminal settings, usage view). |
-| `PanelHeader`, `PopupMenu`, `RefreshButton`, `EditableTitle` | Side panel header, right-click and popup menus, refresh buttons, rename in place. |
+| `PickerDialog` | Every "type to find" window: Go to file, the command palette, Open terminals. |
+| `PanelHeader`, `usePopupMenu`, `RefreshButton`, `EditableTitle` | Side panel header, right-click and popup menus, refresh buttons, rename in place. |
 | `AgentIcon`, `AgentStatusBadge`, `ProviderMark` | Brand marks and the Connected / Signed in status. |
 | `Card`, `StatTile`, `Chip`, `StatusDot`, `AgentStateBadge`, `AgentName`, `Spinner`, `LoadingText`, `Dropdown`, `UsageBar` | Boxes, numbers, small labels, state colours, loading states, select menus and usage bars. |
 

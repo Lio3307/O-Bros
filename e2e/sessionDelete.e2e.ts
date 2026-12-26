@@ -1,3 +1,4 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
@@ -42,9 +43,8 @@ test.afterEach(async () => {
   await app.close()
 })
 
-test('deletes all Codex sessions from Storage and memory', async () => {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+async function deleteAllCodexSessions(): Promise<void> {
+  await openSettings(app, 'Storage and memory')
   await app.window.getByRole('switch', { name: 'Delete permanently' }).check()
 
   const codexRow = app.window.locator('.conversation-row', { hasText: 'Codex' })
@@ -53,6 +53,10 @@ test('deletes all Codex sessions from Storage and memory', async () => {
   await codexRow.getByRole('button', { name: 'All', exact: true }).click()
   await codexRow.getByRole('button', { name: 'Delete' }).click()
   await app.window.getByRole('button', { name: 'Delete permanently', exact: true }).click()
+}
+
+test('deletes all Codex sessions from Storage and memory', async () => {
+  await deleteAllCodexSessions()
 
   await expect.poll(countSessionFiles, { timeout: 20_000 }).toBe(0)
   await expect(app.window.getByText('Deleted 3 sessions', { exact: false })).toBeVisible()
@@ -60,8 +64,7 @@ test('deletes all Codex sessions from Storage and memory', async () => {
 
 test('clicking an agent on the space map opens its row', async () => {
   await writeFile(join(sessionsFolder, 'large-attachment.bin'), Buffer.alloc(SIZE_THAT_GETS_ITS_OWN_BLOCK))
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+  await openSettings(app, 'Storage and memory')
   const codexRow = app.window.locator('.conversation-row', { hasText: 'Codex' })
   await expect(codexRow).toContainText('3 conversations', { timeout: 20_000 })
   await expect(codexRow.getByRole('button', { name: 'Delete' })).toHaveCount(0)
@@ -80,15 +83,7 @@ test('keeps deleting when one session is in use, and says which could not be del
   ])
   try {
     await new Promise((resolve) => setTimeout(resolve, 2000))
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
-    await app.window.getByRole('switch', { name: 'Delete permanently' }).check()
-    const codexRow = app.window.locator('.conversation-row', { hasText: 'Codex' })
-    await expect(codexRow).toContainText('3 conversations', { timeout: 20_000 })
-    await codexRow.locator('.conversation-row-head').click()
-  await codexRow.getByRole('button', { name: 'All', exact: true }).click()
-    await codexRow.getByRole('button', { name: 'Delete' }).click()
-    await app.window.getByRole('button', { name: 'Delete permanently', exact: true }).click()
+    await deleteAllCodexSessions()
 
     await expect(app.window.getByText('1 session could not be deleted', { exact: false })).toBeVisible({ timeout: 20_000 })
     await expect.poll(countSessionFiles, { timeout: 10_000 }).toBe(1)
@@ -98,8 +93,7 @@ test('keeps deleting when one session is in use, and says which could not be del
 })
 
 test('History selects several conversations or all of them, says how many, and deletes them after asking', async () => {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+  await openSettings(app, 'Storage and memory')
   await app.window.getByRole('switch', { name: 'Delete permanently' }).check()
   await app.window.getByTitle('History', { exact: true }).click()
   const rows = app.window.locator('.session-row')
@@ -141,8 +135,7 @@ test('History selects several conversations or all of them, says how many, and d
 })
 
 test('History deletes everything shown with Select all, and says all in the question', async () => {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+  await openSettings(app, 'Storage and memory')
   await app.window.getByRole('switch', { name: 'Delete permanently' }).check()
   await app.window.getByTitle('History', { exact: true }).click()
   await expect(app.window.locator('.session-row')).toHaveCount(3, { timeout: 20_000 })

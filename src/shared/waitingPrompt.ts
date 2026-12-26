@@ -1,3 +1,5 @@
+import { includesAny } from './textMatch'
+
 const TAIL_LENGTH = 1200
 const REPAINT_MATCH_LENGTH = 40
 const ESCAPE = '\u001b'
@@ -66,8 +68,7 @@ export function appendToTail(tail: string, chunk: string): string {
 }
 
 export function looksLikeWaitingForInput(tail: string): boolean {
-  const lowered = tail.toLowerCase()
-  return WAITING_PHRASES.some((phrase) => lowered.includes(phrase))
+  return includesAny(tail, WAITING_PHRASES)
 }
 
 export function isRepaintOfQuestion(before: string, after: string): boolean {
@@ -76,13 +77,11 @@ export function isRepaintOfQuestion(before: string, after: string): boolean {
 }
 
 export function looksLikeAwaitingApproval(screen: string): boolean {
-  const lowered = screen.toLowerCase()
-  return AWAITING_PHRASES.some((phrase) => lowered.includes(phrase))
+  return includesAny(screen, AWAITING_PHRASES)
 }
 
 const WORKING_PHRASES = ['esc to interrupt']
 
 export function looksLikeStillWorking(screen: string): boolean {
-  const lowered = screen.toLowerCase()
-  return WORKING_PHRASES.some((phrase) => lowered.includes(phrase))
+  return includesAny(screen, WORKING_PHRASES)
 }

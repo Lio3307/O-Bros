@@ -1,3 +1,5 @@
+import { openSettings, reloadApp } from './appSetup'
+import { git } from './gitHelper'
 import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -12,10 +14,6 @@ test.afterEach(async () => {
 })
 
 const QUESTION = 'Do you trust this folder?'
-
-function git(cwd: string, ...args: string[]): void {
-  execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@e.c', ...args], { cwd, stdio: 'ignore' })
-}
 
 function marker(name: string): string {
   return join(app.projectFolder, '..', `RAN-${name}.txt`).split('\\').join('/')
@@ -43,8 +41,7 @@ async function plantLanguageServerTrap(): Promise<void> {
 }
 
 async function openFolder(): Promise<void> {
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   const isAlreadyAsking = await app.window.locator('.modal', { hasText: QUESTION }).isVisible()
   if (!isAlreadyAsking) {
     await app.window.getByTitle(app.projectFolder, { exact: true }).click({ timeout: 5000 }).catch(() => undefined)
@@ -94,8 +91,7 @@ test('trust is remembered after a restart of the page, and only asked once', asy
   await openFolder()
   const dialog = app.window.locator('.modal', { hasText: QUESTION })
   await dialog.getByRole('button', { name: 'Trust this folder' }).click({ timeout: 15_000 })
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await openFolder()
   await app.window.waitForTimeout(2000)
   await expect(dialog).toHaveCount(0)
@@ -107,8 +103,7 @@ test('Settings lists a trusted folder, and stopping trust turns the Git panel of
   await openFolder()
   const dialog = app.window.locator('.modal', { hasText: QUESTION })
   await dialog.getByRole('button', { name: 'Trust this folder' }).click({ timeout: 15_000 })
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Project folders' }).click()
+  await openSettings(app, 'Project folders')
   const row = app.window.locator('.settings-section .table-row', { hasText: app.projectFolder })
   await row.getByRole('button', { name: 'Stop trusting' }).click()
   await expect(app.window.getByText('No trusted folders yet.')).toBeVisible()

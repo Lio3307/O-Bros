@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { execFile } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
@@ -35,8 +36,7 @@ async function isBunInstalled(): Promise<boolean> {
 }
 
 async function typeInNewTerminal(command: string): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.workspace .xterm-helper-textarea').first()
   await input.waitFor({ state: 'attached' })
   await app.window.waitForTimeout(2500)

@@ -6,7 +6,7 @@ import { isTerminalTab, useWorkspaceStore } from '../../state/workspaceStore'
 
 const ANSWER_WITHIN_MS = 100_000
 
-export const ANSWER_WINDOW_NOTE = 'If you do not answer within 100 seconds, the answer is no.'
+const ANSWER_WINDOW_NOTE = 'If you do not answer within 100 seconds, the answer is no.'
 export const REFUSED_REASON = 'The user said no, or did not answer within 100 seconds.'
 
 export function isTeamMember(paneId: string): boolean {
@@ -25,6 +25,11 @@ export function whoAsks(paneId: string, fromAgent: boolean): string {
     }
   }
   return fromAgent ? 'An agent' : 'A command'
+}
+
+export function commandQuestion(who: string, request: { command: string; cwd: string }, warnings: string[]): string {
+  const warningLines = warnings.length > 0 ? ['', ...warnings] : []
+  return [`${who} wants to run:`, '', request.command, '', `in ${request.cwd}`, ...warningLines, '', ANSWER_WINDOW_NOTE].join('\n')
 }
 
 function notifyIfAway(title: string): void {

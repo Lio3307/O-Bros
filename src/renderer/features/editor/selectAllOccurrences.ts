@@ -1,10 +1,6 @@
+import { isWordCharacter } from './completionText'
 import { EditorSelection, type SelectionRange } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
-
-function isWordCharacter(character: string): boolean {
-  const isLetterOrDigit = character.toLowerCase() !== character.toUpperCase() || (character >= '0' && character <= '9')
-  return isLetterOrDigit || character === '_' || character === '$'
-}
 
 function isWholeWordAt(text: string, from: number, to: number): boolean {
   const before = from === 0 ? '' : text.charAt(from - 1)

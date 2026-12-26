@@ -1,5 +1,5 @@
 import { closestProject } from '../../../shared/closestProject'
-import { comparablePath, isPathInside } from '../../../shared/paths'
+import { isSamePath, isPathInside } from '../../../shared/paths'
 import { useProjectsStore } from '../../state/projectsStore'
 import type { WorkspaceTab } from '../../state/workspaceStore'
 
@@ -37,7 +37,7 @@ function livesRightIn(tab: WorkspaceTab, projectPath: string | null): boolean {
   if (projectPath === null || tab.kind === 'file' || tab.cwd === null) {
     return true
   }
-  return comparablePath(tab.cwd, true) === comparablePath(projectPath, true)
+  return isSamePath(tab.cwd, projectPath, true)
 }
 
 export function settledActiveTabId(

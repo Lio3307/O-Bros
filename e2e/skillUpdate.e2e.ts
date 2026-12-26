@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -14,8 +15,7 @@ test('offers to update an outdated wot skill and tells the agent about it', asyn
     const notice = app.window.locator('.toast', { hasText: 'The wot skill has an update (1.0.0 →' })
     await expect(notice).toBeVisible({ timeout: 20_000 })
 
-    await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-    await app.window.getByTitle('Plain terminal in the selected folder').click()
+    await openTerminalIn(app)
     const input = app.window.locator('.workspace .xterm-helper-textarea').first()
     await input.waitFor({ state: 'attached' })
     await input.focus()

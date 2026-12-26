@@ -1,3 +1,4 @@
+import { hasPathSeparator } from './paths'
 import type { AcpAgent } from './acpRegistry'
 import type { ProviderId } from './types'
 
@@ -86,7 +87,7 @@ export function agentStatusOf(
     return 'checking'
   }
   const program = programOf(command)
-  if (program.includes('/') || program.includes('\\')) {
+  if (hasPathSeparator(program)) {
     return 'custom-path'
   }
   if (!installedCommands.includes(program.toLowerCase())) {

@@ -1,15 +1,8 @@
-import { basename } from 'node:path'
 import type { SessionMessage } from '../../../shared/types'
-import {
-  MAX_HEADER_LINES,
-  MAX_TITLE_LENGTH,
-  TRANSCRIPT_EXTENSION,
-  isJsonLinesFile,
-  type TranscriptFormat,
-  type TranscriptHeader
-} from './transcriptFormat'
-import { readMessagesFrom, readTranscriptLines } from './transcriptLines'
-import { extractText, isReadableUserText, type ContentBlock } from './transcriptText'
+import { isJsonLinesFile, type TranscriptFormat } from './transcriptFormat'
+import { readTranscriptHeader, type SessionFacts, userTextOf } from './transcriptHeader'
+import { readMessagesFrom } from './transcriptLines'
+import { conversationMessage, type ContentBlock } from './transcriptText'
 
 interface CodexLine {
   type?: string
@@ -27,37 +20,11 @@ const IGNORED_USER_PREFIXES = ['<', '# AGENTS.md']
 
 function readableMessage(line: CodexLine): SessionMessage | null {
   const payload = line.payload
-  const isConversationMessage = line.type === 'response_item' && payload?.type === 'message'
-  if (!isConversationMessage || (payload.role !== 'user' && payload.role !== 'assistant')) {
-    return null
-  }
-  const text = extractText(payload.content, TEXT_BLOCK_TYPES).trim()
-  if (payload.role === 'user' && !isReadableUserText(text, IGNORED_USER_PREFIXES)) {
-    return null
-  }
-  return text.length > 0 ? { role: payload.role, text } : null
+  return line.type === 'response_item' && payload?.type === 'message' ? conversationMessage(payload.role, payload.content, TEXT_BLOCK_TYPES, IGNORED_USER_PREFIXES) : null
 }
 
-async function readHeader(filePath: string): Promise<TranscriptHeader> {
-  let sessionId = basename(filePath, TRANSCRIPT_EXTENSION)
-  let projectPath: string | null = null
-
-  for await (const line of readTranscriptLines<CodexLine>(filePath, MAX_HEADER_LINES)) {
-    if (line.type === 'session_meta') {
-      sessionId = line.payload?.id ?? sessionId
-      projectPath = line.payload?.cwd ?? null
-    }
-    const message = readableMessage(line)
-    if (message?.role === 'user') {
-      return { sessionId, title: message.text.slice(0, MAX_TITLE_LENGTH), projectPath }
-    }
-  }
-
-  return { sessionId, title: 'Untitled session', projectPath }
-}
-
-function readMessagesFromByte(filePath: string, startByte: number) {
-  return readMessagesFrom(filePath, startByte, readableMessage)
+function factsAfter(line: CodexLine, known: SessionFacts): SessionFacts {
+  return line.type === 'session_meta' ? { sessionId: line.payload?.id ?? known.sessionId, projectPath: line.payload?.cwd ?? null } : known
 }
 
 export const codexFormat: TranscriptFormat = {
@@ -67,6 +34,6 @@ export const codexFormat: TranscriptFormat = {
   isTranscriptFile: isJsonLinesFile,
   isAppendOnly: true,
   canDelete: true,
-  readHeader,
-  readMessagesFrom: readMessagesFromByte
+  readHeader: (filePath) => readTranscriptHeader(filePath, factsAfter, (line) => userTextOf(readableMessage(line))),
+  readMessagesFrom: (filePath, startByte) => readMessagesFrom(filePath, startByte, readableMessage)
 }

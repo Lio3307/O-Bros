@@ -1,7 +1,8 @@
+import { canShowMoreCommits } from '../../state/commitPaging'
 import { Network } from 'lucide-react'
 import { formatAge } from '../../../shared/time'
 import { useChangesStore } from '../../state/changesStore'
-import { canShowMoreCommits, useCommitHistoryStore } from '../../state/commitHistoryStore'
+import { HISTORY_PAGING, useCommitHistoryStore } from '../../state/commitHistoryStore'
 import { Button } from '../../ui/atoms/Button'
 import { useNow } from '../../ui/helpers/useNow'
 import { CommitFiles } from './CommitFiles'
@@ -57,7 +58,7 @@ export function CommitHistory({ repoPath }: CommitHistoryProps) {
           </div>
         )
       })}
-      {canShowMoreCommits(commits.length, limit) && (
+      {canShowMoreCommits(commits.length, limit, HISTORY_PAGING) && (
         <Button variant="link" onClick={() => showMore(repoPath)}>
           Show more commits
         </Button>

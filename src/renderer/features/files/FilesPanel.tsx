@@ -1,3 +1,4 @@
+import { usePopupMenu } from '../../ui/molecules/usePopupMenu'
 import { GitBranch, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { lastPathSegment } from '../../../shared/paths'
@@ -7,7 +8,6 @@ import type { GitStatus } from '../../../shared/types'
 import { useProjectsStore } from '../../state/projectsStore'
 import { useWorkspaceStore, type WorkspaceTab } from '../../state/workspaceStore'
 import { FileTypeIcon } from '../../ui/organisms/FileTypeIcon'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { useLiveRefresh } from '../../ui/helpers/useLiveRefresh'
 import { FileTree } from './FileTree'
 import { buildRootMenuItems } from './fileTreeMenu'
@@ -18,12 +18,6 @@ import { Button } from '../../ui/atoms/Button'
 import { pluralize } from '../../../shared/pluralize'
 
 const SEARCH_DEBOUNCE_MS = 200
-
-interface OpenMenu {
-  x: number
-  y: number
-  items: PopupMenuItem[]
-}
 
 function changeCountText(status: GitStatus): string {
   const count = new Set(status.changes.map((change) => change.path)).size
@@ -70,8 +64,7 @@ export function FilesPanel() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<MergedHit[]>([])
-  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
-  const closeMenu = useCallback(() => setOpenMenu(null), [])
+  const { menu, showAtPointer } = usePopupMenu()
   const refreshTree = useFileTreeStore((state) => state.refresh)
   const gitStatus = useGitMarksStore((state) => (state.projectPath === rootPath ? state.status : undefined))
   const loadGitMarks = useGitMarksStore((state) => state.load)
@@ -134,8 +127,7 @@ export function FilesPanel() {
     if (event.target !== event.currentTarget || rootPath === null) {
       return
     }
-    event.preventDefault()
-    setOpenMenu({ x: event.clientX, y: event.clientY, items: buildRootMenuItems(rootPath) })
+    showAtPointer(event, buildRootMenuItems(rootPath))
   }
 
   return (
@@ -176,7 +168,7 @@ export function FilesPanel() {
           <FileTree directoryPath={rootPath} depth={0} selectedPath={selectedPath} onOpenFile={openFileTab} />
         )}
       </div>
-      {openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} onClose={closeMenu} />}
+      {menu}
     </aside>
   )
 }

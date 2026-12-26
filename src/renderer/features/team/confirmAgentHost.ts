@@ -3,23 +3,19 @@ import type { AgentHostAnswer, AgentHostRequest } from '../../../shared/types'
 import { useAgentCommitStore } from '../../state/agentCommitStore'
 import type { ConfirmOptions } from '../../state/confirmStore'
 import { useTerminalSettingsStore } from '../../state/terminalSettingsStore'
-import { ANSWER_WINDOW_NOTE, askInTime, isTeamMember, REFUSED_REASON, whoAsks } from './agentQuestion'
+import { askInTime, commandQuestion, isTeamMember, REFUSED_REASON, whoAsks } from './agentQuestion'
 
 const TOKEN_WORD = 'token'
 const TOKEN_WARNING = 'This shows your sign-in token to the agent. Anyone with the token can act as you.'
 
 function questionFor(request: AgentHostRequest, action: string): ConfirmOptions {
-  const lines = [
-    `${whoAsks(request.paneId, true)} wants to run:`,
-    '',
-    request.command,
-    '',
-    `in ${request.cwd}`,
-    ...(action.includes(TOKEN_WORD) ? ['', TOKEN_WARNING] : []),
-    '',
-    ANSWER_WINDOW_NOTE
-  ]
-  return { title: `Allow it to run ${action}?`, message: lines.join('\n'), confirmLabel: 'Allow', tone: action.includes(TOKEN_WORD) ? 'warning' : undefined }
+  const showsToken = action.includes(TOKEN_WORD)
+  return {
+    title: `Allow it to run ${action}?`,
+    message: commandQuestion(whoAsks(request.paneId, true), request, showsToken ? [TOKEN_WARNING] : []),
+    confirmLabel: 'Allow',
+    tone: showsToken ? 'warning' : undefined
+  }
 }
 
 export async function confirmAgentHost(request: AgentHostRequest): Promise<AgentHostAnswer> {

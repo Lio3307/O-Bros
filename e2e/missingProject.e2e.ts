@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -28,8 +28,7 @@ function missingNotice() {
 test('marks a project folder that is gone and explains it in a new terminal', async () => {
   await expect(missingNotice()).toContainText('Folder not found')
 
-  await app.window.getByTitle(gonePath, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app, gonePath)
   await expect(app.window.locator('.xterm-rows').last()).toContainText('This folder is not available', { timeout: 5000 })
 
   await app.window.locator('.rail').getByTitle('Changes', { exact: false }).first().click()

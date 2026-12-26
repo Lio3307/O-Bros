@@ -1,3 +1,4 @@
+import { openTerminalIn, quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -22,7 +23,7 @@ test('shows an arrow only where there is something to open', async () => {
   await writeFile(join(app.projectFolder, 'src', 'index.ts'), 'export {}\n', 'utf8')
   await expect(rootHeader.getByTitle('Show or hide folders')).toHaveCount(1, { timeout: LIVE_TIMEOUT_MS })
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Toggle files panel').click()
   const filesPanel = app.window.locator('.files-panel')
   const emptyRow = filesPanel.locator('.row', { hasText: 'empty-folder' })
@@ -38,11 +39,8 @@ test('a file dropped on the editor opens in its own tab instead of being pasted 
   app = await launchApp()
   const otherFile = join(app.projectFolder, 'other.txt')
   await writeFile(otherFile, 'text of the other file\n', 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('notes')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'notes')
   const editor = app.window.locator('.cm-content')
   await expect(editor).toContainText('first line')
 
@@ -62,8 +60,7 @@ test('ctrl-clicked files and folders from the tree drop on a terminal together, 
   await mkdir(join(app.projectFolder, 'my folder'))
   await writeFile(join(app.projectFolder, 'my folder', 'inside.txt'), 'x', 'utf8')
   await writeFile(join(app.projectFolder, 'second.txt'), 'x', 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await app.window.waitForTimeout(2500)
   await app.window.getByTitle('Toggle files panel').click()
   const filesPanel = app.window.locator('.files-panel')

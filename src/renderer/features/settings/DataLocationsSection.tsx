@@ -1,6 +1,6 @@
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import { RowText } from '../../ui/molecules/RowText'
 import { FolderOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import type { DataLocation, DataLocationKind } from '../../../shared/types'
 import { toast } from '../../state/toastStore'
@@ -84,14 +84,7 @@ function LocationRow({ location }: { location: DataLocation }) {
 }
 
 export function DataLocationsSection() {
-  const [locations, setLocations] = useState<DataLocation[] | null>(null)
-
-  useEffect(() => {
-    window.api.storage
-      .locations()
-      .then(setLocations)
-      .catch(() => setLocations([]))
-  }, [])
+  const [locations] = useLoaded(() => window.api.storage.locations(), [])
 
   return (
     <SettingsSection

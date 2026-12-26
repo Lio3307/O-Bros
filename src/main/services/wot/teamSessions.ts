@@ -1,6 +1,4 @@
-import { app } from 'electron'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename } from 'node:path'
 import {
   findTeamSessionId,
   isSessionFileOf,
@@ -9,7 +7,8 @@ import {
   type TeamSessionRecord
 } from '../../../shared/teamSessions'
 import type { RemoveSessionsResult } from '../../../shared/types'
-import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists } from '../fileSystem'
+import { IS_PATH_CASE_INSENSITIVE } from '../fileSystem'
+import { createSavedList } from '../savedList'
 import { readSessionCandidates, realFolderOf } from '../sessions/sessionCandidates'
 import { removeSessions } from '../sessions/sessionRemoval'
 import { listSourceFiles, readSessionSources, type SourceFile } from '../sessions/sessionSources'
@@ -24,50 +23,21 @@ export interface TeamSessionFile {
 
 const RESOLVE_WINDOW_MS = 24 * 60 * 60 * 1000
 
-let records: TeamSessionRecord[] = []
-let loading: Promise<void> | null = null
-let saving: Promise<void> = Promise.resolve()
+const savedRecords = createSavedList('team-sessions.json', readTeamSessionRecords, (records) => records.slice(-MAX_TEAM_SESSION_RECORDS))
 
-function recordsFilePath(): string {
-  return join(app.getPath('userData'), 'team-sessions.json')
+export function rememberTeamSession(record: TeamSessionRecord): Promise<void> {
+  return savedRecords.change((records) => [...records, record])
 }
 
-function ensureLoaded(): Promise<void> {
-  loading ??= readJsonIfExists<unknown>(recordsFilePath())
-    .catch(() => null)
-    .then((saved) => {
-      records = [...readTeamSessionRecords(saved), ...records].slice(-MAX_TEAM_SESSION_RECORDS)
-    })
-  return loading
-}
-
-function save(): void {
-  const snapshot = records
-  saving = saving
-    .then(async () => {
-      await mkdir(dirname(recordsFilePath()), { recursive: true })
-      await writeFile(recordsFilePath(), JSON.stringify(snapshot), 'utf8')
-    })
-    .catch(() => undefined)
-}
-
-export async function rememberTeamSession(record: TeamSessionRecord): Promise<void> {
-  await ensureLoaded()
-  records = [...records, record].slice(-MAX_TEAM_SESSION_RECORDS)
-  save()
-}
-
-export async function noteTeamSessionId(memberId: string, sessionId: string): Promise<void> {
-  await ensureLoaded()
-  records = records.map((record) => (record.memberId === memberId ? { ...record, sessionId } : record))
-  save()
+export function noteTeamSessionId(memberId: string, sessionId: string): Promise<void> {
+  return savedRecords.change((records) => records.map((record) => (record.memberId === memberId ? { ...record, sessionId } : record)))
 }
 
 function baseNameOf(file: SourceFile): string {
   return basename(file.filePath, TRANSCRIPT_EXTENSION)
 }
 
-async function resolvePendingRecords(files: SourceFile[]): Promise<void> {
+async function resolvePendingRecords(files: SourceFile[], records: TeamSessionRecord[]): Promise<void> {
   const now = Date.now()
   const pending = records.filter(
     (record) => record.sessionId === null && record.taskStart !== '' && now - record.startedAt < RESOLVE_WINDOW_MS
@@ -87,14 +57,14 @@ async function resolvePendingRecords(files: SourceFile[]): Promise<void> {
     }
   }
   if (hasResolved) {
-    save()
+    savedRecords.save()
   }
 }
 
 export async function listTeamSessionFiles(): Promise<TeamSessionFile[]> {
-  await ensureLoaded()
+  const records = await savedRecords.load()
   const files = await listSourceFiles(await readSessionSources())
-  await resolvePendingRecords(files)
+  await resolvePendingRecords(files, records)
   return records.flatMap((record) => {
     const sessionId = record.sessionId
     const file = sessionId === null ? undefined : files.find((candidate) => isSessionFileOf(baseNameOf(candidate), sessionId))

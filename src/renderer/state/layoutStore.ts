@@ -23,6 +23,7 @@ interface LayoutState {
   closeCommandPalette: () => void
   setTerminalListVisible: (isVisible: boolean) => void
   selectSettingsPage: (page: SettingsPage) => void
+  openSettingsPage: (page: SettingsPage) => void
 }
 
 export const useLayoutStore = create<LayoutState>()((set, get) => ({
@@ -60,5 +61,7 @@ export const useLayoutStore = create<LayoutState>()((set, get) => ({
 
   setTerminalListVisible: (isTerminalListVisible) => set({ isTerminalListVisible }),
 
-  selectSettingsPage: (settingsPage) => set({ settingsPage })
+  selectSettingsPage: (settingsPage) => set({ settingsPage }),
+
+  openSettingsPage: (settingsPage) => set({ settingsPage, section: 'settings', sidebarMode: 'expanded' })
 }))

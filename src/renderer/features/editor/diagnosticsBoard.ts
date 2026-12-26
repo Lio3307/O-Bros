@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/clamp'
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
 import { Prec } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
@@ -13,7 +14,7 @@ function withinDocument(view: EditorView, diagnostics: Diagnostic[]): Diagnostic
   const length = view.state.doc.length
   return diagnostics
     .filter((diagnostic) => diagnostic.from <= length)
-    .map((diagnostic) => ({ ...diagnostic, to: Math.min(Math.max(diagnostic.to, diagnostic.from), length) }))
+    .map((diagnostic) => ({ ...diagnostic, to: clamp(diagnostic.to, diagnostic.from, length) }))
 }
 
 function combinedAndPublished(view: EditorView, filePath: string): Diagnostic[] {

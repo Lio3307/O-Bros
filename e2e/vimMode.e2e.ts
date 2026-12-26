@@ -1,3 +1,4 @@
+import { openSettings, quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -8,13 +9,6 @@ let app: RunningApp
 test.afterEach(async () => {
   await app.close()
 })
-
-async function openFile(name: string): Promise<void> {
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill(name)
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
-}
 
 async function keys(sequence: string[]): Promise<void> {
   for (const key of sequence) {
@@ -28,12 +22,11 @@ test('Vim mode edits with motions, registers, marks and macros, and :w, :q and :
   const filePath = join(app.projectFolder, 'list.txt')
   await writeFile(filePath, 'alpha\nbeta\ngamma', 'utf8')
 
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Editor', exact: true }).click()
+  await openSettings(app, 'Editor')
   await app.window.getByText('Use Vim keys in the editor').click()
   await app.window.getByTitle('Projects', { exact: true }).click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await openFile('list.txt')
+  await selectProject(app)
+  await quickOpen(app, 'list.txt')
 
   const editor = app.window.locator('.cm-content')
   await expect(editor).toContainText('alpha')

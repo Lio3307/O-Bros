@@ -2,6 +2,10 @@ function normalizeSeparators(path: string): string {
   return path.split('\\').join('/')
 }
 
+export function hasPathSeparator(text: string): boolean {
+  return text.includes('/') || text.includes('\\')
+}
+
 export function lastPathSegment(path: string): string {
   const trimmed = comparablePath(path, false)
   const segment = trimmed.slice(trimmed.lastIndexOf('/') + 1)
@@ -31,6 +35,10 @@ export function comparablePath(path: string, ignoreCase: boolean): string {
   return ignoreCase ? normalized.toLowerCase() : normalized
 }
 
+export function isSamePath(first: string, second: string, ignoreCase: boolean): boolean {
+  return comparablePath(first, ignoreCase) === comparablePath(second, ignoreCase)
+}
+
 export function isDriveSegment(segment: string): boolean {
   return segment.length === 2 && segment.charAt(1) === ':'
 }
@@ -46,7 +54,7 @@ export function parentPath(path: string): string {
 }
 
 export function isDriveRoot(path: string): boolean {
-  return comparablePath(parentPath(path), true) === comparablePath(path, true)
+  return isSamePath(parentPath(path), path, true)
 }
 
 export function isAbsolutePath(path: string): boolean {

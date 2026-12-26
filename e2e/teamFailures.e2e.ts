@@ -1,3 +1,4 @@
+import { installSharedSkill, openPlainTerminal, openTerminalIn } from './appSetup'
 import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
@@ -48,15 +49,8 @@ const AGENT_WRAPPERS: Record<string, string> = isWindows
 
 test.beforeEach(async () => {
   app = await launchApp({ separateHome: true, binFiles: { 'fake-agent.cjs': FAKE_AGENT_SOURCE, ...AGENT_WRAPPERS } })
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
-  const sharedRow = app.window.locator('.table-row', { hasText: 'Shared skills folder' })
-  await sharedRow.getByRole('button', { name: 'Install' }).click()
-  await expect(sharedRow.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 15_000 })
-  await app.window.getByTitle('Projects').click()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await installSharedSkill(app)
+  await openTerminalIn(app)
 })
 
 test.afterEach(async () => {
@@ -148,7 +142,7 @@ test('another terminal cannot see or stop a member it did not summon', async () 
   await runInTerminal('wot spawn codex --interactive --name helper --task "first job"', 'spawn-proof.txt')
   await expect.poll(() => readProof(app, 'fake-agent-received.txt'), { timeout: 60_000 }).toBe('first job')
 
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await app.window.waitForTimeout(2000)
   const otherTerminal = activeTabTerminalInput()
   expect(await runInTerminal('wot list', 'other-list.txt', otherTerminal)).toContain('You have no team members right now')

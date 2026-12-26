@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -18,8 +19,7 @@ test('notices an agent typed into a plain terminal shortly after Enter', async (
     await mkdir(agentFolder, { recursive: true })
     await writeFile(join(agentFolder, 'cli.js'), WAITING_AGENT_SOURCE, 'utf8')
 
-    await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-    await app.window.getByTitle('Plain terminal in the selected folder').click()
+    await openTerminalIn(app)
     const input = app.window.locator('.workspace .xterm-helper-textarea').first()
     await input.waitFor({ state: 'attached' })
     await app.window.waitForTimeout(2000)
@@ -47,8 +47,7 @@ test('groups agents by folder and names every agent inside one terminal', async 
   }
   const app = await launchApp({ separateHome: true, settings: { projectRoots: [first, second] } })
   async function runInNewTerminal(folder: string, command: string): Promise<void> {
-    await app.window.getByTitle(folder, { exact: true }).click()
-    await app.window.getByTitle('Plain terminal in the selected folder').click()
+    await openTerminalIn(app, folder)
     await app.window.waitForTimeout(2500)
     await app.window.locator('.workspace .xterm-helper-textarea:focus').waitFor({ state: 'attached' })
     await app.window.keyboard.type(command)

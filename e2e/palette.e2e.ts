@@ -1,3 +1,4 @@
+import { selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -36,7 +37,7 @@ test('shows the current shortcut next to a command and says when nothing matches
 })
 
 test('runs a terminal command from the palette', async () => {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.keyboard.press('ControlOrMeta+Shift+P')
   await app.window.getByPlaceholder('Type a command, for example: split, push, agents').fill('new terminal')
   await app.window.keyboard.press('Enter')

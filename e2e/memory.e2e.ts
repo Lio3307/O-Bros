@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -35,8 +36,7 @@ async function readMemory(app: RunningApp): Promise<MemoryReading> {
 }
 
 async function openTerminal(app: RunningApp, index: number): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.xterm-helper-textarea').last()
   await input.waitFor({ state: 'attached' })
   await input.focus()

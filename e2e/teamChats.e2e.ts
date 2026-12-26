@@ -1,3 +1,4 @@
+import { installSharedSkill, openSettings, openTerminalIn, reloadApp, saveLaunchers } from './appSetup'
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
@@ -58,9 +59,8 @@ const CODEX_WRAPPERS: Record<string, string> = isWindows
 test.beforeEach(async () => {
   app = await launchApp({ separateHome: true, binFiles: { 'fake-codex.cjs': FAKE_CODEX_SOURCE, ...CODEX_WRAPPERS } })
   const launchers = [{ id: 'codex', name: 'Codex', command: 'codex' }]
-  await app.window.evaluate((saved) => localStorage.setItem('o-bros.agentLaunchers', saved), JSON.stringify(launchers))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await saveLaunchers(app, launchers)
+  await reloadApp(app)
 })
 
 test.afterEach(async () => {
@@ -68,22 +68,14 @@ test.afterEach(async () => {
 })
 
 async function openStoragePage(): Promise<void> {
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+  await openSettings(app, 'Storage and memory')
 }
 
 test('marks a team member conversation in History and deletes it from Storage', async () => {
   test.setTimeout(120_000)
-  await app.window.getByTitle('Settings').click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Team (wot)' }).click()
-  const sharedRow = app.window.locator('.table-row', { hasText: 'Shared skills folder' })
-  await sharedRow.getByRole('button', { name: 'Install' }).click()
-  await expect(sharedRow.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 15_000 })
-  await app.window.getByTitle('Projects').click()
+  await installSharedSkill(app)
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await openTerminalIn(app)
   await typeInTerminal(app, savedOutput('wot spawn codex --interactive --name reviewer --task "Review the notes file please"', 'spawn-proof.txt'))
   await expect.poll(() => readProof(app, 'fake-codex-received.txt'), { timeout: 60_000 }).toBe('Review the notes file please')
   await typeInTerminal(app, savedOutput('wot stop reviewer', 'stop-proof.txt'))

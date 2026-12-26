@@ -1,23 +1,14 @@
+import { fileExists, openSettings, openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
-import { access, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
 const TERMINAL_COUNT = 8
 const BUSY_OUTPUT_LINES = 3000
 
-async function fileExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
-  }
-}
-
 async function openTerminalInProject(app: RunningApp): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.xterm-helper-textarea').last()
   await input.waitFor({ state: 'attached' })
   await input.focus()
@@ -73,8 +64,7 @@ test('keeps the window responsive while a terminal prints a lot of output', asyn
     await app.window.keyboard.type(printManyLinesCommand())
     await app.window.keyboard.press('Enter')
 
-    await app.window.getByTitle('Settings', { exact: true }).click()
-    await app.window.getByText('Storage and memory', { exact: true }).first().click()
+    await openSettings(app, 'Storage and memory')
     await expect(app.window.getByRole('heading', { name: 'Free space safely' })).toBeVisible({ timeout: 10_000 })
   } finally {
     await app.close()

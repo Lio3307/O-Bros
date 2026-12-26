@@ -1,5 +1,6 @@
+import { fileExists, openPlainTerminal, openSettings, openTerminalIn, quickOpen, reloadApp, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
-import { access, mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -13,26 +14,13 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function selectSampleProject(): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-}
-
-async function fileExists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath)
-    return true
-  } catch {
-    return false
-  }
-}
-
 test('shows the project from settings', async () => {
   await expect(app.window.getByTitle(app.projectFolder, { exact: true })).toBeVisible()
 })
 
 test('runs a command in a plain terminal', async () => {
-  await selectSampleProject()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await selectProject(app)
+  await openPlainTerminal(app)
 
   const terminalInput = app.window.locator('.xterm-helper-textarea').first()
   await terminalInput.waitFor({ state: 'attached' })
@@ -44,11 +32,8 @@ test('runs a command in a plain terminal', async () => {
 })
 
 test('edits and saves a file opened with quick open', async () => {
-  await selectSampleProject()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('notes')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'notes')
 
   const editor = app.window.locator('.cm-content')
   await editor.waitFor({ state: 'visible' })
@@ -62,9 +47,7 @@ test('edits and saves a file opened with quick open', async () => {
 })
 
 test('opens the storage and update settings pages', async () => {
-  await app.window.getByTitle('Settings', { exact: true }).click()
-
-  await app.window.getByText('Storage and memory', { exact: true }).first().click()
+  await openSettings(app, 'Storage and memory')
   await expect(app.window.getByRole('heading', { name: 'Free space safely' })).toBeVisible()
 
   await app.window.getByText('About and updates', { exact: true }).first().click()
@@ -73,8 +56,7 @@ test('opens the storage and update settings pages', async () => {
 
 test('keeps a project folder collapsed after visiting another page', async () => {
   await mkdir(join(app.projectFolder, 'src'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   const rootBlock = app.window.locator('.root-block')
   await expect(rootBlock.getByText('src', { exact: true })).toBeVisible({ timeout: 15_000 })
 
@@ -84,17 +66,14 @@ test('keeps a project folder collapsed after visiting another page', async () =>
   await app.window.getByTitle('Projects', { exact: true }).click()
   await expect(rootBlock.getByText('src', { exact: true })).toHaveCount(0)
 
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await expect(rootBlock.getByText('src', { exact: true })).toHaveCount(0)
 })
 
 test('hides and shows the terminals of a folder', async () => {
   await mkdir(join(app.projectFolder, 'web'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await app.window.getByTitle(join(app.projectFolder, 'web'), { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await reloadApp(app)
+  await openTerminalIn(app, join(app.projectFolder, 'web'))
   const folderSessions = app.window.locator('.folder-sessions .row-session')
   await expect(folderSessions).toHaveCount(1, { timeout: 15_000 })
   const webRow = app.window.locator('.folder-row', { hasText: 'web' })
@@ -113,10 +92,9 @@ test('hides and shows the terminals of a folder', async () => {
 
 test('sessions stay in the sidebar when another folder is selected, and clicking one opens its folder', async () => {
   await mkdir(join(app.projectFolder, 'web'))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
-  await selectSampleProject()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await reloadApp(app)
+  await selectProject(app)
+  await openPlainTerminal(app)
   const rootSession = app.window.locator('.root-block .row-session').first()
   await expect(rootSession).toBeVisible({ timeout: 15_000 })
 

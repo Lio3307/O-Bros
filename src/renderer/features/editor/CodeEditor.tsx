@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/clamp'
 import { EditorView } from '@codemirror/view'
 import { useEffect, useRef, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
@@ -34,7 +35,7 @@ function revealPendingTarget(view: EditorView, filePath: string): void {
   if (target === null || target.path !== filePath) {
     return
   }
-  const line = view.state.doc.line(Math.min(Math.max(target.line, 1), view.state.doc.lines))
+  const line = view.state.doc.line(clamp(target.line, 1, view.state.doc.lines))
   const position = Math.min(line.from + Math.max(target.column - 1, 0), line.to)
   view.dispatch({ selection: { anchor: position }, scrollIntoView: true })
   view.focus()

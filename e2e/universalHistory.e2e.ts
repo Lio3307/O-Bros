@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -31,8 +31,7 @@ test('saves conversations into <agent>-resume, moves the folder and keeps only r
     await mkdir(chosenParent)
     await chooseInDialog(app, chosenParent)
 
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+    await openSettings(app, 'Storage and memory')
     const section = app.window.locator('.settings-section').filter({ has: app.window.getByRole('heading', { name: 'Universal history', exact: true }) })
     await section.getByRole('button', { name: 'Save now' }).click()
     const codexRow = section.locator('.history-agent-row').filter({ has: app.window.getByRole('button', { name: 'Open codex-resume' }) })

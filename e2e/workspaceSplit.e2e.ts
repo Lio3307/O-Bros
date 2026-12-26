@@ -1,3 +1,4 @@
+import { openPlainTerminal, openTerminalIn, reloadApp } from './appSetup'
 import { expect, test, type Locator } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -11,8 +12,7 @@ test.beforeEach(async () => {
   app = await launchApp()
   await writeFile(join(app.projectFolder, 'first.txt'), 'first file\n')
   await writeFile(join(app.projectFolder, 'second.txt'), 'second file\n')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   await app.window.locator('.xterm-helper-textarea').last().waitFor({ state: 'attached' })
 })
 
@@ -95,8 +95,7 @@ test('dragging a tab to a side shows it next to the terminal, and new files stay
   expect(after?.width).toBeLessThan(before?.width ?? 0)
 
   await app.window.waitForTimeout(800)
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await expect(sides()).toHaveCount(2, { timeout: 15_000 })
 
   await app.window.getByRole('button', { name: 'Close split' }).click()
@@ -151,7 +150,7 @@ test('a terminal dropped on another terminal joins it as a pane, keeps running, 
   await app.window.locator('.xterm-helper-textarea').last().focus()
   await app.window.keyboard.type(process.platform === 'win32' ? "$env:JOIN_STATE='alive'" : 'export JOIN_STATE=alive')
   await app.window.keyboard.press('Enter')
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await expect(app.window.locator('.tab')).toHaveCount(2)
   const second = app.window.locator('.tab').nth(1)
   await app.window.locator('.tab').first().click()

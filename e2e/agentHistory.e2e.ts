@@ -1,3 +1,4 @@
+import { openTerminalIn, reloadApp } from './appSetup'
 import { readProof, savedOutput, typeInTerminal } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -23,8 +24,7 @@ test.beforeEach(async () => {
     localStorage.setItem('o-bros.agentCommitIdentity', identity)
     localStorage.setItem('o-bros.agentGitPolicy', 'ask')
   }, JSON.stringify({ name: 'Project Owner', email: 'owner@example.com' }))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   const agentFolder = join(app.projectFolder, 'tools', 'claude-code')
   await mkdir(agentFolder, { recursive: true })
   await writeFile(join(agentFolder, 'cli.js'), FAKE_CLAUDE_SOURCE, 'utf8')
@@ -49,9 +49,7 @@ ${screen}`)
 
 test('keeps agents out of the history, even when started by hand in a plain terminal', async () => {
   test.setTimeout(180_000)
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
-  await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
+  await openTerminalIn(app)
 
   await typeInTerminal(app, savedOutput('git init -q; git init -q --bare ../remote.git; git remote add origin ../remote.git', 'init-proof.txt'))
   await expect.poll(() => readProof(app, 'init-proof.txt').then(() => true), { timeout: 30_000 }).toBe(true)

@@ -5,7 +5,7 @@ import { readableList } from '../../../shared/readableList'
 import type { RunningTask } from '../../../shared/types'
 import { useAgentCatalogStore } from '../../state/agentCatalogStore'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
-import { isTerminalTab, useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
+import { tabWithPane, useWorkspaceStore } from '../../state/workspaceStore'
 import { useCloseRequestStore } from '../../state/closeRequestStore'
 import { Button } from '../../ui/atoms/Button'
 import { LoadingText } from '../../ui/molecules/LoadingText'
@@ -26,7 +26,7 @@ function TaskRow({ task }: { task: RunningTask }) {
   const tabs = useWorkspaceStore((state) => state.tabs)
   const launchers = useAgentLaunchersStore((state) => state.launchers)
   const registry = useAgentCatalogStore((state) => state.registry)
-  const tab = tabs.filter(isTerminalTab).find((candidate: TerminalTab) => task.paneId in candidate.panes)
+  const tab = tabWithPane(tabs, task.paneId)
   const cwd = tab?.panes[task.paneId].cwd ?? tab?.cwd ?? null
   const folder = cwd === null ? 'Home' : lastPathSegment(cwd)
   const program = task.program === null ? 'A program' : isAgentCommand(task.program, launchers, registry) ? agentLabelOf(task.program, launchers) : task.program

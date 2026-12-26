@@ -1,3 +1,4 @@
+import { saveLaunchers, selectProject } from './appSetup'
 import { readProof } from './terminalHelpers'
 import { expect, test } from '@playwright/test'
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
@@ -132,12 +133,9 @@ test('Resume automatically brings the conversation back without asking', async (
 
 test('an agent started from O-BROS gets a conversation id that O-BROS keeps with the terminal', async () => {
   test.setTimeout(90_000)
-  await app.window.evaluate(() => {
-    localStorage.setItem('o-bros.agentLaunchers', JSON.stringify([{ id: 'claude', name: 'Claude Code', command: 'claude' }]))
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['claude']))
-  })
+  await saveLaunchers(app, [{ id: 'claude', name: 'Claude Code', command: 'claude' }], ['claude'])
   await app.window.reload()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByRole('button', { name: 'Claude' }).first().click()
   await expect.poll(() => readProof(app, 'claude-args.txt'), { timeout: 30_000 }).toContain('--session-id ')
   const chosenId = (await readProof(app, 'claude-args.txt')).split('--session-id ')[1].trim()

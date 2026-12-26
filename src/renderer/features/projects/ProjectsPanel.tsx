@@ -1,3 +1,4 @@
+import { usePopupMenu } from '../../ui/molecules/usePopupMenu'
 import { Bot, Folder, FolderOpen, FolderPlus, GitBranch, Terminal } from 'lucide-react'
 import { closestProject } from '../../../shared/closestProject'
 import { findTerminalPane } from '../../state/focusTerminalPane'
@@ -36,23 +37,14 @@ import { LoadingText } from '../../ui/molecules/LoadingText'
 import { ProjectsDropZone } from './ProjectsDropZone'
 import { pluralize } from '../../../shared/pluralize'
 import { Collapsible } from '../../ui/molecules/Collapsible'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { endFolderDrag, startFolderDrag, useFolderDropTarget } from './folderMove'
 import { buildProjectFolderMenuItems, openFolderDelete, openFolderRename } from './projectFolderMenu'
 
-interface OpenMenu {
-  x: number
-  y: number
-  items: PopupMenuItem[]
-}
-
 function useFolderMenu(folderPath: string) {
-  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
-  const closeMenu = useCallback(() => setOpenMenu(null), [])
+  const { menu, isMenuOpen, showAtPointer } = usePopupMenu()
 
   function showMenu(event: MouseEvent): void {
-    event.preventDefault()
-    setOpenMenu({ x: event.clientX, y: event.clientY, items: buildProjectFolderMenuItems(folderPath) })
+    showAtPointer(event, buildProjectFolderMenuItems(folderPath))
   }
 
   function handleKeyDown(event: KeyboardEvent): void {
@@ -63,8 +55,7 @@ function useFolderMenu(folderPath: string) {
     }
   }
 
-  const menu = openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} onClose={closeMenu} />
-  return { menu, isMenuOpen: openMenu !== null, showMenu, handleKeyDown }
+  return { menu, isMenuOpen, showMenu, handleKeyDown }
 }
 
 const SESSION_AGE_REFRESH_MS = 60_000
@@ -337,16 +328,14 @@ export function ProjectsPanel() {
   const savedLaunchers = useAgentLaunchersStore((state) => state.launchers)
   const shownIds = useAgentLaunchersStore((state) => state.shownIds)
   const launchers = shownLaunchers(savedLaunchers, shownIds)
-  const openSection = useLayoutStore((state) => state.openSection)
-  const selectSettingsPage = useLayoutStore((state) => state.selectSettingsPage)
+  const openSettingsPage = useLayoutStore((state) => state.openSettingsPage)
 
   const installedCommands = useInstalledCommandsStore((state) => state.commands)
 
   useLiveRefresh(useCallback(() => loadProjects(), [loadProjects]))
 
   function chooseAgents(): void {
-    selectSettingsPage('agents')
-    openSection('settings')
+    openSettingsPage('agents')
   }
 
   async function startAgent(launcher: AgentLauncher): Promise<void> {

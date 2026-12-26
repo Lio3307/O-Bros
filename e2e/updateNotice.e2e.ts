@@ -1,3 +1,4 @@
+import { openTerminalIn } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -46,8 +47,7 @@ test('shows an update card that downloads, then offers the restart when nothing 
 test('does not restart while a terminal is busy, and installs when O-BROS closes instead', async () => {
   test.setTimeout(60_000)
   app = await launchApp({ separateHome: true })
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openTerminalIn(app)
   const input = app.window.locator('.workspace .xterm-helper-textarea').first()
   await input.waitFor({ state: 'attached' })
   await app.window.waitForTimeout(2500)

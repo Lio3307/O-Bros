@@ -10,9 +10,7 @@ export const APP_COMMANDS: AppCommand[] = [
     group: 'App',
     keywords: ['version', 'upgrade'],
     run: async () => {
-      const layout = useLayoutStore.getState()
-      layout.selectSettingsPage('about')
-      layout.openSection('settings')
+      useLayoutStore.getState().openSettingsPage('about')
       await useUpdateStore.getState().check()
     }
   },

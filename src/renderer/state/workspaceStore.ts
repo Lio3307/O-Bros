@@ -165,6 +165,10 @@ export function isTerminalTab(tab: WorkspaceTab): tab is TerminalTab {
   return tab.kind === 'terminal'
 }
 
+export function tabWithPane(tabs: WorkspaceTab[], paneId: string): TerminalTab | undefined {
+  return tabs.filter(isTerminalTab).find((tab) => paneId in tab.panes)
+}
+
 function withoutPane(panes: Record<string, TerminalPaneInfo>, paneId: string): Record<string, TerminalPaneInfo> {
   const remainingPanes = { ...panes }
   delete remainingPanes[paneId]
@@ -173,6 +177,10 @@ function withoutPane(panes: Record<string, TerminalPaneInfo>, paneId: string): R
 
 function mapTerminalTab(tabs: WorkspaceTab[], tabId: string, update: (tab: TerminalTab) => TerminalTab): WorkspaceTab[] {
   return tabs.map((tab) => (tab.kind === 'terminal' && tab.id === tabId ? update(tab) : tab))
+}
+
+function withPaneChanges(tabs: WorkspaceTab[], tabId: string, paneId: string, changes: Partial<TerminalPaneInfo>): WorkspaceTab[] {
+  return mapTerminalTab(tabs, tabId, (tab) => ({ ...tab, panes: { ...tab.panes, [paneId]: { ...tab.panes[paneId], ...changes } } }))
 }
 
 function followGroup(tab: TerminalTab, groupId: string | undefined): TerminalTab {
@@ -385,16 +393,11 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   },
 
   renamePane: (tabId, paneId, title) => {
-    set({
-      tabs: mapTerminalTab(get().tabs, tabId, (tab) => ({
-        ...tab,
-        panes: { ...tab.panes, [paneId]: { ...tab.panes[paneId], title } }
-      }))
-    })
+    set({ tabs: withPaneChanges(get().tabs, tabId, paneId, { title }) })
   },
 
   setPaneAgent: (paneId, agent) => {
-    const tab = get().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
+    const tab = tabWithPane(get().tabs, paneId)
     if (tab === undefined) {
       return
     }
@@ -417,15 +420,15 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
   },
 
   setPaneConversation: (paneId, conversationId) => {
-    const tab = get().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
+    const tab = tabWithPane(get().tabs, paneId)
     if (tab === undefined || tab.panes[paneId].conversationId === conversationId) {
       return
     }
-    set({ tabs: mapTerminalTab(get().tabs, tab.id, (current) => ({ ...current, panes: { ...current.panes, [paneId]: { ...current.panes[paneId], conversationId } } })) })
+    set({ tabs: withPaneChanges(get().tabs, tab.id, paneId, { conversationId }) })
   },
 
   forgetPaneAgent: (paneId) => {
-    const tab = get().tabs.find((candidate): candidate is TerminalTab => isTerminalTab(candidate) && paneId in candidate.panes)
+    const tab = tabWithPane(get().tabs, paneId)
     if (tab === undefined) {
       return
     }

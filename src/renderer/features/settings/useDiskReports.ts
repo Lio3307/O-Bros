@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import type { DiskReport } from '../../../shared/types'
 import { useStorageStore } from '../../state/storageStore'
 
@@ -14,19 +14,8 @@ export function keptBytesOf(report: DiskReport): number {
 }
 
 export function useDiskReports(): DiskReport[] | null {
-  const [reports, setReports] = useState<DiskReport[] | null>(null)
   const measuredAt = useStorageStore((state) => state.measuredAt)
-
-  useEffect(() => {
-    let isCurrent = true
-    window.api.storage
-      .disks()
-      .then((found) => isCurrent && setReports(found))
-      .catch(() => isCurrent && setReports([]))
-    return () => {
-      isCurrent = false
-    }
-  }, [measuredAt])
+  const [reports] = useLoaded(() => window.api.storage.disks(), [], [measuredAt])
 
   return reports
 }

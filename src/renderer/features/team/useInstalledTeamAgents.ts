@@ -1,22 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useLoaded } from '../../ui/helpers/useLoaded'
+import { useMemo } from 'react'
 import { programOf } from '../../../shared/agentLaunchers'
 import type { TeamAgentOption } from '../../../shared/teamAgents'
 
 export function useInstalledTeamAgents(): TeamAgentOption[] | null {
-  const [agents, setAgents] = useState<TeamAgentOption[] | null>(null)
+  const [agents] = useLoaded(() => window.api.wot.agents(), [])
 
-  useEffect(() => {
-    let isCurrent = true
-    window.api.wot
-      .agents()
-      .then((options) => isCurrent && setAgents(options.filter((option) => option.isInstalled)))
-      .catch(() => isCurrent && setAgents([]))
-    return () => {
-      isCurrent = false
-    }
-  }, [])
-
-  return agents
+  return useMemo(() => agents?.filter((agent) => agent.isInstalled) ?? null, [agents])
 }
 
 export function exampleAgentName(agents: TeamAgentOption[] | null, position: number): string {

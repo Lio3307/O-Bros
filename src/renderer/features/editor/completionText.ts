@@ -1,15 +1,9 @@
+import { isDigit, isLetter } from '../../../shared/characters'
+
 const MIN_WORD_LENGTH = 3
 const MAX_WORDS_PER_FILE = 5000
 
 const PATH_STARTS = ['./', '../']
-
-function isLetter(character: string): boolean {
-  return character.toLowerCase() !== character.toUpperCase()
-}
-
-function isDigit(character: string): boolean {
-  return character >= '0' && character <= '9'
-}
 
 export function isWordCharacter(character: string): boolean {
   return isLetter(character) || isDigit(character) || character === '_' || character === '$'

@@ -1,3 +1,5 @@
+import { hasLeftElement } from '../../ui/helpers/dragLeave'
+import { usePopupMenu, type ShowMenuAtPointer } from '../../ui/molecules/usePopupMenu'
 import { tabLocation } from './projectTabs'
 import { useMissingFilesStore } from '../../state/missingFilesStore'
 import { ChevronDown, Columns2, Pin, Plus, Rows2, Square, SquareArrowOutUpRight, X } from 'lucide-react'
@@ -13,7 +15,7 @@ import { groupMenuItems, terminalGroupItems } from './tabGroupMenu'
 import { groupOfTab, isPinnedTab, shownTabsOf, tabUnits } from './tabGroups'
 import { pinTerminals } from '../../state/tabGroupActions'
 import { clearTabSelection, isSelectingClick, selectTerminal, useTabSelectionStore } from '../../state/tabSelectionStore'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type WheelEvent } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type WheelEvent } from 'react'
 import { useActiveProjectTabs } from '../../state/activeProjectTabs'
 import { useAttentionStore } from '../../state/attentionStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
@@ -29,17 +31,10 @@ import { findTabOfPane } from './goToPane'
 import { showTab } from '../../state/showTab'
 import { cn } from '../../ui/helpers/cn'
 import { EditableTitle } from '../../ui/molecules/EditableTitle'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
+import type { PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { useShortcutLabel } from '../../state/shortcutsStore'
 
 const MIDDLE_MOUSE_BUTTON = 1
-
-interface OpenMenu {
-  x: number
-  y: number
-  items: PopupMenuItem[]
-  anchor?: Element
-}
 
 function accountNameOfTab(tab: WorkspaceTab, detected: DetectedAccount[]): string | null {
   const pane = isTerminalTab(tab) ? tab.panes[tab.focusedPaneId] : undefined
@@ -100,7 +95,7 @@ function contextMenuItemsFor(tab: WorkspaceTab, startRenaming: () => void): Popu
 interface TabItemProps {
   tab: WorkspaceTab
   isActive: boolean
-  onOpenMenu: (menu: OpenMenu) => void
+  onOpenMenu: ShowMenuAtPointer
 }
 
 function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
@@ -167,10 +162,7 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
       onDoubleClick={renameOnDoubleClick}
       onClick={handleClick}
       onMouseDown={handleMouseDown}
-      onContextMenu={(event) => {
-        event.preventDefault()
-        onOpenMenu({ x: event.clientX, y: event.clientY, items: contextMenuItemsFor(tab, () => setIsRenaming(true)) })
-      }}
+      onContextMenu={(event) => onOpenMenu(event, contextMenuItemsFor(tab, () => setIsRenaming(true)))}
       onDragStart={(event) => {
         event.dataTransfer.setData(TAB_DRAG_TYPE, tab.id)
         event.dataTransfer.effectAllowed = 'move'
@@ -231,10 +223,9 @@ export function TabBar() {
   const splitDownLabel = useShortcutLabel('splitDown')
   const clearAttention = useAttentionStore((state) => state.clear)
   const isDraggingPane = useWorkspaceStore((state) => state.draggedPaneId !== null)
-  const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
+  const { menu, showAtPointer, showBelow } = usePopupMenu()
   const [isPaneOverBar, setIsPaneOverBar] = useState(false)
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const closeMenu = useCallback(() => setOpenMenu(null), [])
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId)
   const splittableTab =
@@ -268,18 +259,14 @@ export function TabBar() {
   }
 
   function showAllTabs(event: MouseEvent<HTMLButtonElement>): void {
-    const anchor = event.currentTarget
-    const bounds = anchor.getBoundingClientRect()
-    setOpenMenu({
-      anchor,
-      x: bounds.left,
-      y: bounds.bottom + 4,
-      items: tabs.map((tab) => ({
+    showBelow(
+      event.currentTarget,
+      tabs.map((tab) => ({
         label: isTerminalTab(tab) ? terminalLabel(tab.title) : tab.title,
         isActive: tab.id === activeTabId,
         onSelect: () => showTab(tab.id)
       }))
-    })
+    )
   }
 
   function dropPaneIntoNewTab(event: DragEvent<HTMLDivElement>): void {
@@ -304,7 +291,7 @@ export function TabBar() {
         }
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        if (hasLeftElement(event)) {
           setIsPaneOverBar(false)
         }
       }}
@@ -321,11 +308,11 @@ export function TabBar() {
                     group={group}
                     tabs={unit.tabs}
                     look="tab"
-                    onOpenMenu={(event) => setOpenMenu({ x: event.clientX, y: event.clientY, items: groupMenuItems(group) })}
+                    onOpenMenu={(event) => showAtPointer(event, groupMenuItems(group))}
                   />
                 )}
                 {shownTabsOf(unit, activeTabId).map((tab) => (
-                  <TabItem key={tab.id} tab={tab} isActive={tab.id === activeTabId} onOpenMenu={setOpenMenu} />
+                  <TabItem key={tab.id} tab={tab} isActive={tab.id === activeTabId} onOpenMenu={showAtPointer} />
                 ))}
               </Fragment>
             )
@@ -381,7 +368,7 @@ export function TabBar() {
           </>
         )}
       </div>
-      {openMenu !== null && <PopupMenu x={openMenu.x} y={openMenu.y} items={openMenu.items} anchor={openMenu.anchor} onClose={closeMenu} />}
+      {menu}
     </div>
   )
 }

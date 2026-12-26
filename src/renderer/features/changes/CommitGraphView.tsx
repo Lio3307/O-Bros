@@ -1,7 +1,8 @@
+import { canShowMoreCommits } from '../../state/commitPaging'
 import { GitBranch } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { formatAge } from '../../../shared/time'
-import { useCommitGraphStore, canShowMoreGraphCommits } from '../../state/commitGraphStore'
+import { GRAPH_PAGING, useCommitGraphStore } from '../../state/commitGraphStore'
 import { useCommitHistoryStore } from '../../state/commitHistoryStore'
 import { useChangesStore } from '../../state/changesStore'
 import { useGitRepositoryPath } from '../../state/gitRepositoryStore'
@@ -107,7 +108,7 @@ export function CommitGraphView() {
             </div>
           )
         })}
-        {commits !== null && canShowMoreGraphCommits(commits.length, limit) && (
+        {commits !== null && canShowMoreCommits(commits.length, limit, GRAPH_PAGING) && (
           <div className="graph-more">
             <Button variant="outline" onClick={() => showMore(repoPath)}>
               Show more commits

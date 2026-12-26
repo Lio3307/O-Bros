@@ -2,7 +2,7 @@ import { errorMessageOf } from '../shared/errorText'
 import { app, screen, type BrowserWindow } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DEFAULT_WINDOW_STATE, parseWindowState, startingBounds, type Bounds, type Size, type WindowState } from '../shared/windowBounds'
+import { DEFAULT_WINDOW_STATE, isBounds, type Bounds, parseWindowState, startingBounds, type Size, type WindowState } from '../shared/windowBounds'
 import { writeLog } from './services/logging/logFile'
 
 const STATE_FILE_NAME = 'window-state.json'
@@ -19,10 +19,6 @@ function loadWindowState(): WindowState {
   } catch {
     return DEFAULT_WINDOW_STATE
   }
-}
-
-function isBounds(value: Bounds | Size): value is Bounds {
-  return 'x' in value
 }
 
 export function showWithSavedState(window: BrowserWindow, minimum: Size): void {

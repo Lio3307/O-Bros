@@ -1,12 +1,9 @@
+import { clamp } from '../../../shared/clamp'
 import type { Diagnostic } from '@codemirror/lint'
 import type { Text } from '@codemirror/state'
 import type { LintDiagnostic } from '../../../shared/types'
 
 const LINT_SOURCE_NAME = 'oxlint'
-
-function clamp(value: number, minimum: number, maximum: number): number {
-  return Math.min(Math.max(value, minimum), maximum)
-}
 
 function messageOf(diagnostic: LintDiagnostic): string {
   const parts = [diagnostic.message]

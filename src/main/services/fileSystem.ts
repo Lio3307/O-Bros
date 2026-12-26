@@ -1,5 +1,6 @@
 import type { Dirent } from 'node:fs'
-import { access, lstat, opendir, readdir, readFile, stat } from 'node:fs/promises'
+import { access, lstat, mkdir, opendir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 
 export const IS_PATH_CASE_INSENSITIVE = process.platform === 'win32' || process.platform === 'darwin'
 
@@ -42,6 +43,11 @@ export async function readJsonIfExists<T>(filePath: string): Promise<T | null> {
     }
     throw error
   }
+}
+
+export async function writeJson(filePath: string, value: unknown, indent?: number): Promise<void> {
+  await mkdir(dirname(filePath), { recursive: true })
+  await writeFile(filePath, JSON.stringify(value, null, indent), 'utf8')
 }
 
 export async function pathExists(path: string): Promise<boolean> {

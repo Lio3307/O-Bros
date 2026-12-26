@@ -1,3 +1,4 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -18,8 +19,7 @@ test('turns the graphics card off after a restart and offers the restart', async
   test.setTimeout(120_000)
   const withGpu = await launchApp()
   const memoryWithGpu = await privateMemoryByType(withGpu)
-  await withGpu.window.getByTitle('Settings').click()
-  await withGpu.window.locator('.side-panel').getByRole('button', { name: 'Storage and memory' }).click()
+  await openSettings(withGpu, 'Storage and memory')
   const toggle = withGpu.window.getByText('Use the graphics card (hardware acceleration)')
   await toggle.scrollIntoViewIfNeeded()
   await toggle.click()

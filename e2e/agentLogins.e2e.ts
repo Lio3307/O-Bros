@@ -1,3 +1,4 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launchApp'
 
@@ -15,8 +16,7 @@ test('lists agents that need a sign-in or an API key, and detects keys by name o
     environment: { AMP_API_KEY: FAKE_KEY_VALUE }
   })
   try {
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Provider accounts' }).click()
+    await openSettings(app, 'Provider accounts')
     const amp = app.window.locator('.agent-login-row', { hasText: 'Amp' })
     const droid = app.window.locator('.agent-login-row', { hasText: 'Factory Droid' })
     await expect(amp).toContainText('API key set in AMP_API_KEY', { timeout: 20_000 })

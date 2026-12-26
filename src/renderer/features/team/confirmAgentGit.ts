@@ -3,27 +3,16 @@ import type { AgentGitAnswer, AgentGitRequest } from '../../../shared/types'
 import { useAgentCommitStore } from '../../state/agentCommitStore'
 import type { ConfirmOptions } from '../../state/confirmStore'
 import { useTerminalSettingsStore } from '../../state/terminalSettingsStore'
-import { ANSWER_WINDOW_NOTE, askInTime, isTeamMember, REFUSED_REASON, whoAsks } from './agentQuestion'
+import { askInTime, commandQuestion, isTeamMember, REFUSED_REASON, whoAsks } from './agentQuestion'
 import { ensureCommitIdentity } from './commitIdentityPrompt'
 
 const NO_IDENTITY_REASON = 'The user did not set a name and email for commits made by agents.'
 
 function questionFor(request: AgentGitRequest): ConfirmOptions {
-  const who = whoAsks(request.paneId, request.fromAgent)
   const hasWarnings = request.warnings.length > 0
-  const lines = [
-    `${who} wants to run:`,
-    '',
-    request.command,
-    '',
-    `in ${request.cwd}`,
-    ...(hasWarnings ? ['', ...request.warnings] : []),
-    '',
-    ANSWER_WINDOW_NOTE
-  ]
   return {
     title: hasWarnings ? `Allow "${request.action}" with an agent in it?` : `Allow it to ${request.action}?`,
-    message: lines.join('\n'),
+    message: commandQuestion(whoAsks(request.paneId, request.fromAgent), request, request.warnings),
     confirmLabel: hasWarnings ? 'Allow anyway' : 'Allow',
     tone: hasWarnings ? 'warning' : undefined
   }

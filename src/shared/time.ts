@@ -25,6 +25,10 @@ export function formatDuration(durationMs: number): string {
   return `${minutes}m`
 }
 
+export function formatClock(timestamp: number): string {
+  return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
 export function formatAge(timestamp: number, now: number): string {
   const elapsed = Math.max(now - timestamp, 0)
 

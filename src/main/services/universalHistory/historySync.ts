@@ -1,5 +1,5 @@
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { readdir, rm, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import {
   agentFolderName,
   agentOfFolderName,
@@ -11,7 +11,7 @@ import {
   type HistoryRecord
 } from '../../../shared/universalHistory'
 import { isRecord } from '../../../shared/isRecord'
-import { readJsonIfExists } from '../fileSystem'
+import { readJsonIfExists, writeJson } from '../fileSystem'
 import type { TranscriptHeader } from '../sessions/transcriptFormat'
 import type { ReadMessages } from '../sessions/transcriptLines'
 
@@ -57,8 +57,7 @@ async function readIndex(folder: string): Promise<HistoryIndex> {
 }
 
 async function saveIndex(folder: string, index: HistoryIndex): Promise<void> {
-  await mkdir(folder, { recursive: true })
-  await writeFile(join(folder, INDEX_FILE_NAME), JSON.stringify(index), 'utf8')
+  await writeJson(join(folder, INDEX_FILE_NAME), index)
 }
 
 interface ReadRecord {
@@ -105,9 +104,7 @@ async function writeRecord(folder: string, source: HistorySource, known: IndexEn
     return null
   }
   const recordFile = known?.recordFile ?? join(agentFolderName(source.agent), historyFileName(result.record.sessionId, now))
-  const fullPath = join(folder, recordFile)
-  await mkdir(dirname(fullPath), { recursive: true })
-  await writeFile(fullPath, JSON.stringify({ ...result.record, updatedAt: source.modifiedAt }, null, 1), 'utf8')
+  await writeJson(join(folder, recordFile), { ...result.record, updatedAt: source.modifiedAt }, 1)
   return { modifiedAt: source.modifiedAt, recordFile, readBytes: result.readBytes }
 }
 

@@ -1,3 +1,5 @@
+import { hasPathSeparator } from '../../../shared/paths'
+import { pathSegments, withoutExtension } from './programPath'
 import type { ProcessEntry } from './processTable'
 
 const RUNTIME_PROGRAMS = ['cmd', 'node', 'npx', 'bunx', 'deno', 'python', 'python3', 'pythonw', 'py', 'uv', 'uvx', 'powershell', 'pwsh', 'sh', 'bash', 'zsh', 'env', 'wsl']
@@ -6,25 +8,11 @@ const PACKAGE_MANAGERS: Record<string, string> = { 'npm-cli': 'npm', npm: 'npm',
 const FILE_EXTENSIONS = ['.exe', '.cmd', '.bat', '.ps1', '.js', '.mjs', '.cjs', '.ts', '.py', '.sh']
 const CMD_ESCAPE = '^'
 const QUOTE = '"'
-const PATH_SEPARATORS = ['\\', '/']
 const MANAGER_WORDS = 2
 const SHORT_SWITCH_LENGTH = 3
 
-function withoutExtension(name: string): string {
-  const extension = FILE_EXTENSIONS.find((candidate) => name.toLowerCase().endsWith(candidate))
-  return extension === undefined ? name : name.slice(0, name.length - extension.length)
-}
-
-function baseNameOf(path: string): string {
-  let segments = [path]
-  for (const separator of PATH_SEPARATORS) {
-    segments = segments.flatMap((segment) => segment.split(separator))
-  }
-  return segments.filter((segment) => segment !== '').pop() ?? ''
-}
-
 function isPathLike(word: string): boolean {
-  return word.includes(':') || PATH_SEPARATORS.some((separator) => word.includes(separator))
+  return word.includes(':') || hasPathSeparator(word)
 }
 
 function splitInnerCommand(token: string): string[] {
@@ -63,7 +51,7 @@ function packageNameOf(token: string): string {
 }
 
 function wordNameOf(token: string): string {
-  return packageNameOf(token.startsWith('@') ? token : withoutExtension(baseNameOf(token)))
+  return packageNameOf(token.startsWith('@') ? token : withoutExtension(pathSegments(token).pop() ?? '', FILE_EXTENSIONS))
 }
 
 function managerCommand(manager: string, rest: string[]): string {
@@ -89,7 +77,7 @@ function nameFromArguments(tokens: string[]): string | null {
 }
 
 export function friendlyProgramName(entry: Pick<ProcessEntry, 'name' | 'commandLine'>): string | null {
-  const program = withoutExtension(entry.name)
+  const program = withoutExtension(entry.name, FILE_EXTENSIONS)
   const lower = program.toLowerCase()
   const argumentsAfter = commandTokens(entry.commandLine).slice(1)
   const manager = PACKAGE_MANAGERS[lower] as string | undefined

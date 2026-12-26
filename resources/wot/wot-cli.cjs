@@ -375,6 +375,15 @@ function runResult(member, report) {
   return `FINISHED: "${member.name}" answered:\n${report.answer}\n----- end of answer -----`
 }
 
+function nextStepOf(member) {
+  const nextStep = {
+    idle: `FINISHED: "${member.name}" finished its turn. Run  wot read ${member.name}  to see its answer.`,
+    waiting: `QUESTION: "${member.name}" is asking a question or a permission. Run  wot read ${member.name}  to see it.`,
+    exited: `EXITED: "${member.name}" stopped running. Run  wot read ${member.name}  to see its last screen, then  wot stop ${member.name}.`
+  }
+  return nextStep[member.state] ?? `"${member.name}" is ${describeState(member.state)}.`
+}
+
 async function waitForAnyMember(flags) {
   const timeout = flags.timeout === undefined ? undefined : Number(flags.timeout)
   const { any } = await call('/wait', { any: true, timeout })
@@ -393,12 +402,7 @@ async function waitForAnyMember(flags) {
   if (any.report !== null) {
     finish(EXIT_CODES.ok, runResult(member, any.report) + anyRest)
   }
-  const nextStep = {
-    idle: `FINISHED: "${member.name}" finished its turn. Run  wot read ${member.name}  to see its answer.`,
-    waiting: `QUESTION: "${member.name}" is asking a question or a permission. Run  wot read ${member.name}  to see it.`,
-    exited: `EXITED: "${member.name}" stopped running. Run  wot read ${member.name}  to see its last screen, then  wot stop ${member.name}.`
-  }
-  finish(EXIT_CODES.ok, (nextStep[member.state] ?? `"${member.name}" is ${describeState(member.state)}.`) + anyRest)
+  finish(EXIT_CODES.ok, nextStepOf(member) + anyRest)
 }
 
 async function waitForMember(positional, flags) {
@@ -420,12 +424,7 @@ async function waitForMember(positional, flags) {
       `STILL_WORKING: "${member.name}" is still ${describeState(member.state)} after ${waitedSeconds} seconds.\nRun  wot wait ${member.name}  again (you can peek with  wot read ${member.name}).`
     )
   }
-  const nextStep = {
-    idle: `FINISHED: "${member.name}" finished its turn. Run  wot read ${member.name}  to see its answer.`,
-    waiting: `QUESTION: "${member.name}" is asking a question or a permission. Run  wot read ${member.name}  to see it.`,
-    exited: `EXITED: "${member.name}" stopped running. Run  wot read ${member.name}  to see its last screen, then  wot stop ${member.name}.`
-  }
-  finish(EXIT_CODES.ok, nextStep[member.state] ?? `"${member.name}" is ${describeState(member.state)}.`)
+  finish(EXIT_CODES.ok, nextStepOf(member))
 }
 
 async function readMember(positional, flags) {

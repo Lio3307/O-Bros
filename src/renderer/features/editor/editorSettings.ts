@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/clamp'
 import { LANGUAGE_IDS, type LanguageId } from './languageRegistry'
 import { isRecord } from '../../../shared/isRecord'
 import { normalizeHexColor } from '../../../shared/hexColor'
@@ -51,7 +52,7 @@ export function clampAutoSaveDelay(delayMs: number): number {
   if (!Number.isFinite(delayMs)) {
     return AUTO_SAVE_DEFAULT_DELAY_MS
   }
-  return Math.min(Math.max(Math.round(delayMs), AUTO_SAVE_MIN_DELAY_MS), AUTO_SAVE_MAX_DELAY_MS)
+  return clamp(Math.round(delayMs), AUTO_SAVE_MIN_DELAY_MS, AUTO_SAVE_MAX_DELAY_MS)
 }
 
 function isCursorShape(value: unknown): value is CursorShape {

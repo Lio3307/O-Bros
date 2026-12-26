@@ -1,6 +1,5 @@
 import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { shortDetail } from '../../../shared/activity'
 import {
   bodyFilePaths,
   guardedHostAction,
@@ -9,13 +8,11 @@ import {
   type HostTool
 } from '../../../shared/hostGuard'
 import type { AgentHostAnswer } from '../../../shared/types'
-import { recordActivity } from '../activity/activityLog'
 import { noteAgentSeen } from '../activity/typedAgents'
 import { loadAgentCatalog } from './agentCatalog'
 import { findAgentCaller } from './agentCaller'
-import { askInterface } from './rendererBridge'
+import { askPermission, recordAgentAttempt, refusalReasonOf } from './agentPermission'
 
-const CONFIRM_TIMEOUT_MS = 110_000
 const MAX_BODY_FILE_BYTES = 256 * 1024
 const MAX_SHOWN_COMMAND_LENGTH = 600
 
@@ -34,8 +31,7 @@ export interface HostDecision {
   arguments: string[]
 }
 
-function shownCommand(call: HostCall): string {
-  const command = [call.tool, ...call.toolArguments].join(' ')
+function shownCommand(command: string): string {
   return command.length <= MAX_SHOWN_COMMAND_LENGTH ? command : `${command.slice(0, MAX_SHOWN_COMMAND_LENGTH - 1)}…`
 }
 
@@ -59,29 +55,6 @@ async function readBodyFiles(call: HostCall): Promise<Map<string, string>> {
   return texts
 }
 
-async function askUser(call: HostCall, action: string): Promise<AgentHostAnswer> {
-  try {
-    return await askInterface<AgentHostAnswer>(
-      { kind: 'confirmHost', paneId: call.paneId, action, command: shownCommand(call), cwd: call.cwd },
-      CONFIRM_TIMEOUT_MS
-    )
-  } catch {
-    return { allowed: false, reason: 'The user did not answer in time.', keepCredits: false }
-  }
-}
-
-async function recordAgentHost(call: HostCall, action: string, answer: AgentHostAnswer, agentCommand: string | null): Promise<void> {
-  await recordActivity({
-    kind: 'git',
-    agentCommand,
-    folder: call.cwd,
-    text: `tried to run ${action}`,
-    detail: shortDetail([call.tool, ...call.toolArguments].join(' ')),
-    outcome: answer.allowed ? 'allowed' : 'denied',
-    durationMs: null
-  })
-}
-
 export async function decideHost(call: HostCall): Promise<HostDecision> {
   const action = guardedHostAction(call.tool, call.toolArguments)
   if (action === null) {
@@ -97,10 +70,11 @@ export async function decideHost(call: HostCall): Promise<HostDecision> {
   if (caller.command !== null) {
     noteAgentSeen(call.paneId, caller.command)
   }
-  const answer = await askUser(call, action)
-  void recordAgentHost(call, action, answer, caller.command).catch(() => undefined)
+  const command = [call.tool, ...call.toolArguments].join(' ')
+  const answer = await askPermission<AgentHostAnswer>({ kind: 'confirmHost', paneId: call.paneId, action, command: shownCommand(command), cwd: call.cwd }, { keepCredits: false })
+  recordAgentAttempt({ agentCommand: caller.command, folder: call.cwd, text: `tried to run ${action}`, command, isAllowed: answer.allowed })
   if (!answer.allowed) {
-    return { ...allowAsIs, allowed: false, reason: answer.reason || 'The user said no.' }
+    return { ...allowAsIs, allowed: false, reason: refusalReasonOf(answer) }
   }
   if (answer.keepCredits || !mayCarryAgentCredits(call.toolArguments)) {
     return allowAsIs

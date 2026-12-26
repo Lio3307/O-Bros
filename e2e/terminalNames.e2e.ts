@@ -1,3 +1,4 @@
+import { openPlainTerminal, saveShot, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -11,7 +12,7 @@ let app: RunningApp
 
 test.beforeEach(async () => {
   app = await launchApp()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
 })
 
 test.afterEach(async () => {
@@ -21,7 +22,7 @@ test.afterEach(async () => {
 async function openTerminals(count: number): Promise<void> {
   for (let opened = 0; opened < count; opened += 1) {
     await expect(async () => {
-      await app.window.getByTitle('Plain terminal in the selected folder').click()
+      await openPlainTerminal(app)
       await expect(app.window.locator('.tab')).toHaveCount(opened + 1, { timeout: 1000 })
     }).toPass({ timeout: 15_000 })
   }
@@ -29,12 +30,6 @@ async function openTerminals(count: number): Promise<void> {
 
 function tabTitles() {
   return app.window.locator('.tab-title')
-}
-
-async function shot(name: string): Promise<void> {
-  if (SHOTS !== undefined) {
-    await app.window.screenshot({ path: `${SHOTS}/${name}.png` })
-  }
 }
 
 function partsOutsideTheirBox(): Promise<string[]> {
@@ -67,7 +62,7 @@ test('terminals are numbered, a free number is used again, and the tooltip says 
   await openTerminals(3)
   await expect(tabTitles()).toHaveText(['1', '2', '3'])
   await expect(app.window.locator('.tab').first()).toHaveAttribute('title', `Terminal 1\n${app.projectFolder}`)
-  await shot('tabs-numbered')
+  await saveShot(app, SHOTS, 'tabs-numbered')
 
   await app.window.locator('.tab').nth(1).locator('.tab-close').click()
   await app.window.getByTitle('New terminal', { exact: true }).click()
@@ -113,7 +108,7 @@ test('long names never break the tab bar or the pane headers, even in the smalle
   expect((await active.boundingBox())?.width).toBeLessThanOrEqual(WIDEST_TAB)
   expect(await partsOutsideTheirBox()).toEqual([])
   await expect(active.locator('.tab-close')).toBeInViewport({ ratio: 1 })
-  await shot('tabs-long-name')
+  await saveShot(app, SHOTS, 'tabs-long-name')
 
   await app.application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1300, 700))
   await expect.poll(() => app.window.evaluate(() => window.innerWidth)).toBeGreaterThan(SMALLEST_WINDOW.width)
@@ -129,11 +124,11 @@ test('long names never break the tab bar or the pane headers, even in the smalle
   expect(await partsOutsideTheirBox()).toEqual([])
   await app.window.keyboard.press('Enter')
   expect(await partsOutsideTheirBox()).toEqual([])
-  await shot('panes-long-name')
+  await saveShot(app, SHOTS, 'panes-long-name')
 
   await app.window.keyboard.press('ControlOrMeta+Shift+L')
   const list = app.window.locator('.quick-open')
   await expect(list).toBeVisible()
   expect(await list.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
-  await shot('terminal-list-long-name')
+  await saveShot(app, SHOTS, 'terminal-list-long-name')
 })

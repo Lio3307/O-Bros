@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { REPOSITORY_SEARCH_DEPTHS } from '../../../shared/repositorySearch'
 import { toast } from '../../state/toastStore'
@@ -7,14 +7,7 @@ import { SettingsSection } from '../../ui/molecules/SettingsSection'
 import { pluralize } from '../../../shared/pluralize'
 
 export function RepositorySearchSetting() {
-  const [depth, setDepth] = useState<number | null>(null)
-
-  useEffect(() => {
-    window.api.projects
-      .searchDepth()
-      .then(setDepth)
-      .catch(() => setDepth(null))
-  }, [])
+  const [depth, setDepth] = useLoaded(() => window.api.projects.searchDepth(), null)
 
   async function change(nextDepth: number): Promise<void> {
     try {

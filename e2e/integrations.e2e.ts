@@ -1,3 +1,4 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { launchApp, type RunningApp } from './launchApp'
@@ -40,8 +41,7 @@ test.afterEach(async () => {
 })
 
 async function openIntegrations() {
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Integrations' }).click()
+  await openSettings(app, 'Integrations')
 }
 
 function card(name: string) {

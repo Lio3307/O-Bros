@@ -1,11 +1,9 @@
+import { selectProject } from './appSetup'
+import { git } from './gitHelper'
 import { expect, test } from '@playwright/test'
-import { execFile } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
 import { launchApp, type RunningApp } from './launchApp'
-
-const execFileAsync = promisify(execFile)
 
 let app: RunningApp
 
@@ -17,25 +15,19 @@ test.afterEach(async () => {
   await app.close()
 })
 
-async function git(...args: string[]): Promise<void> {
-  await execFileAsync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
-    cwd: app.projectFolder
-  })
-}
-
 async function createRepositoryWithTwoCommits(): Promise<void> {
-  await git('init')
-  await git('add', 'notes.txt')
-  await git('commit', '-m', 'First commit')
+  git(app.projectFolder, 'init')
+  git(app.projectFolder, 'add', 'notes.txt')
+  git(app.projectFolder, 'commit', '-m', 'First commit')
   await writeFile(join(app.projectFolder, 'notes.txt'), 'first line\nsecond line added later\n', 'utf8')
-  await git('add', 'notes.txt')
-  await git('commit', '-m', 'Second commit')
+  git(app.projectFolder, 'add', 'notes.txt')
+  git(app.projectFolder, 'commit', '-m', 'Second commit')
 }
 
 test('lists the commits of the repository and shows the diff of a commit file', async () => {
   await createRepositoryWithTwoCommits()
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
 
   await expect(app.window.getByText('Second commit', { exact: true })).toBeVisible({ timeout: 15_000 })
@@ -49,21 +41,20 @@ test('lists the commits of the repository and shows the diff of a commit file', 
   })
 })
 
-test('picks a nested repository from a folder of repositories and goes back to the list', async () => {
-  const groupFolder = join(app.projectFolder, 'group')
-  const nestedRepository = join(groupFolder, 'service')
+async function openChangesWithNestedRepository(): Promise<void> {
+  const nestedRepository = join(app.projectFolder, 'group', 'service')
   await mkdir(nestedRepository, { recursive: true })
   await writeFile(join(nestedRepository, 'readme.txt'), 'nested\n', 'utf8')
-  const gitIn = (...args: string[]) =>
-    execFileAsync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
-      cwd: nestedRepository
-    })
-  await gitIn('init')
-  await gitIn('add', 'readme.txt')
-  await gitIn('commit', '-m', 'Nested commit')
+  git(nestedRepository, 'init')
+  git(nestedRepository, 'add', 'readme.txt')
+  git(nestedRepository, 'commit', '-m', 'Nested commit')
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
+}
+
+test('picks a nested repository from a folder of repositories and goes back to the list', async () => {
+  await openChangesWithNestedRepository()
 
   await expect(app.window.getByText('Repositories in this folder')).toBeVisible({ timeout: 15_000 })
   await expect(app.window.getByText('group/service', { exact: true })).toHaveCount(0)
@@ -82,11 +73,11 @@ test('picks a nested repository from a folder of repositories and goes back to t
 test('names the folder and lists its repositories in the main area when it is not a repository', async () => {
   const nestedRepository = join(app.projectFolder, 'group', 'service')
   await mkdir(nestedRepository, { recursive: true })
-  await execFileAsync('git', ['init'], { cwd: nestedRepository })
+  git(nestedRepository, 'init')
   const errorOutput: string[] = []
   app.application.process().stderr?.on('data', (chunk: Buffer) => errorOutput.push(chunk.toString()))
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
 
   const overview = app.window.locator('.folder-overview')
@@ -99,7 +90,7 @@ test('names the folder and lists its repositories in the main area when it is no
   expect(errorOutput.join('')).not.toContain('git:stashList')
 
   await mkdir(join(app.projectFolder, 'group', 'tools', 'cli'), { recursive: true })
-  await execFileAsync('git', ['init'], { cwd: join(app.projectFolder, 'group', 'tools', 'cli') })
+  git(join(app.projectFolder, 'group', 'tools', 'cli'), 'init')
   await overview.locator('.repository-row', { hasText: 'group' }).click()
   await overview.locator('.repository-row', { hasText: 'tools' }).click({ timeout: 15_000 })
   const trail = overview.getByRole('navigation', { name: 'Where this folder is' })
@@ -122,11 +113,11 @@ test('shows the commit graph in the main area and opens a commit file from it', 
   await createRepositoryWithTwoCommits()
 
   await app.window.getByTitle('Changes', { exact: true }).waitFor()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
   await expect(app.window.getByText('Second commit', { exact: true })).toBeVisible({ timeout: 15_000 })
 
-  await git('branch', 'feature-x')
+  git(app.projectFolder, 'branch', 'feature-x')
   await app.window.getByTitle('Show the branch graph in the main area').click()
 
   await expect(app.window.locator('.graph-row')).toHaveCount(2, { timeout: 15_000 })
@@ -154,15 +145,15 @@ test('shows the commit graph in the main area and opens a commit file from it', 
 test('stashes changes, applies the stash and pushes a commit to a remote', async () => {
   const remotePath = join(app.projectFolder, '..', 'remote.git')
   await mkdir(remotePath)
-  await execFileAsync('git', ['init', '--bare', '--initial-branch=main'], { cwd: remotePath })
-  await git('init', '--initial-branch=main')
-  await git('add', 'notes.txt')
-  await git('commit', '-m', 'First commit')
-  await git('remote', 'add', 'origin', remotePath)
-  await git('push', '--set-upstream', 'origin', 'main')
+  git(remotePath, 'init', '--bare', '--initial-branch=main')
+  git(app.projectFolder, 'init', '--initial-branch=main')
+  git(app.projectFolder, 'add', 'notes.txt')
+  git(app.projectFolder, 'commit', '-m', 'First commit')
+  git(app.projectFolder, 'remote', 'add', 'origin', remotePath)
+  git(app.projectFolder, 'push', '--set-upstream', 'origin', 'main')
   await writeFile(join(app.projectFolder, 'notes.txt'), 'first line\nlocal edit\n', 'utf8')
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
   await expect(app.window.getByText('1 file', { exact: true })).toBeVisible({ timeout: 15_000 })
 
@@ -173,8 +164,8 @@ test('stashes changes, applies the stash and pushes a commit to a remote', async
   await app.window.getByRole('button', { name: 'Apply' }).click()
   await expect(app.window.getByText('1 file', { exact: true })).toBeVisible({ timeout: 15_000 })
 
-  await git('add', 'notes.txt')
-  await git('commit', '-m', 'Local commit')
+  git(app.projectFolder, 'add', 'notes.txt')
+  git(app.projectFolder, 'commit', '-m', 'Local commit')
   await app.window.getByTitle('Fetch from the remote').click()
   await expect(app.window.getByRole('button', { name: /Push 1/ })).toBeVisible({ timeout: 15_000 })
 
@@ -184,7 +175,7 @@ test('stashes changes, applies the stash and pushes a commit to a remote', async
 
 test('creates a branch, renames it, then undoes the last commit', async () => {
   await createRepositoryWithTwoCommits()
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
   await expect(app.window.getByText('Second commit', { exact: true })).toBeVisible({ timeout: 15_000 })
   await expect(app.window.getByPlaceholder('Stage changes to write a commit message')).toBeDisabled()
@@ -216,7 +207,7 @@ test('shows a changed file side by side, before on the left and after on the rig
   await createRepositoryWithTwoCommits()
   await writeFile(join(app.projectFolder, 'notes.txt'), 'first line\nsecond line rewritten\n' + 'more\n'.repeat(300) + 'x'.repeat(2000) + '\n', 'utf8')
 
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
   await app.window.locator('.row-change', { hasText: 'notes.txt' }).click()
   await expect(app.window.locator('.diff-row', { hasText: 'second line rewritten' })).toBeVisible({ timeout: 15_000 })
@@ -246,17 +237,7 @@ test('shows a changed file side by side, before on the left and after on the rig
 })
 
 test('switches the Git page to any repository without changing the selected project', async () => {
-  const nestedRepository = join(app.projectFolder, 'group', 'service')
-  await mkdir(nestedRepository, { recursive: true })
-  await writeFile(join(nestedRepository, 'readme.txt'), 'nested\n', 'utf8')
-  const gitIn = (...args: string[]) =>
-    execFileAsync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], { cwd: nestedRepository })
-  await gitIn('init')
-  await gitIn('add', 'readme.txt')
-  await gitIn('commit', '-m', 'Nested commit')
-
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.getByTitle('Changes', { exact: true }).click()
+  await openChangesWithNestedRepository()
   await expect(app.window.locator('.folder-overview-name')).toHaveText('sample-project', { timeout: 15_000 })
 
   await app.window.locator('.repository-switch').click()

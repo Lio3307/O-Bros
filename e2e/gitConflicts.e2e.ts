@@ -1,3 +1,4 @@
+import { selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { execFile } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -43,7 +44,7 @@ async function startConflictingMerge(): Promise<void> {
 }
 
 async function openChanges(): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
+  await selectProject(app)
   await app.window.getByTitle('Changes', { exact: true }).click()
 }
 

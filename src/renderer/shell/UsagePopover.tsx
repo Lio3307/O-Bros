@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { formatResetsIn } from '../../shared/time'
+import { formatClock, formatResetsIn } from '../../shared/time'
 import { ACCOUNT_PROVIDER_IDS, planProviderName } from '../../shared/planProviders'
 import type { PlanUsage } from '../../shared/planUsage'
 import type { ProviderId } from '../../shared/types'
-import { selectActiveAccount, useAccountsStore } from '../state/accountsStore'
+import { useActiveUsage } from '../state/activeUsage'
 import { useLayoutStore, type Section } from '../state/layoutStore'
 import { useUsageStore } from '../state/usageStore'
 import { useUsageVisibilityStore } from '../state/usageVisibilityStore'
@@ -78,19 +78,18 @@ function UsageRow({ mark, name, windows, note, mode, onOpen }: UsageRowProps) {
 }
 
 function ProviderUsageRow({ provider, mode, onOpen }: { provider: ProviderId; mode: UsageViewMode; onOpen: () => void }) {
-  const account = useAccountsStore((state) => selectActiveAccount(state, provider))
-  const usage = useUsageStore((state) => (account === null ? undefined : state.usageByAccountId[account.id]))
+  const usage = useActiveUsage(provider)
 
   const windows = listUsageWindows(usage)
   const failedNote = usage?.errorMessage == null ? null : <span className="muted">Usage could not be read: {usage.errorMessage}</span>
-  if (account === null || (windows.length === 0 && failedNote === null)) {
+  if (windows.length === 0 && failedNote === null) {
     return null
   }
 
   const staleNote =
     usage?.isStale === true && usage.measuredAt !== null ? (
       <span className="muted">
-        Last known numbers from {new Date(usage.measuredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. The latest
+        Last known numbers from {formatClock(usage.measuredAt)}. The latest
         check failed: {usage.errorMessage}
       </span>
     ) : null
@@ -144,7 +143,7 @@ export function UsagePopover({ onNavigate }: UsagePopoverProps) {
   const providers = ACCOUNT_PROVIDER_IDS.filter((provider) => !hiddenSources.includes(provider))
   const plans = allPlans.filter((plan) => plan.windows.length > 0 && !hiddenSources.includes(plan.id))
   const openSection = useLayoutStore((state) => state.openSection)
-  const selectSettingsPage = useLayoutStore((state) => state.selectSettingsPage)
+  const openSettingsPage = useLayoutStore((state) => state.openSettingsPage)
 
   function goToSection(section: Section): void {
     openSection(section)
@@ -152,8 +151,8 @@ export function UsagePopover({ onNavigate }: UsagePopoverProps) {
   }
 
   function goToAccounts(): void {
-    selectSettingsPage('accounts')
-    goToSection('settings')
+    openSettingsPage('accounts')
+    onNavigate()
   }
 
   return (

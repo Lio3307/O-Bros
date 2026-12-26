@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { PickerDialog } from '../../ui/molecules/PickerDialog'
+import { useEffect, useMemo, useState } from 'react'
 import { isPathInside, lastPathSegment, relativePathFrom } from '../../../shared/paths'
 import type { SearchHit } from '../../../shared/types'
 import { useLayoutStore } from '../../state/layoutStore'
@@ -6,9 +7,6 @@ import { useProjectsStore } from '../../state/projectsStore'
 import { useRecentFilesStore } from '../../state/recentFilesStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
 import { FileTypeIcon } from '../../ui/organisms/FileTypeIcon'
-import { useKeyboardList } from '../../ui/helpers/useKeyboardList'
-import { handlePickerKey } from '../../ui/helpers/pickerKeys'
-import './quickOpen.css'
 
 const SEARCH_DEBOUNCE_MS = 120
 
@@ -19,10 +17,8 @@ export function QuickOpen() {
   const showSection = useLayoutStore((state) => state.showSection)
   const recentPaths = useRecentFilesStore((state) => state.paths)
 
-  const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [foundHits, setFoundHits] = useState<SearchHit[]>([])
-  const { listRef, selectedIndex, selectAndShow, rowProps } = useKeyboardList()
 
   const isQueryEmpty = query.trim() === ''
 
@@ -37,10 +33,7 @@ export function QuickOpen() {
 
   const hits = isQueryEmpty ? recentHits : foundHits
 
-  useEffect(() => inputRef.current?.focus(), [])
-
   useEffect(() => {
-    selectAndShow(0)
     const trimmedQuery = query.trim()
     if (rootPath === null || trimmedQuery === '') {
       setFoundHits([])
@@ -69,40 +62,26 @@ export function QuickOpen() {
     closeQuickOpen()
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    handlePickerKey(event, { items: hits, selectedIndex, setSelectedIndex: selectAndShow, onClose: closeQuickOpen, onPick: openHit })
-  }
-
   return (
-    <div className="quick-open-backdrop" onMouseDown={closeQuickOpen}>
-      <div className="quick-open" onMouseDown={(event) => event.stopPropagation()}>
-        <input
-          ref={inputRef}
-          placeholder={rootPath === null ? 'Open a project folder first' : 'Go to file by name'}
-          value={query}
-          disabled={rootPath === null}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <div ref={listRef} className="quick-open-results">
-          {isQueryEmpty && hits.length > 0 && <h3 className="section-label quick-open-label">Recently opened</h3>}
-          {hits.map((hit, index) => (
-            <button
-              key={hit.path}
-              type="button"
-              className={index === selectedIndex ? 'quick-open-row quick-open-row-selected' : 'quick-open-row'}
-              {...rowProps(index)}
-              onClick={() => openHit(hit)}
-            >
-              <FileTypeIcon path={hit.path} size={16} />
-              <span className="quick-open-name">{hit.name}</span>
-              <span className="quick-open-path">{rootPath === null ? hit.path : relativePathFrom(hit.path, rootPath)}</span>
-            </button>
-          ))}
-          {!isQueryEmpty && hits.length === 0 && <p className="panel-empty">No files match.</p>}
-          {isQueryEmpty && hits.length === 0 && <p className="panel-empty">Type to search. Files you open show up here.</p>}
-        </div>
-      </div>
-    </div>
+    <PickerDialog
+      label="Go to file"
+      placeholder={rootPath === null ? 'Open a project folder first' : 'Go to file by name'}
+      query={query}
+      onQueryChange={setQuery}
+      isDisabled={rootPath === null}
+      items={hits}
+      keyOf={(hit) => hit.path}
+      onPick={openHit}
+      onClose={closeQuickOpen}
+      heading={isQueryEmpty ? 'Recently opened' : undefined}
+      emptyText={isQueryEmpty ? 'Type to search. Files you open show up here.' : 'No files match.'}
+      renderItem={(hit) => (
+        <>
+          <FileTypeIcon path={hit.path} size={16} />
+          <span className="quick-open-name">{hit.name}</span>
+          <span className="quick-open-path">{rootPath === null ? hit.path : relativePathFrom(hit.path, rootPath)}</span>
+        </>
+      )}
+    />
   )
 }

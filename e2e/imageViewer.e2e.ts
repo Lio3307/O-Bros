@@ -1,3 +1,4 @@
+import { quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -12,11 +13,8 @@ function svgOfSize(width: number, height: number): string {
 }
 
 async function openFile(name: string): Promise<void> {
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill(name)
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, name)
 }
 
 test.beforeEach(async () => {

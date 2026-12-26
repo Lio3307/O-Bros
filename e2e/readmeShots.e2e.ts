@@ -1,4 +1,4 @@
-import { chooseInDialog } from './appSetup'
+import { chooseInDialog, quickOpen, saveLaunchers } from './appSetup'
 import { expect, test, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -233,10 +233,7 @@ async function installTeamSkill(page: Page): Promise<void> {
 }
 
 async function openFile(page: Page, name: string): Promise<void> {
-  await page.keyboard.press('ControlOrMeta+P')
-  await page.getByPlaceholder('Go to file by name').fill(name)
-  await page.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await page.keyboard.press('Enter')
+  await quickOpen({ window: page }, name)
 }
 
 test('README screenshots', async () => {
@@ -250,10 +247,7 @@ test('README screenshots', async () => {
     { id: 'codex', name: 'Codex', command: 'codex' },
     { id: 'gemini', name: 'Gemini CLI', command: 'gemini' }
   ]
-  await page.evaluate((saved) => {
-    localStorage.setItem('o-bros.agentLaunchers', saved)
-    localStorage.setItem('o-bros.shownAgents', JSON.stringify(['claude', 'codex']))
-  }, JSON.stringify(launchers))
+  await saveLaunchers({ window: page }, launchers, ['claude', 'codex'])
   await fakeAccounts()
   await page.reload()
   await page.waitForSelector('.rail')

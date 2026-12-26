@@ -1,3 +1,5 @@
+import { isPlainLetterOrDigit } from './characters'
+
 export interface ThemePalette {
   id: string
   label: string
@@ -10,13 +12,9 @@ export interface ThemePalette {
 
 export const ANSI_COLOR_COUNT = 16
 
-function isIdCharacter(character: string): boolean {
-  return (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')
-}
-
 export function themeIdOf(label: string): string {
   return [...label.normalize('NFD').toLowerCase()]
-    .map((character) => (isIdCharacter(character) ? character : '-'))
+    .map((character) => (isPlainLetterOrDigit(character) ? character : '-'))
     .join('')
     .split('-')
     .filter((part) => part !== '')

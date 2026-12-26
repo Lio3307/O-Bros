@@ -113,12 +113,16 @@ export async function createTerminal(owner: WebContents, request: PtyCreateReque
     }
   }
 
+  function showOutput(chunk: string): void {
+    sendToWindow(IpcChannel.ptyData, { id: request.id, chunk })
+  }
+
   if (isRunMember(request.id)) {
     noteTerminalStarted(request.id, request.cwd, agentCommandOf(request))
     attachRunPane(request.id, {
       shell: defaultShell(),
       environment,
-      show: (chunk) => sendToWindow(IpcChannel.ptyData, { id: request.id, chunk }),
+      show: showOutput,
       track: (running: RunProcess) => runningTerminals.set(request.id, running),
       untrack: () => runningTerminals.delete(request.id)
     })
@@ -141,7 +145,7 @@ export async function createTerminal(owner: WebContents, request: PtyCreateReque
     recordAgentSession(request, agentCommand, 'started', null)
   }
 
-  const output = createBatchedSender((chunk) => sendToWindow(IpcChannel.ptyData, { id: request.id, chunk }))
+  const output = createBatchedSender(showOutput)
   terminal.onData((chunk) => {
     if (runningTerminals.get(request.id) === terminal) {
       noteTerminalOutput(request.id, chunk)

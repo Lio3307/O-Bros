@@ -1,5 +1,6 @@
+import { hasLeftElement } from '../../ui/helpers/dragLeave'
 import { useState, type DragEvent } from 'react'
-import { comparablePath, isPathInside, lastPathSegment, parentPath } from '../../../shared/paths'
+import { isSamePath, isPathInside, lastPathSegment, parentPath } from '../../../shared/paths'
 import { useFileDialogStore } from '../../state/fileDialogStore'
 import { showDragLabel } from '../../ui/helpers/dragLabel'
 
@@ -19,7 +20,7 @@ export function endFolderDrag(): void {
 }
 
 export function canMoveInto(folderPath: string, targetFolder: string): boolean {
-  return !isPathInside(targetFolder, folderPath) && comparablePath(parentPath(folderPath), true) !== comparablePath(targetFolder, true)
+  return !isPathInside(targetFolder, folderPath) && !isSamePath(parentPath(folderPath), targetFolder, true)
 }
 
 export interface FolderDropHandlers {
@@ -46,8 +47,7 @@ export function useFolderDropTarget(targetFolder: string): { isOver: boolean; dr
   }
 
   function onDragLeave(event: DragEvent): void {
-    const isStillInside = event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
-    if (!isStillInside) {
+    if (hasLeftElement(event)) {
       setIsOver(false)
     }
   }

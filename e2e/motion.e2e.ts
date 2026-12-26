@@ -1,3 +1,4 @@
+import { openSettings, quickOpen, reloadApp, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -44,11 +45,8 @@ test('folders open with a rotating arrow instead of swapping icons', async () =>
 
 test('the editor cursor follows the Text cursor settings: shape, color, blink and glide', async () => {
   app = await launchApp({ separateHome: true })
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('notes.txt')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'notes.txt')
   await app.window.locator('.cm-content').click()
   const cursorLook = () =>
     app.window.evaluate(() => {
@@ -68,8 +66,7 @@ test('the editor cursor follows the Text cursor settings: shape, color, blink an
   expect(plain.transition).not.toContain('left')
   expect(plain.borderLeft).toBe('2px')
 
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Editor', exact: true }).click()
+  await openSettings(app, 'Editor')
   await app.window.getByRole('button', { name: 'Block', exact: true }).click()
   await app.window.locator('.cursor-color-pick input[type="color"]').evaluate((input: HTMLInputElement) => {
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
@@ -96,14 +93,10 @@ test('the editor cursor follows the Text cursor settings: shape, color, blink an
 test('smooth movement glides the cursor and the current line when moving, stays instant while typing, and keeps frames smooth', async () => {
   app = await launchApp({ separateHome: true })
   await app.window.evaluate(() => localStorage.setItem('o-bros.editorSettings', JSON.stringify({ cursorGlides: true })))
-  await app.window.reload()
-  await app.window.waitForSelector('.rail')
+  await reloadApp(app)
   await writeFile(join(app.projectFolder, 'long.txt'), Array.from({ length: 400 }, (_, index) => `line ${index} ${'text '.repeat(index % 12)}`).join('\n'), 'utf8')
-  await app.window.getByTitle(app.projectFolder, { exact: true }).click()
-  await app.window.keyboard.press('ControlOrMeta+P')
-  await app.window.getByPlaceholder('Go to file by name').fill('long.txt')
-  await app.window.locator('.quick-open-row').first().waitFor({ state: 'visible' })
-  await app.window.keyboard.press('Enter')
+  await selectProject(app)
+  await quickOpen(app, 'long.txt')
   await app.window.locator('.cm-content').click({ position: { x: 40, y: 10 } })
 
   const caret = app.window.locator('.cm-smoothCaret')

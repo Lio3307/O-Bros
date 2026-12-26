@@ -115,20 +115,14 @@ function MemorySection() {
   const members = useTeamStore((state) => state.members)
   const teamMemoryBytes = useTeamMemoryBytes()
   const appMemoryBytes = useResourcesStore((state) => state.snapshot?.app.privateBytes ?? null)
-  const openSection = useLayoutStore((state) => state.openSection)
-  const selectSettingsPage = useLayoutStore((state) => state.selectSettingsPage)
-
-  function openTeamSettings(): void {
-    selectSettingsPage('team')
-    openSection('settings')
-  }
+  const openSettingsPage = useLayoutStore((state) => state.openSettingsPage)
 
   return (
     <SettingsSection
       title="Memory right now"
       description="What uses memory (RAM) while O-BROS is open. Nothing here deletes files."
       actions={
-        <Button variant="outline" onClick={openTeamSettings}>
+        <Button variant="outline" onClick={() => openSettingsPage('team')}>
           <Timer size={14} /> Team auto-stop settings
         </Button>
       }

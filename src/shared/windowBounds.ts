@@ -22,7 +22,7 @@ const MIN_VISIBLE_PIXELS = 100
 
 export const DEFAULT_WINDOW_STATE: WindowState = { bounds: null, isMaximized: false, isFullScreen: false }
 
-function isBounds(value: unknown): value is Bounds {
+export function isBounds(value: unknown): value is Bounds {
   return isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number' && Number.isFinite(value[key]))
 }
 

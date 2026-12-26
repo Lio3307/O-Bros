@@ -1,5 +1,5 @@
+import { usePopupMenu, type ShowMenuAtPointer } from '../../ui/molecules/usePopupMenu'
 import { Pin } from 'lucide-react'
-import { useCallback, useState, type MouseEvent } from 'react'
 import { pluralize } from '../../../shared/pluralize'
 import { formatAge } from '../../../shared/time'
 import { requestCloseTab } from '../../state/requestCloseTab'
@@ -9,7 +9,6 @@ import { clearTabSelection, isSelectingClick, selectTerminal, useTabSelectionSto
 import { membersOfTab, useTeamStore } from '../../state/teamStore'
 import { useWorkspaceStore, type TerminalTab } from '../../state/workspaceStore'
 import { cn } from '../../ui/helpers/cn'
-import { PopupMenu, type PopupMenuItem } from '../../ui/molecules/PopupMenu'
 import { belongsToProject } from '../terminal/projectTabs'
 import { TabGroupHeader } from '../terminal/TabGroupHeader'
 import { groupMenuItems, terminalGroupItems } from '../terminal/tabGroupMenu'
@@ -17,13 +16,11 @@ import { shownTabsOf, type TabUnit } from '../terminal/tabGroups'
 import { TerminalTabIcon } from '../terminal/TerminalTabIcon'
 import { SessionMembers } from './SessionMembers'
 
-type OpenMenuAt = (event: MouseEvent, items: PopupMenuItem[]) => void
-
 interface SessionRowProps {
   session: TerminalTab
   folderPath: string
   now: number
-  onOpenMenu: OpenMenuAt
+  onOpenMenu: ShowMenuAtPointer
 }
 
 function SessionRow({ session, folderPath, now, onOpenMenu }: SessionRowProps) {
@@ -75,32 +72,26 @@ function SessionRow({ session, folderPath, now, onOpenMenu }: SessionRowProps) {
 
 export function SessionRows({ units, folderPath, now }: { units: TabUnit<TerminalTab>[]; folderPath: string; now: number }) {
   const activeTabId = useWorkspaceStore((state) => state.activeTabId)
-  const [menu, setMenu] = useState<{ x: number; y: number; items: PopupMenuItem[] } | null>(null)
-  const closeMenu = useCallback(() => setMenu(null), [])
-
-  function openMenu(event: MouseEvent, items: PopupMenuItem[]): void {
-    event.preventDefault()
-    setMenu({ x: event.clientX, y: event.clientY, items })
-  }
+  const { menu, showAtPointer } = usePopupMenu()
 
   return (
     <>
       {units.map((unit) => {
         const { group } = unit
         const rows = shownTabsOf(unit, activeTabId).map((session) => (
-          <SessionRow key={session.id} session={session} folderPath={folderPath} now={now} onOpenMenu={openMenu} />
+          <SessionRow key={session.id} session={session} folderPath={folderPath} now={now} onOpenMenu={showAtPointer} />
         ))
         if (group === null) {
           return rows
         }
         return (
           <div key={unit.key}>
-            <TabGroupHeader group={group} tabs={unit.tabs} look="row" onOpenMenu={(event) => openMenu(event, groupMenuItems(group))} />
+            <TabGroupHeader group={group} tabs={unit.tabs} look="row" onOpenMenu={(event) => showAtPointer(event, groupMenuItems(group))} />
             {rows.length > 0 && <div className="tab-group-sessions">{rows}</div>}
           </div>
         )
       })}
-      {menu !== null && <PopupMenu x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} />}
+      {menu}
     </>
   )
 }

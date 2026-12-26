@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react'
 import { useChangesStore } from '../../state/changesStore'
 import { useCommitHistoryStore } from '../../state/commitHistoryStore'
 import { closestProject } from '../../../shared/closestProject'
-import { comparablePath, isPathInside, lastPathSegment, parentPath } from '../../../shared/paths'
+import { isSamePath, isPathInside, lastPathSegment, parentPath } from '../../../shared/paths'
 import { useProjectsStore } from '../../state/projectsStore'
 import { useIsInMissingProject } from '../../state/missingProject'
 import { MISSING_FOLDER_MESSAGE } from '../../../shared/friendlyError'
@@ -74,7 +74,7 @@ export function ChangesPanel() {
   }
 
   const folderAbove = parentPath(repoPath)
-  const isAtTop = comparablePath(folderAbove, true) === comparablePath(repoPath, true)
+  const isAtTop = isSamePath(folderAbove, repoPath, true)
   const hasProjectAbove = !isAtTop && closestProject(folderAbove, roots) !== null
   const hasValidOrigin =
     originPath !== null && originPath !== repoPath && isPathInside(repoPath, originPath)

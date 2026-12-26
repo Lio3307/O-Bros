@@ -1,11 +1,11 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launchApp'
 
 test('sets an own language server command only when asked, without reloading the list', async () => {
   const app = await launchApp({ separateHome: true })
   try {
-    await app.window.getByTitle('Settings').click()
-    await app.window.locator('.side-panel').getByRole('button', { name: 'Language servers' }).click()
+    await openSettings(app, 'Language servers')
     const row = app.window.locator('.language-server-row', { hasText: 'Python (Pyright)' })
     await expect(row).toContainText('Not installed', { timeout: 20_000 })
     await expect(row.locator('input.field')).toHaveCount(0)

@@ -1,4 +1,3 @@
-import { shortDetail } from '../../../shared/activity'
 import { describeTraces, mentionsAgent } from '../../../shared/agentTraces'
 import { identityEnvironment, type CommitIdentity } from '../../../shared/commitIdentity'
 import {
@@ -10,15 +9,13 @@ import {
   withoutAuthorOption
 } from '../../../shared/gitGuard'
 import type { AgentGitAnswer } from '../../../shared/types'
-import { recordActivity } from '../activity/activityLog'
 import { noteAgentSeen } from '../activity/typedAgents'
 import { writeLog } from '../logging/logFile'
 import { loadAgentCatalog, type AgentCatalog } from './agentCatalog'
 import { findAgentCaller } from './agentCaller'
 import { findPushTraces } from './pushTraces'
-import { askInterface } from './rendererBridge'
+import { askPermission, recordAgentAttempt, refusalReasonOf } from './agentPermission'
 
-const CONFIRM_TIMEOUT_MS = 110_000
 const SLOW_PREPARATION_MS = 5000
 const BRANCH_ACTIONS = ['create a branch', 'create a worktree']
 
@@ -68,37 +65,6 @@ async function pushWarnings(call: GitCall, catalog: AgentCatalog): Promise<strin
   return ['These commits would show an agent on GitHub:', ...describeTraces(traces)]
 }
 
-interface ConfirmDetails {
-  action: string
-  fromAgent: boolean
-  isGuarded: boolean
-  createsCommit: boolean
-  warnings: string[]
-}
-
-async function askUser(call: GitCall, details: ConfirmDetails): Promise<AgentGitAnswer> {
-  try {
-    return await askInterface<AgentGitAnswer>(
-      { kind: 'confirmGit', paneId: call.paneId, command: ['git', ...call.gitArguments].join(' '), cwd: call.cwd, ...details },
-      CONFIRM_TIMEOUT_MS
-    )
-  } catch {
-    return { allowed: false, reason: 'The user did not answer in time.', identity: null, keepCoAuthors: false }
-  }
-}
-
-async function recordAgentGit(call: GitCall, action: string, answer: AgentGitAnswer, agentCommand: string | null): Promise<void> {
-  await recordActivity({
-    kind: 'git',
-    agentCommand,
-    folder: call.cwd,
-    text: `tried to ${action}`,
-    detail: shortDetail(['git', ...call.gitArguments].join(' ')),
-    outcome: answer.allowed ? 'allowed' : 'denied',
-    durationMs: null
-  })
-}
-
 export async function decideGit(call: GitCall): Promise<GitDecision> {
   const startedAt = Date.now()
   const subcommand = gitSubcommand(call.gitArguments) ?? ''
@@ -128,15 +94,19 @@ export async function decideGit(call: GitCall): Promise<GitDecision> {
   if (preparationMs > SLOW_PREPARATION_MS) {
     writeLog('warning', `The git guard needed ${preparationMs} ms before it could ask about "${action}".`)
   }
-  const answer = await askUser(call, { action, fromAgent, isGuarded: guardedAction !== null, createsCommit, warnings })
+  const command = ['git', ...call.gitArguments].join(' ')
+  const answer = await askPermission<AgentGitAnswer>(
+    { kind: 'confirmGit', paneId: call.paneId, command, cwd: call.cwd, action, fromAgent, isGuarded: guardedAction !== null, createsCommit, warnings },
+    { identity: null, keepCoAuthors: false }
+  )
   if (fromAgent) {
-    void recordAgentGit(call, action, answer, caller?.command ?? null).catch(() => undefined)
+    recordAgentAttempt({ agentCommand: caller?.command ?? null, folder: call.cwd, text: `tried to ${action}`, command, isAllowed: answer.allowed })
   }
   const appliesIdentity = fromAgent && createsCommit
   return {
     allowed: answer.allowed,
     action,
-    reason: answer.allowed ? '' : answer.reason || 'The user said no.',
+    reason: answer.allowed ? '' : refusalReasonOf(answer),
     arguments: fromAgent && subcommand === 'commit' ? withoutAuthorOption(call.gitArguments) : call.gitArguments,
     environment: appliesIdentity ? identityEnvironment(answer.identity) : {},
     identity: appliesIdentity ? answer.identity : null,

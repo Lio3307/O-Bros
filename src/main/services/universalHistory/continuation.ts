@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { programOf, providerOfCommand } from '../../../shared/agentLaunchers'
 import { buildHandoff, type HandoffPart } from '../../../shared/handoff'
 import { addContinuation, readThreads, type HistoryThread, type ThreadPart } from '../../../shared/historyThreads'
 import { historyAgentOf } from '../../../shared/historyAgents'
-import { comparablePath } from '../../../shared/paths'
+import { isSamePath } from '../../../shared/paths'
 import { commandWithSessionId } from '../../../shared/sessionCommand'
 import { findTeamSessionId, taskStartOf } from '../../../shared/teamSessions'
 import type { ContinuePlan, ContinueRequest, LastConversation, ProviderId, ThreadSummary } from '../../../shared/types'
 import { agentFolderName, isHistoryFileOf, readHistoryRecord, type HistoryRecord } from '../../../shared/universalHistory'
-import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists } from '../fileSystem'
+import { IS_PATH_CASE_INSENSITIVE, readJsonIfExists, writeJson } from '../fileSystem'
 import { readGitStatus } from '../gitService'
 import type { HistoryCandidate } from '../sessions/historyReader'
 import { listAllCandidates } from '../sessions/historyReaders'
@@ -38,12 +38,11 @@ async function loadThreads(folder: string): Promise<HistoryThread[]> {
 }
 
 async function saveThreads(folder: string, threads: HistoryThread[]): Promise<void> {
-  await mkdir(folder, { recursive: true })
-  await writeFile(join(folder, THREADS_FILE_NAME), JSON.stringify(threads, null, 1), 'utf8')
+  await writeJson(join(folder, THREADS_FILE_NAME), threads, 1)
 }
 
 function samePath(first: string, second: string): boolean {
-  return comparablePath(first, IS_PATH_CASE_INSENSITIVE) === comparablePath(second, IS_PATH_CASE_INSENSITIVE)
+  return isSamePath(first, second, IS_PATH_CASE_INSENSITIVE)
 }
 
 async function allSourceFiles(): Promise<SourceFile[]> {

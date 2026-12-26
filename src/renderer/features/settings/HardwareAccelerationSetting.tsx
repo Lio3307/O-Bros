@@ -1,16 +1,11 @@
+import { useLoaded } from '../../ui/helpers/useLoaded'
 import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { RotateCw } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import { askToConfirm } from '../../state/confirmStore'
 import { toast } from '../../state/toastStore'
 import { Button } from '../../ui/atoms/Button'
 import { SettingsSection } from '../../ui/molecules/SettingsSection'
-
-interface AccelerationState {
-  isSaved: boolean
-  isActive: boolean
-}
 
 async function restartAfterConfirm(): Promise<void> {
   const isConfirmed = await askToConfirm({
@@ -24,14 +19,7 @@ async function restartAfterConfirm(): Promise<void> {
 }
 
 export function HardwareAccelerationSetting() {
-  const [state, setState] = useState<AccelerationState | null>(null)
-
-  useEffect(() => {
-    void window.api.app
-      .hardwareAcceleration()
-      .then(setState)
-      .catch(() => setState(null))
-  }, [])
+  const [state, setState] = useLoaded(() => window.api.app.hardwareAcceleration(), null)
 
   async function change(isEnabled: boolean): Promise<void> {
     try {

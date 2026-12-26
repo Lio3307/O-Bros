@@ -1,3 +1,4 @@
+import { openSettings } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -40,8 +41,7 @@ test('Provider accounts shows plan limits of Grok and ClinePass next to Claude a
       clineHasLogin: false
     }))
   })
-  await app.window.getByTitle('Settings', { exact: true }).click()
-  await app.window.locator('.side-panel').getByRole('button', { name: 'Provider accounts' }).click()
+  await openSettings(app, 'Provider accounts')
   await app.window.getByRole('button', { name: 'Rescan' }).click()
 
   const grok = planBlock('Grok')

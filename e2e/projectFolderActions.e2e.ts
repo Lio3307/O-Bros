@@ -1,3 +1,4 @@
+import { openPlainTerminal } from './appSetup'
 import { expect, test } from '@playwright/test'
 import { mkdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -50,7 +51,7 @@ test('renames, moves and guards folders in the Projects panel', async () => {
   expect(await isThere(join(app.projectFolder, 'alpha-two'))).toBe(false)
 
   await folderRow('beta').click()
-  await app.window.getByTitle('Plain terminal in the selected folder').click()
+  await openPlainTerminal(app)
   await app.window.locator('.workspace .xterm-helper-textarea').first().waitFor({ state: 'attached' })
   await folderRow('beta').focus()
   await app.window.keyboard.press('Delete')

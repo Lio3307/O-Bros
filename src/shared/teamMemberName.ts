@@ -1,3 +1,5 @@
+import { isPlainLetterOrDigit } from './characters'
+
 export const TEAM_MEMBER_ID_PREFIX = 'team-'
 
 export function isTeamMemberPaneId(paneId: string): boolean {
@@ -8,9 +10,7 @@ const MAX_NAME_LENGTH = 32
 const ALLOWED_SYMBOLS = ['-', '_']
 
 function isAllowedCharacter(character: string): boolean {
-  const isLetter = character >= 'a' && character <= 'z'
-  const isDigit = character >= '0' && character <= '9'
-  return isLetter || isDigit || ALLOWED_SYMBOLS.includes(character)
+  return isPlainLetterOrDigit(character) || ALLOWED_SYMBOLS.includes(character)
 }
 
 function cleanName(text: string): string {

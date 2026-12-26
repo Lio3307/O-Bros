@@ -1,3 +1,5 @@
+import { hasPathSeparator } from './paths'
+
 export type EntryNameProblem = 'empty' | 'has-separator' | 'reserved' | 'invalid-character' | 'ends-with-dot-or-space'
 
 const FORBIDDEN_CHARACTERS = '<>:"|?*'
@@ -16,7 +18,7 @@ export function findEntryNameProblem(name: string): EntryNameProblem | null {
   if (name.trim() === '') {
     return 'empty'
   }
-  if (name.includes('/') || name.includes('\\')) {
+  if (hasPathSeparator(name)) {
     return 'has-separator'
   }
   if (RESERVED_NAMES.includes(name) || isWindowsDeviceName(name)) {
