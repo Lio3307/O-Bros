@@ -1,8 +1,6 @@
 import { ArrowLeft, Bot, ChevronRight, Square } from 'lucide-react'
-import { accountToRef } from '../../../shared/accounts'
-import { providerOfCommand } from '../../../shared/agentLaunchers'
-import type { AccountRef, TeamMember } from '../../../shared/types'
-import { selectActiveAccount, useAccountsStore } from '../../state/accountsStore'
+import type { TeamMember } from '../../../shared/types'
+import { activeAccountRefs } from '../../state/accountsStore'
 import { focusTerminalPane } from '../../state/focusTerminalPane'
 import { useTeamStore } from '../../state/teamStore'
 import { useWorkspaceStore } from '../../state/workspaceStore'
@@ -13,11 +11,6 @@ import { TerminalView } from '../terminal/TerminalView'
 import { stopTeamMember } from './stopTeamMember'
 import { firstLineOf, leadOf } from './teamMemberText'
 import './team.css'
-
-function accountFor(command: string): AccountRef | null {
-  const provider = providerOfCommand(command)
-  return provider === null ? null : accountToRef(selectActiveAccount(useAccountsStore.getState(), provider))
-}
 
 function MemberHeader({ member }: { member: TeamMember }) {
   useWorkspaceStore((state) => state.tabs)
@@ -97,7 +90,7 @@ export function TeamMemberViews({ isVisible }: { isVisible: boolean }) {
               <TerminalView
                 paneId={member.id}
                 cwd={member.cwd}
-                account={accountFor(member.command)}
+                accounts={activeAccountRefs()}
                 startCommand={member.command}
                 startsAgent
                 isVisible={isVisible && isShown}

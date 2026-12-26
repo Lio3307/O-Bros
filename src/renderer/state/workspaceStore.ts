@@ -4,6 +4,7 @@ import { isPathInside, lastPathSegment, parentPath } from '../../shared/paths'
 import { nextTerminalNumber } from '../../shared/terminalNames'
 import type { AccountRef } from '../../shared/types'
 import { forgetEditorState } from '../features/editor/editorSessions'
+import { activeAccountRefs } from './accountsStore'
 import { useRecentFilesStore } from './recentFilesStore'
 import { useProjectsStore } from './projectsStore'
 import {
@@ -26,7 +27,7 @@ export interface TerminalPaneInfo {
   id: string
   title: string
   cwd: string | null
-  account: AccountRef | null
+  accounts: AccountRef[]
   startCommand: string | null
   agentCommand: string | null
   isAgentRunning: boolean
@@ -65,7 +66,7 @@ export type WorkspaceTab = TerminalTab | FileTab
 
 export interface NewTerminalOptions {
   cwd: string | null
-  account: AccountRef | null
+  accounts?: AccountRef[]
   startCommand?: string
   agentCommand?: string
   conversationId?: string
@@ -149,7 +150,7 @@ function buildTerminalTab(options: NewTerminalOptions, tabs: WorkspaceTab[]): Te
         id: paneId,
         title,
         cwd: options.cwd,
-        account: options.account,
+        accounts: options.accounts ?? activeAccountRefs(),
         startCommand: options.startCommand ?? null,
         agentCommand: options.agentCommand ?? options.startCommand ?? null,
         isAgentRunning: options.startCommand !== undefined,
@@ -315,7 +316,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
           id: newPaneId,
           title: nextTerminalNumber(namesInRow(tabs, tab.cwd)),
           cwd: source.cwd,
-          account: source.account,
+          accounts: activeAccountRefs(),
           startCommand: null,
           agentCommand: null,
           isAgentRunning: false

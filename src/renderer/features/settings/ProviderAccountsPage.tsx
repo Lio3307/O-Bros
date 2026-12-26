@@ -58,6 +58,11 @@ function AccountCard({ account, isActive, now }: { account: DetectedAccount; isA
   const usage = useUsageStore((state) => state.usageByAccountId[account.id])
   const selectAccount = useAccountsStore((state) => state.selectAccount)
 
+  function useThisAccount(): void {
+    selectAccount(account)
+    toast.success(`New terminals now use ${account.label}. Open terminals keep their account.`)
+  }
+
   return (
     <div className="account-card">
       <div className="account-card-main">
@@ -70,7 +75,7 @@ function AccountCard({ account, isActive, now }: { account: DetectedAccount; isA
       <UsageCell label="5 hours" window={usage?.fiveHour ?? null} now={now} />
       <UsageCell label="Weekly" window={usage?.weekly ?? null} now={now} />
       {!isActive && (
-        <Button variant="outline" onClick={() => selectAccount(account.provider, account.id)}>
+        <Button variant="outline" onClick={useThisAccount}>
           Use
         </Button>
       )}
@@ -189,6 +194,7 @@ export function ProviderAccountsPage() {
     <SettingsPageLayout
       title="Provider accounts"
       description="The logins your agents use. O-BROS does not change your agents' logins or show their keys and tokens."
+      details="Use changes the account of new terminals and team members. Open terminals keep the account they started with, also after a restart. Conversations stay with the account that made them: History lists all of them, and Resume uses that account. To carry one over to the new account, choose Continue in another agent and pick the same agent; it gets a recap."
       actions={
         <>
           <LastUpdatedText />

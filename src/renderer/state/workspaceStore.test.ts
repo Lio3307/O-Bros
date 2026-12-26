@@ -10,7 +10,7 @@ vi.stubGlobal('localStorage', {
 const { isTerminalTab, useWorkspaceStore } = await import('./workspaceStore')
 
 function openTab(): string {
-  useWorkspaceStore.getState().openTerminalTab({ cwd: 'E:/work/api', account: null })
+  useWorkspaceStore.getState().openTerminalTab({ cwd: 'E:/work/api' })
   return useWorkspaceStore.getState().activeTabId as string
 }
 

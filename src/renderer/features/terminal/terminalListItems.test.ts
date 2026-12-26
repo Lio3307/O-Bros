@@ -3,7 +3,7 @@ import type { TerminalPaneInfo, WorkspaceTab } from '../../state/workspaceStore'
 import { terminalListItems } from './terminalListItems'
 
 function pane(id: string, title: string, cwd: string | null, agentCommand: string | null = null): TerminalPaneInfo {
-  return { id, title, cwd, account: null, startCommand: null, agentCommand, isAgentRunning: agentCommand !== null }
+  return { id, title, cwd, accounts: [], startCommand: null, agentCommand, isAgentRunning: agentCommand !== null }
 }
 
 const TABS: WorkspaceTab[] = [

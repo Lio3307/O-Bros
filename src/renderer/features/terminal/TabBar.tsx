@@ -4,6 +4,10 @@ import { ChevronDown, Columns2, Pin, Plus, Rows2, Square, SquareArrowOutUpRight,
 import { FileTypeIcon } from '../../ui/FileTypeIcon'
 import { TerminalTabIcon } from './TerminalTabIcon'
 import { TabTeamButton } from './TabTeamButton'
+import { accountNameToShow, configDirOf } from '../../../shared/accounts'
+import { providerOfCommand } from '../../../shared/agentLaunchers'
+import type { DetectedAccount } from '../../../shared/types'
+import { useAccountsStore } from '../../state/accountsStore'
 import { TabGroupHeader } from './TabGroupHeader'
 import { groupMenuItems, terminalGroupItems } from './tabGroupMenu'
 import { groupOfTab, isPinnedTab, shownTabsOf, tabUnits } from './tabGroups'
@@ -37,11 +41,18 @@ interface OpenMenu {
   anchor?: Element
 }
 
-function tooltipOf(tab: WorkspaceTab, isMissing: boolean): string {
+function accountNameOfTab(tab: WorkspaceTab, detected: DetectedAccount[]): string | null {
+  const pane = isTerminalTab(tab) ? tab.panes[tab.focusedPaneId] : undefined
+  const provider = pane?.agentCommand == null ? null : providerOfCommand(pane.agentCommand)
+  return pane === undefined ? null : accountNameToShow(detected, provider, configDirOf(pane.accounts, provider))
+}
+
+function tooltipOf(tab: WorkspaceTab, isMissing: boolean, accountName: string | null): string {
   if (tab.kind === 'file') {
     return isMissing ? `${tab.path}\nDeleted or moved outside O-BROS` : tab.path
   }
-  return tab.cwd === null ? terminalLabel(tab.title) : `${terminalLabel(tab.title)}\n${tab.cwd}`
+  const lines = [terminalLabel(tab.title), tab.cwd, accountName === null ? null : `Account: ${accountName}`]
+  return lines.filter((line) => line !== null).join('\n')
 }
 
 function continueItem(tab: WorkspaceTab): PopupMenuItem[] {
@@ -107,6 +118,7 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
   const isGrouped = useWorkspaceStore((state) => groupOfTab(tab, state.groups) !== null)
   const isPinned = useWorkspaceStore((state) => isPinnedTab(tab, state.groups))
   const isSelected = useTabSelectionStore((state) => state.tabIds.includes(tab.id))
+  const accountName = useAccountsStore((state) => accountNameOfTab(tab, state.accounts))
   const showsUnpin = isPinned && !isGrouped
 
   const [isRenaming, setIsRenaming] = useState(false)
@@ -150,7 +162,7 @@ function TabItem({ tab, isActive, onOpenMenu }: TabItemProps) {
         isGrouped && 'tab-grouped',
         isSelected && 'tab-selected'
       )}
-      title={tooltipOf(tab, isMissing)}
+      title={tooltipOf(tab, isMissing, accountName)}
       draggable={!isRenaming}
       onDoubleClick={renameOnDoubleClick}
       onClick={handleClick}

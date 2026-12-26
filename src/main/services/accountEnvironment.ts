@@ -5,9 +5,6 @@ const configDirVariableByProvider: Record<ProviderId, string> = {
   codex: 'CODEX_HOME'
 }
 
-export function buildAccountEnvironment(account: AccountRef | null): Record<string, string> {
-  if (account === null) {
-    return {}
-  }
-  return { [configDirVariableByProvider[account.provider]]: account.configDir }
+export function buildAccountEnvironment(accounts: AccountRef[]): Record<string, string> {
+  return Object.fromEntries(accounts.map((account) => [configDirVariableByProvider[account.provider], account.configDir]))
 }

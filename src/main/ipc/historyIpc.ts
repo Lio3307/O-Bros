@@ -36,11 +36,11 @@ export function registerHistoryIpc(): void {
   ipcMain.handle(IpcChannel.historyTeamChats, () => readTeamChatsReport())
   ipcMain.handle(IpcChannel.historyContinueWith, (_event, request: ContinueRequest) => prepareContinuation(request))
   ipcMain.handle(IpcChannel.historyDescribeConversation, (_event, provider: unknown, sessionId: unknown) => describeConversation(provider, sessionId))
-  ipcMain.handle(IpcChannel.historyLastConversation, (_event, provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown) =>
-    lastConversation(provider, cwd, since, skippedIds)
+  ipcMain.handle(IpcChannel.historyLastConversation, (_event, provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown, configDir: unknown) =>
+    lastConversation(provider, cwd, since, skippedIds, configDir)
   )
-  ipcMain.handle(IpcChannel.historyLatestSessionFile, (_event, provider: unknown, cwd: unknown, since: unknown) =>
-    latestSessionFile(provider, cwd, since)
+  ipcMain.handle(IpcChannel.historyLatestSessionFile, (_event, provider: unknown, cwd: unknown, since: unknown, configDir: unknown) =>
+    latestSessionFile(provider, cwd, since, configDir)
   )
   ipcMain.handle(IpcChannel.historyThreads, () => listThreadSummaries())
   ipcMain.handle(IpcChannel.historyRemoveTeamChats, (_event, permanently: boolean) =>

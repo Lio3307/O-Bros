@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { accountNameToShow } from '../../../shared/accounts'
 import { providerOfCommand } from '../../../shared/agentLaunchers'
 import { listTeamAgents, type TeamAgentOption } from '../../../shared/teamAgents'
+import { selectActiveAccount, useAccountsStore } from '../../state/accountsStore'
 import { useAgentCatalogStore } from '../../state/agentCatalogStore'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { useContinueDialogStore, type ContinueRequest } from '../../state/continueDialogStore'
@@ -24,6 +26,15 @@ function openAgentSettings(close: () => void): void {
   close()
   useLayoutStore.getState().selectSettingsPage('agents')
   useLayoutStore.getState().showSection('settings')
+}
+
+function hintFor(command: string, isSameAgent: boolean): string | undefined {
+  const state = useAccountsStore.getState()
+  const provider = providerOfCommand(command)
+  const active = provider === null ? null : selectActiveAccount(state, provider)
+  const accountName = active === null ? null : accountNameToShow(state.accounts, provider, active.isSystemDefault ? null : active.configDir)
+  const parts = [isSameAgent ? 'same agent' : null, accountName].filter((part) => part !== null)
+  return parts.length === 0 ? undefined : parts.join(' · ')
 }
 
 function ContinueForm({ request, close }: { request: ContinueRequest; close: () => void }) {
@@ -104,7 +115,7 @@ function ContinueForm({ request, close }: { request: ContinueRequest; close: () 
                   value: agent.command,
                   label: agent.name,
                   icon: <AgentIcon command={agent.command} />,
-                  hint: isSameAgent(agent) ? 'same agent' : undefined
+                  hint: hintFor(agent.command, isSameAgent(agent))
                 }))
               }
               onChange={setPickedCommand}

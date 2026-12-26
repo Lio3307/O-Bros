@@ -11,11 +11,13 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Changed
 
+- **See which account a conversation or terminal uses.** With several Claude or Codex accounts, History rows, the tooltip of a tab and Continue in another agent show the account name.
 - **Only agents send notifications.** Plain terminals no longer do; a dot on the tab still shows that a long command ended. Notifications now say the terminal name and the full folder, also when several arrive together.
 - **Long code hints are shortened.** When you hover over a function or class in the editor, a long description from the language server now shows its first few lines and a **See more** link, instead of covering the screen.
 
 ### Fixed
 
+- **The account you choose is kept and used everywhere.** The choice in Settings → Provider accounts was lost when O-BROS closed, and a plain terminal where you typed the agent yourself always used the default account. A terminal now also keeps its account when it is restored, and only comes back to conversations of that account.
 - **Go to definition opens files in your project on Windows.** Language servers write the drive letter in lower case (c:), and O-BROS refused the file as "outside your project folders". Folder checks now ignore letter case on Windows and macOS, where C: and c: are the same folder.
 - **The usage meter no longer vanishes without a reason.** When O-BROS could not read your plan usage and had no earlier numbers, for example because the usage service was busy, the meter disappeared from the status bar. It now shows **Usage —** with the reason on hover and in its popup, and tries again on its next check.
 - **Just the terminal is remembered.** When O-BROS asked whether to bring back the agent a terminal had run, choosing Just the terminal only closed the question, so it came back after every restart. The terminal now forgets that agent until you start one in it again.

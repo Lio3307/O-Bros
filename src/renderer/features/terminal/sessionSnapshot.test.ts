@@ -20,12 +20,12 @@ const terminalTab: TerminalTab = {
       id: 'pane-1',
       title: 'api',
       cwd: 'E:/work/api',
-      account: { provider: 'claude', configDir: 'C:/Users/me/.claude' },
+      accounts: [{ provider: 'claude', configDir: 'C:/Users/me/.claude' }],
       startCommand: 'claude',
       agentCommand: 'claude',
       isAgentRunning: true
     },
-    'pane-2': { id: 'pane-2', title: 'Terminal 2', cwd: 'E:/work/api', account: null, startCommand: null, agentCommand: null, isAgentRunning: false }
+    'pane-2': { id: 'pane-2', title: 'Terminal 2', cwd: 'E:/work/api', accounts: [], startCommand: null, agentCommand: null, isAgentRunning: false }
   },
   focusedPaneId: 'pane-2'
 }
@@ -60,6 +60,14 @@ describe('session snapshot', () => {
     const numbered = { ...terminalTab, title: '1', hasNumberTitle: true }
     const restored = parseSession(serializeSession({ groups: [], tabs: [numbered, { ...terminalTab, id: 'typed', title: '2' }], activeTabId: null, split: null }))
     expect(restored?.tabs.map((tab) => tab.kind === 'terminal' && tab.hasNumberTitle)).toEqual([true, false])
+  })
+
+  it('reads the single account that older versions saved', () => {
+    const account = { provider: 'codex', configDir: 'C:/me/.codex-work' }
+    const { accounts: _new, ...pane } = terminalTab.panes['pane-1']
+    const tab = { ...terminalTab, panes: { ...terminalTab.panes, 'pane-1': { ...pane, account } } }
+    const [restored] = parseSession(JSON.stringify({ tabs: [tab], activeTabId: null, split: null }))?.tabs ?? []
+    expect(restored?.kind === 'terminal' && restored.panes['pane-1'].accounts).toEqual([account])
   })
 
   it('keeps groups and pins, and ignores a broken group', () => {

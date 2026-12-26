@@ -1,9 +1,11 @@
 import { Check, ListChecks, Minus, Play, Search, Trash2, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { accountNameToShow } from '../../../shared/accounts'
 import { formatBytes } from '../../../shared/format'
 import { describeSessionDelete } from '../../../shared/sessionDeleteMessage'
 import { groupByDay, type DayGroup } from '../../../shared/time'
 import type { SessionSearchHit, SessionSummary } from '../../../shared/types'
+import { useAccountsStore } from '../../state/accountsStore'
 import { askToConfirm } from '../../state/confirmStore'
 import { useHistoryStore } from '../../state/historyStore'
 import { resumeSession } from '../../state/openTerminal'
@@ -73,6 +75,7 @@ const KEPT_BY_AGENT = 'Its agent keeps this conversation in its own storage, whi
 
 const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, isPicked, onToggle }: SessionItemProps) {
   const select = useHistoryStore((state) => state.select)
+  const accountName = useAccountsStore((state) => accountNameToShow(state.accounts, session.provider, session.account?.configDir ?? null))
   const { abilities } = session
   const isPickable = isPicking && abilities.canDelete
   const rowClass = isPicking
@@ -104,7 +107,8 @@ const SessionItem = memo(function SessionItem({ session, isSelected, isPicking, 
         )}
         {'snippet' in session && <span className="session-snippet">{session.snippet}</span>}
         <span className="session-meta">
-          <ProviderMark provider={session.provider} size={12} /> {formatBytes(session.sizeBytes)} ·{' '}
+          <ProviderMark provider={session.provider} size={12} /> {accountName !== null && `${accountName} · `}
+          {formatBytes(session.sizeBytes)} ·{' '}
           {session.projectPath ?? 'Unknown folder'}
         </span>
       </button>

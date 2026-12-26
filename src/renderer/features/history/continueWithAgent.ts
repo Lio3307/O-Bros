@@ -1,18 +1,14 @@
-import { accountToRef } from '../../../shared/accounts'
-import { providerOfCommand, type AgentLauncher } from '../../../shared/agentLaunchers'
+import type { AgentLauncher } from '../../../shared/agentLaunchers'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
 import type { HistoryAgent } from '../../../shared/types'
 import { useHandoffStore, type Handoff, type HandoffStep } from '../../state/handoffStore'
-import { selectActiveAccount, useAccountsStore } from '../../state/accountsStore'
 import { useHistoryStore } from '../../state/historyStore'
 import { useLayoutStore } from '../../state/layoutStore'
 import { toast } from '../../state/toastStore'
 import { isTerminalTab, useWorkspaceStore } from '../../state/workspaceStore'
 
 function openHandoffTerminal(cwd: string, command: string, title: string): string | null {
-  const provider = providerOfCommand(command)
-  const account = provider === null ? null : accountToRef(selectActiveAccount(useAccountsStore.getState(), provider))
-  useWorkspaceStore.getState().openTerminalTab({ cwd, account, startCommand: command, title })
+  useWorkspaceStore.getState().openTerminalTab({ cwd, startCommand: command, title })
   useLayoutStore.getState().showSection('projects')
   const workspace = useWorkspaceStore.getState()
   const tab = workspace.tabs.filter(isTerminalTab).find((candidate) => candidate.id === workspace.activeTabId)

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { configDirOf } from '../../shared/accounts'
 import { commandWith, sessionRuleFor, type AgentSessionRule } from '../../shared/agentSessions'
 import type { LastConversation } from '../../shared/types'
 import { useAgentSessionRulesStore } from './agentSessionRulesStore'
@@ -43,7 +44,7 @@ async function findConversation(rule: AgentSessionRule, { pane, since }: Restora
   if (pane.conversationId !== undefined) {
     return window.api.history.describeConversation(rule.transcripts, pane.conversationId).catch(() => null)
   }
-  return window.api.history.lastConversation(rule.transcripts, pane.cwd, since, claimedIds).catch(() => null)
+  return window.api.history.lastConversation(rule.transcripts, pane.cwd, since, claimedIds, configDirOf(pane.accounts, rule.transcripts)).catch(() => null)
 }
 
 async function settleOffer(rule: AgentSessionRule | null, restorable: RestorablePane, claimedIds: string[]): Promise<Partial<RestoreOffer>> {

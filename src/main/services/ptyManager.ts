@@ -100,7 +100,7 @@ export async function createTerminal(owner: WebContents, request: PtyCreateReque
   const environment = withWotEnvironment(
     {
       ...inheritedEnvironment(),
-      ...buildAccountEnvironment(request.account),
+      ...buildAccountEnvironment(request.accounts),
       ...(request.startsAgent === true ? identityEnvironment(request.commitIdentity ?? null) : {}),
       ...providerVariables
     },

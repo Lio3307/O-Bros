@@ -4,7 +4,7 @@ import { listPaneIds } from './paneTree'
 import { joinTerminalTabs, splitOffPane } from './tabJoin'
 
 function pane(id: string, title: string): TerminalPaneInfo {
-  return { id, title, cwd: 'E:/repo', account: null, startCommand: null, agentCommand: null, isAgentRunning: false }
+  return { id, title, cwd: 'E:/repo', accounts: [], startCommand: null, agentCommand: null, isAgentRunning: false }
 }
 
 function singleTab(id: string, paneId: string, title: string): TerminalTab {

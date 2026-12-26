@@ -263,7 +263,7 @@ export const IpcChannel = {
 export interface PtyCreateRequest {
   id: string
   cwd: string | null
-  account: AccountRef | null
+  accounts: AccountRef[]
   startCommand: string | null
   startsAgent: boolean
   commitIdentity: CommitIdentity | null
@@ -400,8 +400,8 @@ export interface DesktopApi {
     teamChats(): Promise<TeamChatsReport>
     removeTeamChats(permanently: boolean): Promise<RemoveSessionsResult>
     continueWith(request: ContinueRequest): Promise<ContinuePlan>
-    latestSessionFile(provider: ProviderId, cwd: string, since: number): Promise<string | null>
-    lastConversation(provider: HistoryAgent, cwd: string, since: number, skippedIds: string[]): Promise<LastConversation | null>
+    latestSessionFile(provider: ProviderId, cwd: string, since: number, configDir: string | null): Promise<string | null>
+    lastConversation(provider: HistoryAgent, cwd: string, since: number, skippedIds: string[], configDir: string | null): Promise<LastConversation | null>
     describeConversation(provider: HistoryAgent, sessionId: string): Promise<LastConversation | null>
     threads(): Promise<ThreadSummary[]>
   }

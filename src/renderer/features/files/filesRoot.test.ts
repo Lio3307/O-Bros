@@ -13,7 +13,7 @@ function terminal(cwd: string | null): WorkspaceTab {
     cwd,
     createdAt: 1,
     layout: { kind: 'pane', paneId: 'p' },
-    panes: { p: { id: 'p', title: 't', cwd, account: null, startCommand: null, agentCommand: null, isAgentRunning: false } },
+    panes: { p: { id: 'p', title: 't', cwd, accounts: [], startCommand: null, agentCommand: null, isAgentRunning: false } },
     focusedPaneId: 'p'
   }
 }

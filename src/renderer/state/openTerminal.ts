@@ -1,9 +1,9 @@
-import { accountToRef } from '../../shared/accounts'
-import { providerOfCommand, shortAgentName, type AgentLauncher } from '../../shared/agentLaunchers'
+import { withAccount } from '../../shared/accounts'
+import { shortAgentName, type AgentLauncher } from '../../shared/agentLaunchers'
 import { commandWith } from '../../shared/agentSessions'
 import { loadSessionRuleFor } from './agentSessionRulesStore'
 import type { ProviderId, SessionSummary } from '../../shared/types'
-import { selectActiveAccount, useAccountsStore } from './accountsStore'
+import { activeAccountRefs, useAccountsStore } from './accountsStore'
 import { useLayoutStore } from './layoutStore'
 import { useProjectsStore } from './projectsStore'
 import { useWorkspaceStore } from './workspaceStore'
@@ -33,10 +33,7 @@ interface AgentLaunch {
 }
 
 function openIn(cwd: string | null, launch: AgentLaunch | null, title?: string): void {
-  const provider = launch === null ? null : providerOfCommand(launch.agentCommand)
-  const account = provider === null ? null : selectActiveAccount(useAccountsStore.getState(), provider)
-
-  useWorkspaceStore.getState().openTerminalTab({ cwd, account: accountToRef(account), title, ...launch })
+  useWorkspaceStore.getState().openTerminalTab({ cwd, title, ...launch })
   useLayoutStore.getState().showSection('projects')
 }
 
@@ -77,7 +74,7 @@ export async function openAccountSignInTerminal(
 
   useWorkspaceStore.getState().openTerminalTab({
     cwd: useProjectsStore.getState().activeProjectPath,
-    account: { provider, configDir },
+    accounts: withAccount(activeAccountRefs(), provider, { provider, configDir }),
     startCommand: signInCommand
   })
   useLayoutStore.getState().showSection('projects')
@@ -86,12 +83,12 @@ export async function openAccountSignInTerminal(
 }
 
 export function openTerminalIn(cwd: string): void {
-  useWorkspaceStore.getState().openTerminalTab({ cwd, account: null })
+  useWorkspaceStore.getState().openTerminalTab({ cwd })
   useLayoutStore.getState().showSection('projects')
 }
 
 export function runInTerminal(cwd: string | null, command: string, title: string): void {
-  useWorkspaceStore.getState().openTerminalTab({ cwd, account: null, startCommand: command, title })
+  useWorkspaceStore.getState().openTerminalTab({ cwd, startCommand: command, title })
   useLayoutStore.getState().showSection('projects')
 }
 
@@ -102,7 +99,7 @@ export function resumeSession(session: SessionSummary): void {
   }
   useWorkspaceStore.getState().openTerminalTab({
     cwd: session.projectPath,
-    account: session.account,
+    accounts: withAccount(activeAccountRefs(), session.provider, session.account),
     startCommand: resumeCommand,
     agentCommand: session.provider,
     conversationId: session.sessionId,

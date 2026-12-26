@@ -29,6 +29,11 @@ function toAccount(value: unknown): AccountRef | null {
   return { provider: value.provider, configDir: value.configDir }
 }
 
+function toAccounts(pane: JsonRecord): AccountRef[] {
+  const saved: unknown[] = Array.isArray(pane.accounts) ? pane.accounts : [pane.account]
+  return saved.map(toAccount).filter((account) => account !== null)
+}
+
 function toLayout(value: unknown): PaneLayout | null {
   if (!isRecord(value)) {
     return null
@@ -54,7 +59,7 @@ function toPane(value: unknown): TerminalPaneInfo | null {
     return null
   }
   const agentCommand = typeof value.agentCommand === 'string' ? value.agentCommand : typeof value.startCommand === 'string' ? value.startCommand : null
-  const pane: TerminalPaneInfo = { id: value.id, title: value.title, cwd: value.cwd, account: toAccount(value.account), startCommand: null, agentCommand, isAgentRunning: false }
+  const pane: TerminalPaneInfo = { id: value.id, title: value.title, cwd: value.cwd, accounts: toAccounts(value), startCommand: null, agentCommand, isAgentRunning: false }
   return typeof value.conversationId === 'string' && value.conversationId !== '' ? { ...pane, conversationId: value.conversationId } : pane
 }
 

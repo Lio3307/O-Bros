@@ -1,3 +1,4 @@
+import { configDirOf } from '../../../shared/accounts'
 import { terminalLabel } from '../../../shared/terminalNames'
 import { providerOfCommand } from '../../../shared/agentLaunchers'
 import { useContinueDialogStore } from '../../state/continueDialogStore'
@@ -12,8 +13,9 @@ function readableProviderOfTab(tab: TerminalTab): ProviderId | null {
 }
 
 async function openDialogForTab(tab: TerminalTab, provider: ProviderId): Promise<void> {
-  const cwd = tab.panes[tab.focusedPaneId]?.cwd ?? tab.cwd
-  const sessionFilePath = cwd === null ? null : await window.api.history.latestSessionFile(provider, cwd, tab.createdAt).catch(() => null)
+  const pane = tab.panes[tab.focusedPaneId]
+  const cwd = pane.cwd ?? tab.cwd
+  const sessionFilePath = cwd === null ? null : await window.api.history.latestSessionFile(provider, cwd, tab.createdAt, configDirOf(pane.accounts, provider)).catch(() => null)
   if (sessionFilePath === null) {
     toast.warning('O-BROS has not found this conversation yet. Send the agent at least one message, wait a few seconds, then try again.')
     return

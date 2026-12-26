@@ -1,3 +1,4 @@
+import { configDirOf } from '../../../shared/accounts'
 import type { AgentStatus } from '../../../shared/agentStatus'
 import { loadSessionRuleFor } from '../../state/agentSessionRulesStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
@@ -36,7 +37,9 @@ async function pinConversationOf(paneId: string, turnStartedAt: number): Promise
       return
     }
   }
-  const found = await window.api.history.lastConversation(rule.transcripts, pane.cwd, turnStartedAt, idsOfOtherPanes(paneId)).catch(() => null)
+  const found = await window.api.history
+    .lastConversation(rule.transcripts, pane.cwd, turnStartedAt, idsOfOtherPanes(paneId), configDirOf(pane.accounts, rule.transcripts))
+    .catch(() => null)
   if (found !== null) {
     useWorkspaceStore.getState().setPaneConversation(paneId, found.sessionId)
   }

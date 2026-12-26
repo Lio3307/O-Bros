@@ -85,7 +85,7 @@ Drag to move this pane`}
       <TerminalView
         paneId={paneId}
         cwd={pane.cwd}
-        account={pane.account}
+        accounts={pane.accounts}
         startCommand={pane.startCommand}
         startsAgent={isAgentCommand(pane.startCommand, launchers, registry)}
         isVisible={isVisible}

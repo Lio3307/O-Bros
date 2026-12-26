@@ -154,7 +154,7 @@ async function candidatesOf(provider: unknown, keep: (candidate: HistoryCandidat
   return agent === null ? [] : (await listAllCandidates()).filter((candidate) => candidate.agent === agent && keep(candidate))
 }
 
-async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[]): Promise<FoundConversation | null> {
+async function findLatestConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: string[], configDir: unknown): Promise<FoundConversation | null> {
   if (typeof cwd !== 'string' || typeof since !== 'number') {
     return null
   }
@@ -162,7 +162,8 @@ async function findLatestConversation(provider: unknown, cwd: unknown, since: un
   for (const candidate of await candidatesOf(provider, (candidate) => candidate.lastActiveAt >= since)) {
     const summary = await candidate.summarize()
     const isHere = summary.projectPath !== null && samePath(await realFolderOf(summary.projectPath), folder)
-    if (isHere && !skippedIds.includes(summary.sessionId)) {
+    const isOfAccount = (summary.account?.configDir ?? null) === configDir
+    if (isHere && isOfAccount && !skippedIds.includes(summary.sessionId)) {
       return { filePath: candidate.key, sessionId: summary.sessionId, title: summary.title, lastActiveAt: candidate.lastActiveAt }
     }
   }
@@ -182,13 +183,13 @@ export async function describeConversation(provider: unknown, sessionId: unknown
   return null
 }
 
-export async function latestSessionFile(provider: unknown, cwd: unknown, since: unknown): Promise<string | null> {
-  return (await findLatestConversation(provider, cwd, since, []))?.filePath ?? null
+export async function latestSessionFile(provider: unknown, cwd: unknown, since: unknown, configDir: unknown): Promise<string | null> {
+  return (await findLatestConversation(provider, cwd, since, [], configDir))?.filePath ?? null
 }
 
-export async function lastConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown): Promise<LastConversation | null> {
+export async function lastConversation(provider: unknown, cwd: unknown, since: unknown, skippedIds: unknown, configDir: unknown): Promise<LastConversation | null> {
   const skipped = Array.isArray(skippedIds) ? skippedIds.filter((id): id is string => typeof id === 'string') : []
-  const found = await findLatestConversation(provider, cwd, since, skipped)
+  const found = await findLatestConversation(provider, cwd, since, skipped, configDir)
   return found === null ? null : { sessionId: found.sessionId, title: found.title, lastActiveAt: found.lastActiveAt }
 }
 

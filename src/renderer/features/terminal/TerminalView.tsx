@@ -41,7 +41,7 @@ import { RestoreCurtain } from './RestoreCurtain'
 interface TerminalViewProps {
   paneId: string
   cwd: string | null
-  account: AccountRef | null
+  accounts: AccountRef[]
   startCommand: string | null
   startsAgent: boolean
   isVisible: boolean
@@ -74,7 +74,7 @@ function createTerminal(): Terminal {
   })
 }
 
-export function TerminalView({ paneId, cwd, account, startCommand, startsAgent, isVisible, isFocusTarget }: TerminalViewProps) {
+export function TerminalView({ paneId, cwd, accounts, startCommand, startsAgent, isVisible, isFocusTarget }: TerminalViewProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const terminalRef = useRef<Terminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
@@ -160,7 +160,7 @@ export function TerminalView({ paneId, cwd, account, startCommand, startsAgent, 
       .create({
         id: paneId,
         cwd,
-        account,
+        accounts,
         startCommand,
         startsAgent,
         commitIdentity: useAgentCommitStore.getState().identity,
