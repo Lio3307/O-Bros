@@ -99,7 +99,7 @@ export async function findAgentCaller(paneId: string, guardPid: number | null, c
   if (guardPid === null) {
     return null
   }
-  const table = await readProcessTableNow()
+  const table = await readProcessTableNow().catch(() => [])
   if (!table.some((entry) => entry.pid === guardPid)) {
     return { command: null }
   }

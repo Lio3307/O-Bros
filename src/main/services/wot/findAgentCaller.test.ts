@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProcessEntry } from '../resources/processTable'
 
-const tables = vi.hoisted(() => ({ reused: [] as ProcessEntry[], current: [] as ProcessEntry[] }))
+const tables = vi.hoisted(() => ({ reused: [] as ProcessEntry[], current: [] as ProcessEntry[], isUnreadable: false }))
 
 vi.mock('../resources/processTable', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../resources/processTable')>()),
   readProcessTable: () => Promise.resolve(tables.reused),
-  readProcessTableNow: () => Promise.resolve(tables.current)
+  readProcessTableNow: () => (tables.isUnreadable ? Promise.reject(new Error('too slow')) : Promise.resolve(tables.current))
 }))
 vi.mock('../ptyManager', () => ({ terminalPidOf: () => 10 }))
 vi.mock('../terminalFacts', () => ({ terminalFactsOf: () => undefined }))
@@ -26,6 +26,12 @@ describe('findAgentCaller', () => {
   beforeEach(() => {
     tables.reused = [SHELL]
     tables.current = [SHELL]
+    tables.isUnreadable = false
+  })
+
+  it('treats the caller as an agent when the process list cannot be read', async () => {
+    tables.isUnreadable = true
+    expect(await findAgentCaller('pane-1', 40, CATALOG)).toEqual({ command: null })
   })
 
   it('finds an agent that started after the reused process list was read', async () => {

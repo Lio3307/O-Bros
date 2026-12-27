@@ -94,14 +94,26 @@ const TABLE_REUSE_MS = 2000
 
 let latestTable: Promise<ProcessEntry[]> | null = null
 let latestTableAt = 0
+let waitingRead: Promise<ProcessEntry[]> | null = null
+let lastRead: Promise<unknown> = Promise.resolve()
 
 export function readProcessTableNow(): Promise<ProcessEntry[]> {
-  const read = process.platform === 'win32' ? readWindowsProcessTable() : readUnixProcessTable()
+  if (waitingRead !== null) {
+    return waitingRead
+  }
+  const read = lastRead.then(() => {
+    waitingRead = null
+    return process.platform === 'win32' ? readWindowsProcessTable() : readUnixProcessTable()
+  })
+  waitingRead = read
+  lastRead = read.catch(() => undefined)
   latestTable = read
-  latestTableAt = Date.now()
+  latestTableAt = Number.POSITIVE_INFINITY
   read.then(
     () => {
-      latestTableAt = Date.now()
+      if (latestTable === read) {
+        latestTableAt = Date.now()
+      }
     },
     () => {
       if (latestTable === read) {
