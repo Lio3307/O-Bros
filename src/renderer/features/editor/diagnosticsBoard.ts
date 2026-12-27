@@ -33,6 +33,10 @@ export function withToolDiagnostics(view: EditorView, filePath: string, diagnost
 }
 
 export function showServerDiagnostics(view: EditorView, filePath: string, diagnostics: Diagnostic[]): void {
+  const hadProblems = (serverDiagnostics.get(view) ?? []).length > 0
   serverDiagnostics.set(view, diagnostics)
-  view.dispatch(setDiagnostics(view.state, combinedAndPublished(view, filePath)))
+  const combined = combinedAndPublished(view, filePath)
+  if (hadProblems || diagnostics.length > 0) {
+    view.dispatch(setDiagnostics(view.state, combined))
+  }
 }

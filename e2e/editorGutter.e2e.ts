@@ -1,6 +1,6 @@
 import { quickOpen, selectProject } from './appSetup'
 import { expect, test } from '@playwright/test'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
 
@@ -50,9 +50,49 @@ test('line numbers stay readable when long lines scroll sideways, and fold arrow
 })
 
 const WATCH_LIST_MS = 6000
+const SERVER_WITHOUT_PROBLEMS = `
+const { writeFileSync } = require('node:fs')
+const { join } = require('node:path')
+let received = Buffer.alloc(0)
+function send(message) {
+  const body = JSON.stringify({ jsonrpc: '2.0', ...message })
+  process.stdout.write('Content-Length: ' + Buffer.byteLength(body) + '\\r\\n\\r\\n' + body)
+}
+function answer(message) {
+  if (message.method === 'initialize') {
+    send({ id: message.id, result: { capabilities: { textDocumentSync: 1 } } })
+  } else if (message.method === 'textDocument/didOpen') {
+    const { uri } = message.params.textDocument
+    setInterval(() => {
+      send({ method: 'textDocument/publishDiagnostics', params: { uri, diagnostics: [] } })
+      writeFileSync(join(__dirname, 'last-answer.txt'), String(Date.now()))
+    }, 500)
+  } else if (message.id !== undefined) {
+    send({ id: message.id, result: null })
+  }
+}
+process.stdin.on('data', (chunk) => {
+  received = Buffer.concat([received, chunk])
+  for (;;) {
+    const headerEnd = received.indexOf('\\r\\n\\r\\n')
+    if (headerEnd === -1) return
+    const length = Number(received.subarray(0, headerEnd).toString().toLowerCase().split('content-length:')[1].split('\\r\\n')[0])
+    const end = headerEnd + 4 + length
+    if (received.length < end) return
+    const message = JSON.parse(received.subarray(headerEnd + 4, end).toString())
+    received = received.subarray(end)
+    answer(message)
+  }
+})
+`
+const QUIET_SERVER = {
+  'quiet-server.cjs': SERVER_WITHOUT_PROBLEMS,
+  'typescript-language-server.cmd': '@node "%~dp0quiet-server.cjs"\r\n',
+  'typescript-language-server': '#!/bin/sh\nexec node "$(dirname "$0")/quiet-server.cjs"\n'
+}
 
 test('the problem list of a line with many problems fits on screen, scrolls, and stays still while hovered', async () => {
-  app = await launchApp()
+  app = await launchApp({ binFiles: QUIET_SERVER })
   const manyUnused = Array.from({ length: 40 }, (_, index) => `function f${index}(e){}`).join(';')
   await writeFile(join(app.projectFolder, 'bundle.js'), `(function(){${manyUnused}})()\n`, 'utf8')
   await selectProject(app)
@@ -72,11 +112,21 @@ test('the problem list of a line with many problems fits on screen, scrolls, and
       }
     }).observe(document.body, { childList: true, subtree: true })
   })
-  await marker.hover()
   const list = app.window.locator('.cm-tooltip-lint')
-  await expect(list).toBeVisible()
+  await expect(async () => {
+    await app.window.locator('.cm-lineNumbers').hover()
+    await marker.hover()
+    await expect(list).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 20_000 })
   await expect.poll(() => list.locator('li').count()).toBeGreaterThan(10)
+  const listShownAt = Date.now()
+  await app.window.evaluate(() => {
+    const { shownItemCounts } = window as unknown as { shownItemCounts: number[] }
+    shownItemCounts.splice(0, shownItemCounts.length - 1)
+  })
   await app.window.waitForTimeout(WATCH_LIST_MS)
+  const lastServerAnswer = Number(await readFile(join(app.projectFolder, '..', 'bin', 'last-answer.txt'), 'utf8'))
+  expect(lastServerAnswer, 'the language server answered while the list was open').toBeGreaterThan(listShownAt + 1000)
   const shownItemCounts = await app.window.evaluate(() => (window as unknown as { shownItemCounts: number[] }).shownItemCounts)
   expect(new Set(shownItemCounts).size, `the list was rebuilt with nothing new: ${shownItemCounts.join(', ')}`).toBe(shownItemCounts.length)
 
