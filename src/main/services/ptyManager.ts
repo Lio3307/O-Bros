@@ -1,6 +1,7 @@
 import { addNewlyInstalledFoldersToPath } from './systemPath'
 import { spawn, type IPty } from '@lydell/node-pty'
 import type { WebContents } from 'electron'
+import { delay } from '../../shared/delay'
 import { homedir } from 'node:os'
 import { isFolder } from './fileSystem'
 import { IpcChannel, type PtyCreateRequest } from '../../shared/ipc'
@@ -27,9 +28,11 @@ import { customProviderEnvironment } from './customProviders/providerKeys'
 const OUTPUT_FLUSH_DELAY_MS = 8
 const INITIAL_COLUMNS = 80
 const INITIAL_ROWS = 24
+const ENDING_LIMIT_MS = 3000
 
 const runningTerminals = new Map<string, Pick<IPty, 'pid' | 'write' | 'resize' | 'kill'>>()
 const typedBeforeStart = new Map<string, string>()
+const terminalExits = new Set<Promise<void>>()
 let isShuttingDown = false
 
 function defaultShell(): string {
@@ -149,6 +152,9 @@ async function startTerminal(owner: WebContents, request: PtyCreateRequest): Pro
     env: environment
   })
   terminal.resize = createSafeResize(terminal)
+  const exit = new Promise<void>((resolve) => terminal.onExit(() => resolve()))
+  terminalExits.add(exit)
+  void exit.then(() => terminalExits.delete(exit))
   runningTerminals.set(request.id, terminal)
   const agentCommand = agentCommandOf(request)
   const startedAt = Date.now()
@@ -219,4 +225,8 @@ export function killAllTerminals(): void {
   endProcessTreesNow(Array.from(runningTerminals.values(), (terminal) => terminal.pid))
   runningTerminals.forEach((terminal) => terminal.kill())
   runningTerminals.clear()
+}
+
+export async function waitForTerminalsToEnd(): Promise<void> {
+  await Promise.race([Promise.all(terminalExits), delay(ENDING_LIMIT_MS)])
 }

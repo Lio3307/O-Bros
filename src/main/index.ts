@@ -24,7 +24,7 @@ import { registerUpdaterIpc } from './ipc/updaterIpc'
 import { registerToolsIpc } from './ipc/toolsIpc'
 import { registerWotIpc } from './ipc/wotIpc'
 import { registerSettingsBackupIpc } from './ipc/settingsBackupIpc'
-import { killAllTerminals, stopStartingTerminals } from './services/ptyManager'
+import { killAllTerminals, stopStartingTerminals, waitForTerminalsToEnd } from './services/ptyManager'
 import { unwatchAllFiles } from './services/fileWatcher'
 import { writeLog } from './services/logging/logFile'
 import { setBridgeTarget } from './services/wot/rendererBridge'
@@ -98,7 +98,18 @@ app.on('child-process-gone', (_event, details) =>
   writeLog('error', 'A helper process stopped: ' + details.type + ' (' + details.reason + ')')
 )
 
-app.on('will-quit', () => {
+let haveTerminalsEnded = false
+
+function quitAfterTerminals(): void {
+  haveTerminalsEnded = true
+  app.quit()
+}
+
+app.on('will-quit', (event) => {
+  if (haveTerminalsEnded) {
+    return
+  }
+  event.preventDefault()
   stopStartingTerminals()
   closeWarmPowerShell()
   stopWotServer()
@@ -106,6 +117,7 @@ app.on('will-quit', () => {
   killAllTerminals()
   unwatchAllFiles()
   stopAllLanguageServers()
+  void waitForTerminalsToEnd().then(() => setImmediate(quitAfterTerminals))
 })
 
 app.on('window-all-closed', () => {

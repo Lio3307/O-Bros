@@ -74,8 +74,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<RunningApp
     homeFolder,
     close: async () => {
       await window.evaluate('window.api.app.confirmClose()').catch(() => undefined)
+      const appProcess = application.process()
       await application.close()
       await rm(workFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
+      if (appProcess.exitCode !== null && appProcess.exitCode !== 0) {
+        throw new Error(`O-BROS crashed while closing (exit code ${appProcess.exitCode}).`)
+      }
     }
   }
 }
