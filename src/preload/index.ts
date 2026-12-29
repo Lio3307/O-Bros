@@ -16,6 +16,7 @@ const api: DesktopApi = {
     resize: (id, columns, rows) => ipcRenderer.send(IpcChannel.ptyResize, id, columns, rows),
     kill: (id) => ipcRenderer.send(IpcChannel.ptyKill, id),
     typeWhenReady: (id, text) => ipcRenderer.invoke(IpcChannel.ptyTypeWhenReady, id, text),
+    runningAgents: (panes) => ipcRenderer.invoke(IpcChannel.ptyRunningAgents, panes),
     onData: (listener) => subscribe<PtyDataEvent>(IpcChannel.ptyData, listener),
     onExit: (listener) => subscribe<PtyExitEvent>(IpcChannel.ptyExit, listener),
     onAgentChanged: (listener) => subscribe<PaneAgentEvent>(IpcChannel.ptyAgentChanged, listener)

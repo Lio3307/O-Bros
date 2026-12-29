@@ -8,6 +8,7 @@ export interface RunningApp {
   window: Page
   projectFolder: string
   homeFolder: string | null
+  closeAndReopen: () => Promise<void>
   close: () => Promise<void>
 }
 
@@ -60,28 +61,46 @@ export async function launchApp(options: LaunchOptions = {}): Promise<RunningApp
   Object.assign(environment, options.environment)
   delete environment.ELECTRON_RENDERER_URL
 
-  const application = await electron.launch({
-    args: [...(options.extraArgs ?? []), PROJECT_ROOT, `--user-data-dir=${userDataFolder}`],
-    env: environment as Record<string, string>
-  })
-  const window = await application.firstWindow()
-  await window.waitForSelector('.rail')
+  async function start(): Promise<Pick<RunningApp, 'application' | 'window'>> {
+    const application = await electron.launch({
+      args: [...(options.extraArgs ?? []), PROJECT_ROOT, `--user-data-dir=${userDataFolder}`],
+      env: environment as Record<string, string>
+    })
+    const window = await application.firstWindow()
+    await window.waitForSelector('.rail')
+    return { application, window }
+  }
 
-  return {
-    application,
-    window,
+  const running: RunningApp = {
+    ...(await start()),
     projectFolder,
     homeFolder,
+    closeAndReopen: async () => {
+      const hasClosed = running.application.waitForEvent('close', { timeout: 60_000 })
+      await running.application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
+      await running.window
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Stop everything and close' })
+        .click({ timeout: 30_000 })
+        .catch((error: unknown) => {
+          if (!running.window.isClosed()) {
+            throw error
+          }
+        })
+      await hasClosed
+      Object.assign(running, await start())
+    },
     close: async () => {
-      await window.evaluate('window.api.app.confirmClose()').catch(() => undefined)
-      const appProcess = application.process()
-      await application.close()
+      await running.window.evaluate('window.api.app.confirmClose()').catch(() => undefined)
+      const appProcess = running.application.process()
+      await running.application.close()
       await rm(workFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
       if (appProcess.exitCode !== null && appProcess.exitCode !== 0) {
         throw new Error(`O-BROS crashed while closing (exit code ${appProcess.exitCode}).`)
       }
     }
   }
+  return running
 }
 
 export async function drawTerminalsAsText(app: RunningApp): Promise<void> {

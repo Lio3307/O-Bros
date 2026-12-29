@@ -46,6 +46,16 @@ describe('session snapshot', () => {
     expect(restored?.tabs[1]).toEqual({ ...fileTab, isModified: false })
   })
 
+  it('comes back as a plain terminal when its agent had ended, and keeps the conversation otherwise', () => {
+    const restoredPane = (changes: object) => {
+      const pane = { ...terminalTab.panes['pane-1'], conversationId: 'talk', agentSince: 5, ...changes }
+      const tab = parseSession(JSON.stringify({ tabs: [{ ...terminalTab, panes: { ...terminalTab.panes, 'pane-1': pane } }], activeTabId: 'tab-1' }))?.tabs[0]
+      return tab?.kind === 'terminal' ? tab.panes['pane-1'] : null
+    }
+    expect(restoredPane({ hasAgentEnded: true, isAgentRunning: false })).toMatchObject({ agentCommand: null })
+    expect(restoredPane({ isAgentRunning: false })).toMatchObject({ agentCommand: 'claude', conversationId: 'talk', agentSince: 5 })
+  })
+
   it('treats a tab named after its agent by an older version as named by the agent, but keeps other names', () => {
     const savedBefore = (title: string) => {
       const { isTitleFromAgent: _left, ...tab } = { ...terminalTab, title }

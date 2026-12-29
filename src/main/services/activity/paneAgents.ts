@@ -12,6 +12,10 @@ export function notePaneAgent(paneId: string, agentCommand: string | null): void
   sendToInterface(IpcChannel.ptyAgentChanged, event)
 }
 
+export function hasPaneAgent(paneId: string): boolean {
+  return (agentByPane.get(paneId) ?? null) !== null
+}
+
 export function forgetPanesExcept(runningPaneIds: Set<string>): void {
   for (const paneId of agentByPane.keys()) {
     if (!runningPaneIds.has(paneId)) {

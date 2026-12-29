@@ -3,6 +3,7 @@ import { configDirOf } from '../../shared/accounts'
 import { commandWith, sessionRuleFor, type AgentSessionRule } from '../../shared/agentSessions'
 import type { LastConversation } from '../../shared/types'
 import { useAgentSessionRulesStore } from './agentSessionRulesStore'
+import { findTerminalPane } from './focusTerminalPane'
 import { useTerminalSettingsStore } from './terminalSettingsStore'
 import { isTerminalTab, useWorkspaceStore, type TerminalPaneInfo, type WorkspaceTab } from './workspaceStore'
 
@@ -32,7 +33,7 @@ interface RestorablePane {
 function restorablePanes(tabs: WorkspaceTab[]): RestorablePane[] {
   return tabs.filter(isTerminalTab).flatMap((tab) =>
     Object.values(tab.panes).flatMap((pane) =>
-      pane.agentCommand === null || pane.cwd === null ? [] : [{ pane: { ...pane, agentCommand: pane.agentCommand, cwd: pane.cwd }, since: tab.createdAt }]
+      pane.agentCommand === null || pane.cwd === null ? [] : [{ pane: { ...pane, agentCommand: pane.agentCommand, cwd: pane.cwd }, since: pane.agentSince ?? tab.createdAt }]
     )
   )
 }
@@ -98,6 +99,10 @@ export function keepPlainTerminal(paneId: string): void {
   useWorkspaceStore.getState().forgetPaneAgent(paneId)
 }
 
-export function rememberConversation(paneId: string, conversationId: string): void {
-  useWorkspaceStore.getState().setPaneConversation(paneId, conversationId)
+export function noteAgentResumed(offer: RestoreOffer): void {
+  useWorkspaceStore.getState().startPaneAgent(offer.paneId, offer.conversation?.sessionId ?? findTerminalPane(offer.paneId)?.conversationId)
+}
+
+export function noteAgentStartedNew(paneId: string, conversationId: string | undefined): void {
+  useWorkspaceStore.getState().startPaneAgent(paneId, conversationId)
 }

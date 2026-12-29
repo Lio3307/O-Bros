@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import type { RunningTask } from '../../shared/types'
+import { rememberAgentsBeforeClose } from './agentsBeforeClose'
+import { saveSessionNow } from './sessionPersistence'
 import { useWorkspaceStore } from './workspaceStore'
 
 const SHOW_CHECK_AFTER_MS = 1000
@@ -37,7 +39,7 @@ export const useCloseRequestStore = create<CloseRequestState>()((set, get) => ({
     const check = Symbol('close check')
     currentCheck = check
     const showTimer = setTimeout(() => set({ pending: { tasks: null, unsavedFileTitles: unsavedFileTitles() } }), SHOW_CHECK_AFTER_MS)
-    const tasks = await window.api.app.listRunningTasks().catch(() => [])
+    const [tasks] = await Promise.all([window.api.app.listRunningTasks().catch(() => []), rememberAgentsBeforeClose()])
     clearTimeout(showTimer)
     if (currentCheck !== check) {
       return
@@ -59,6 +61,7 @@ export const useCloseRequestStore = create<CloseRequestState>()((set, get) => ({
   confirm: async () => {
     currentCheck = null
     set({ isStopping: true })
+    saveSessionNow()
     await window.api.app.confirmClose()
   }
 }))

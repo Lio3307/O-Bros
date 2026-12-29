@@ -1,9 +1,11 @@
 import { describeRestartImpact } from '../../shared/restartImpact'
+import { rememberAgentsBeforeClose } from './agentsBeforeClose'
 import { askToConfirm } from './confirmStore'
+import { saveSessionNow } from './sessionPersistence'
 import { useWorkspaceStore } from './workspaceStore'
 
 export async function restartToUpdate(): Promise<void> {
-  const runningTasks = await window.api.app.listRunningTasks().catch(() => [])
+  const [runningTasks] = await Promise.all([window.api.app.listRunningTasks().catch(() => []), rememberAgentsBeforeClose()])
   const unsavedFileCount = useWorkspaceStore
     .getState()
     .tabs.filter((tab) => tab.kind === 'file' && tab.isModified).length
@@ -20,5 +22,6 @@ export async function restartToUpdate(): Promise<void> {
       return
     }
   }
+  saveSessionNow()
   await window.api.updater.install()
 }

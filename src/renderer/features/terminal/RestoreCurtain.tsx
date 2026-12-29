@@ -4,7 +4,7 @@ import { agentLabelOf } from '../../../shared/agentLaunchers'
 import { formatAge } from '../../../shared/time'
 import { useAgentLaunchersStore } from '../../state/agentLaunchersStore'
 import { launchWithChosenId } from '../../state/openTerminal'
-import { keepPlainTerminal, rememberConversation, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
+import { keepPlainTerminal, noteAgentResumed, noteAgentStartedNew, useRestoreOffersStore, type RestoreOffer } from '../../state/restoreOffersStore'
 import { AgentIcon } from '../../ui/organisms/AgentIcon'
 import { Button } from '../../ui/atoms/Button'
 import { LoadingText } from '../../ui/molecules/LoadingText'
@@ -41,15 +41,11 @@ async function commandFor(choice: Choice, offer: RestoreOffer, paneId: string): 
     return null
   }
   if (choice === 'resume') {
-    if (offer.kind === 'exact' && offer.conversation !== null) {
-      rememberConversation(paneId, offer.conversation.sessionId)
-    }
+    noteAgentResumed(offer)
     return offer.resumeCommand
   }
   const launch = await launchWithChosenId(offer.agentCommand)
-  if (launch.conversationId !== undefined) {
-    rememberConversation(paneId, launch.conversationId)
-  }
+  noteAgentStartedNew(paneId, launch.conversationId)
   return launch.startCommand
 }
 

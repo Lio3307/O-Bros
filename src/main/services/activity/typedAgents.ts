@@ -1,4 +1,6 @@
 import { programOf } from '../../../shared/agentLaunchers'
+import { bareProgram } from '../../../shared/agentSessions'
+import type { ExpectedAgent } from '../../../shared/ipc'
 import { formatDuration } from '../../../shared/time'
 import { listRunningTerminals } from '../ptyManager'
 import { collectProcessTree, readProcessTable, type ProcessEntry } from '../resources/processTable'
@@ -6,7 +8,7 @@ import { terminalFactsOf } from '../terminalFacts'
 import { loadAgentCatalog } from '../wot/agentCatalog'
 import { agentProgramOf } from '../wot/agentCaller'
 import { recordActivity } from './activityLog'
-import { forgetPanesExcept, notePaneAgent } from './paneAgents'
+import { forgetPanesExcept, hasPaneAgent, notePaneAgent } from './paneAgents'
 
 export interface TypedAgent {
   program: string
@@ -33,12 +35,7 @@ function recordSession(agent: TypedAgent, text: string, durationMs: number | nul
 
 function finish(paneId: string, agent: TypedAgent, now: number): void {
   typedAgents.delete(paneId)
-  notePaneAgent(paneId, null)
   recordSession(agent, `closed after ${formatDuration(now - agent.since)}`, now - agent.since)
-}
-
-function plainTerminals(): { id: string; pid: number }[] {
-  return listRunningTerminals().filter(({ id }) => (terminalFactsOf(id)?.agentCommand ?? null) === null)
 }
 
 function launchedAgentTerminals(): { id: string; pid: number; agentCommand: string }[] {
@@ -68,25 +65,30 @@ export function otherAgentsInPane(paneId: string, mainCommand: string): string[]
   return (programsByPane.get(paneId) ?? []).filter((program) => program.toLowerCase() !== mainProgram)
 }
 
-function checkLaunchedAgents(table: ProcessEntry[]): void {
+function panesRunningTheirLaunchedAgent(table: ProcessEntry[]): Set<string> {
+  const paneIds = new Set<string>()
   for (const { id, pid, agentCommand } of launchedAgentTerminals()) {
     const program = programOf(agentCommand).toLowerCase()
     const isRunning = collectProcessTree(table, pid).some((entry) => entry.pid !== pid && agentProgramOf(entry, [program]) !== null)
     const hasHadTimeToStart = Date.now() - (terminalFactsOf(id)?.startedAt ?? Date.now()) > LAUNCH_GRACE_MS
-    notePaneAgent(id, isRunning ? agentCommand : hasHadTimeToStart ? null : agentCommand)
+    if (isRunning || !hasHadTimeToStart) {
+      notePaneAgent(id, agentCommand)
+      paneIds.add(id)
+    }
   }
+  return paneIds
 }
 
 async function scan(): Promise<void> {
-  const terminals = plainTerminals()
   const now = Date.now()
-  if (terminals.length === 0 && typedAgents.size === 0 && launchedAgentTerminals().length === 0) {
+  if (listRunningTerminals().length === 0 && typedAgents.size === 0) {
     return
   }
   const [table, catalog] = await Promise.all([readProcessTable(), loadAgentCatalog()])
+  const launchedIds = panesRunningTheirLaunchedAgent(table)
+  const terminals = listRunningTerminals().filter(({ id }) => !launchedIds.has(id))
   const runningIds = new Set(terminals.map(({ id }) => id))
   forgetPanesExcept(new Set(listRunningTerminals().map(({ id }) => id)))
-  checkLaunchedAgents(table)
   noteProgramsInPanes(table, catalog.programs)
   for (const [paneId, agent] of typedAgents) {
     if (!runningIds.has(paneId)) {
@@ -99,6 +101,10 @@ async function scan(): Promise<void> {
     const known = typedAgents.get(id)
     if (known !== undefined && known.program !== program) {
       finish(id, known, now)
+    }
+    const wasLaunchedWithAgent = (terminalFactsOf(id)?.agentCommand ?? null) !== null
+    if (program === null && (wasLaunchedWithAgent || hasPaneAgent(id))) {
+      notePaneAgent(id, null)
     }
     if (program !== null && typedAgents.get(id) === undefined) {
       const agent = { program, since: now, cwd: terminalFactsOf(id)?.cwd ?? null }
@@ -117,6 +123,19 @@ export function scanTypedAgents(): Promise<void> {
       scanning = null
     })
   return scanning
+}
+
+export async function panesStillRunningAgents(panes: ExpectedAgent[]): Promise<string[]> {
+  await scanning
+  await scan()
+  const table = await readProcessTable()
+  const pidByPane = new Map(listRunningTerminals().map(({ id, pid }) => [id, pid]))
+  return panes
+    .filter(({ id, agentCommand }) => {
+      const pid = pidByPane.get(id)
+      return hasPaneAgent(id) || (pid !== undefined && programsInTree(table, pid, [bareProgram(agentCommand)]).length > 0)
+    })
+    .map(({ id }) => id)
 }
 
 export async function freshTypedAgents(): Promise<Map<string, TypedAgent>> {

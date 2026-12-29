@@ -101,6 +101,7 @@ export const IpcChannel = {
   ptyData: 'pty:data',
   ptyExit: 'pty:exit',
   ptyAgentChanged: 'pty:agentChanged',
+  ptyRunningAgents: 'pty:runningAgents',
   accountsScan: 'accounts:scan',
   accountsCreateFolder: 'accounts:createFolder',
   usageGet: 'usage:get',
@@ -280,6 +281,11 @@ export interface PtyExitEvent {
   exitCode: number
 }
 
+export interface ExpectedAgent {
+  id: string
+  agentCommand: string
+}
+
 export interface PaneAgentEvent {
   id: string
   agentCommand: string | null
@@ -292,6 +298,7 @@ export interface DesktopApi {
     resize(id: string, columns: number, rows: number): void
     kill(id: string): void
     typeWhenReady(id: string, text: string): Promise<TypeResult>
+    runningAgents(panes: ExpectedAgent[]): Promise<string[]>
     onData(listener: (event: PtyDataEvent) => void): () => void
     onExit(listener: (event: PtyExitEvent) => void): () => void
     onAgentChanged(listener: (event: PaneAgentEvent) => void): () => void

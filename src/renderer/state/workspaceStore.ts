@@ -19,6 +19,7 @@ import {
 } from '../features/terminal/paneTree'
 import { belongsToProject, isLocationInProject, neighbourTabId, tabLocation, tabsOfProject } from '../features/terminal/projectTabs'
 import { arrangeTabs, groupsInUse, isPinnedTab, putInGroup, takeOutOfGroup, type TabGroup } from '../features/terminal/tabGroups'
+import { bareProgram } from '../../shared/agentSessions'
 import { moveItem } from '../features/terminal/tabOrder'
 import { directionOfSide, isBeforeSide, splitAfterChange, type EdgeSide, type WorkspaceSplit } from '../features/terminal/workspaceSplit'
 import { joinTerminalTabs, panesNamedAfterTab, splitOffPane } from '../features/terminal/tabJoin'
@@ -32,6 +33,8 @@ export interface TerminalPaneInfo {
   agentCommand: string | null
   isAgentRunning: boolean
   conversationId?: string
+  agentSince?: number
+  hasAgentEnded?: boolean
 }
 
 export interface PaneAgent {
@@ -103,10 +106,14 @@ interface WorkspaceState {
   renamePane: (tabId: string, paneId: string, title: string) => void
   focusPane: (tabId: string, paneId: string) => void
   setPaneAgent: (paneId: string, agent: PaneAgent | null) => void
+  startPaneAgent: (paneId: string, conversationId: string | undefined) => void
+  endPaneAgent: (paneId: string) => void
   setPaneConversation: (paneId: string, conversationId: string) => void
   forgetPaneAgent: (paneId: string) => void
   setFileModified: (tabId: string, isModified: boolean) => void
 }
+
+const AGENT_NOTICED_WITHIN_MS = 60_000
 
 function newId(): string {
   return crypto.randomUUID()
@@ -403,7 +410,10 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
     }
     const pane = tab.panes[paneId]
     const isRunning = agent !== null
-    const agentCommand = agent?.command ?? pane.agentCommand
+    const isSameAgent = agent === null || (pane.agentCommand !== null && bareProgram(pane.agentCommand) === bareProgram(agent.command))
+    const agentCommand = isSameAgent ? pane.agentCommand : agent.command
+    const isNewRun = isRunning && (!pane.isAgentRunning || !isSameAgent)
+    const newRun = isNewRun ? { conversationId: undefined, agentSince: Date.now() - AGENT_NOTICED_WITHIN_MS, hasAgentEnded: undefined } : {}
     if (pane.isAgentRunning === isRunning && pane.agentCommand === agentCommand) {
       return
     }
@@ -414,9 +424,23 @@ export const useWorkspaceStore = create<WorkspaceState>()((set, get) => ({
         title: takesAgentName ? agent.label : current.title,
         isTitleFromAgent: takesAgentName || current.isTitleFromAgent,
         hasNumberTitle: !takesAgentName && current.hasNumberTitle === true,
-        panes: { ...current.panes, [paneId]: { ...current.panes[paneId], agentCommand, isAgentRunning: isRunning } }
+        panes: { ...current.panes, [paneId]: { ...current.panes[paneId], agentCommand, isAgentRunning: isRunning, ...newRun } }
       }))
     })
+  },
+
+  startPaneAgent: (paneId, conversationId) => {
+    const tab = tabWithPane(get().tabs, paneId)
+    if (tab !== undefined) {
+      set({ tabs: withPaneChanges(get().tabs, tab.id, paneId, { isAgentRunning: true, conversationId, agentSince: Date.now(), hasAgentEnded: undefined }) })
+    }
+  },
+
+  endPaneAgent: (paneId) => {
+    const tab = tabWithPane(get().tabs, paneId)
+    if (tab !== undefined && tab.panes[paneId].isAgentRunning) {
+      set({ tabs: withPaneChanges(get().tabs, tab.id, paneId, { isAgentRunning: false, hasAgentEnded: true }) })
+    }
   },
 
   setPaneConversation: (paneId, conversationId) => {

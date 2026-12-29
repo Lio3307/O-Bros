@@ -10,6 +10,11 @@ export function loadSavedSession(): SessionSnapshot | null {
   return parseSession(readStored(STORAGE_KEY))
 }
 
+export function saveSessionNow(): void {
+  const { tabs, groups, activeTabId, split } = useWorkspaceStore.getState()
+  writeStored(STORAGE_KEY, serializeSession({ tabs, groups, activeTabId, split }))
+}
+
 export function startSessionPersistence(): () => void {
   let saveTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -20,10 +25,7 @@ export function startSessionPersistence(): () => void {
     if (saveTimer !== null) {
       clearTimeout(saveTimer)
     }
-    saveTimer = setTimeout(() => {
-      const { tabs, groups, activeTabId, split } = useWorkspaceStore.getState()
-      writeStored(STORAGE_KEY, serializeSession({ tabs, groups, activeTabId, split }))
-    }, SAVE_DELAY_MS)
+    saveTimer = setTimeout(saveSessionNow, SAVE_DELAY_MS)
   })
 
   return () => {

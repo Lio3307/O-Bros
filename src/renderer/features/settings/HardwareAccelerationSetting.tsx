@@ -2,7 +2,9 @@ import { useLoaded } from '../../ui/helpers/useLoaded'
 import { ToggleRow } from '../../ui/molecules/ToggleRow'
 import { RotateCw } from 'lucide-react'
 import { friendlyErrorMessage } from '../../../shared/friendlyError'
+import { rememberAgentsBeforeClose } from '../../state/agentsBeforeClose'
 import { askToConfirm } from '../../state/confirmStore'
+import { saveSessionNow } from '../../state/sessionPersistence'
 import { toast } from '../../state/toastStore'
 import { Button } from '../../ui/atoms/Button'
 import { SettingsSection } from '../../ui/molecules/SettingsSection'
@@ -14,6 +16,8 @@ async function restartAfterConfirm(): Promise<void> {
     confirmLabel: 'Restart'
   })
   if (isConfirmed) {
+    await rememberAgentsBeforeClose()
+    saveSessionNow()
     await window.api.app.restart()
   }
 }

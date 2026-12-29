@@ -4,7 +4,7 @@ import type { AgentStatus } from '../../../shared/agentStatus'
 import { loadSessionRuleFor } from '../../state/agentSessionRulesStore'
 import { useAgentStatusStore } from '../../state/agentStatusStore'
 import { isTerminalTab, useWorkspaceStore } from '../../state/workspaceStore'
-import { turnOf } from './agentStatusTracking'
+import { lastSubmitOf, turnOf } from './agentStatusTracking'
 
 function idsOfOtherPanes(paneId: string): string[] {
   return useWorkspaceStore
@@ -39,6 +39,16 @@ async function pinConversationOf(paneId: string, turnStartedAt: number): Promise
 
 function finishedPanes(statuses: Record<string, AgentStatus>, previous: Record<string, AgentStatus>): string[] {
   return Object.entries(statuses).flatMap(([paneId, status]) => (status === 'done' && previous[paneId] !== 'done' ? [paneId] : []))
+}
+
+export async function pinRunningConversations(): Promise<void> {
+  const panes = useWorkspaceStore.getState().tabs.filter(isTerminalTab).flatMap((tab) => Object.values(tab.panes))
+  for (const pane of panes) {
+    const submittedAt = lastSubmitOf(pane.id)
+    if (pane.isAgentRunning && submittedAt !== null) {
+      await pinConversationOf(pane.id, submittedAt)
+    }
+  }
 }
 
 export function startConversationPinning(): () => void {

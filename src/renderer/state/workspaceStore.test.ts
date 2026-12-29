@@ -137,6 +137,40 @@ describe('setPaneAgent', () => {
   })
 })
 
+describe('the conversation a terminal comes back to', () => {
+  const paneOf = (tabId: string) => Object.values(terminalTabOf(tabId).panes)[0]
+
+  function openResumed(): string {
+    useWorkspaceStore.getState().openTerminalTab({ cwd: 'E:/work/api', startCommand: 'claude --resume old', agentCommand: 'claude', conversationId: 'old' })
+    return useWorkspaceStore.getState().activeTabId as string
+  }
+
+  it('keeps it while the same agent is only noticed again', () => {
+    const tabId = openResumed()
+    useWorkspaceStore.getState().setPaneAgent(paneOf(tabId).id, { command: 'claude', label: 'Claude' })
+    expect(paneOf(tabId).conversationId).toBe('old')
+  })
+
+  it('forgets it when the agent is started again or another agent starts', () => {
+    for (const command of ['claude', 'gemini']) {
+      const tabId = openResumed()
+      const { id } = paneOf(tabId)
+      useWorkspaceStore.getState().endPaneAgent(id)
+      expect(paneOf(tabId).hasAgentEnded).toBe(true)
+      useWorkspaceStore.getState().setPaneAgent(id, { command, label: command })
+      expect(paneOf(tabId)).toMatchObject({ agentCommand: command, isAgentRunning: true })
+      expect(paneOf(tabId).conversationId).toBeUndefined()
+      expect(paneOf(tabId).hasAgentEnded).toBeUndefined()
+    }
+  })
+
+  it('does not count a terminal that closed under a running agent as an agent the user ended', () => {
+    const tabId = openResumed()
+    useWorkspaceStore.getState().setPaneAgent(paneOf(tabId).id, null)
+    expect(paneOf(tabId).hasAgentEnded).toBeUndefined()
+  })
+})
+
 describe('terminal numbers', () => {
   const titles = () => useWorkspaceStore.getState().tabs.map((tab) => tab.title)
 

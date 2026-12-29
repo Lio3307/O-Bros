@@ -69,6 +69,10 @@ export function turnOf(paneId: string): number | null {
   return activity === undefined ? null : (activity.lastSubmitAt ?? activity.startedAt)
 }
 
+export function lastSubmitOf(paneId: string): number | null {
+  return activities.get(paneId)?.lastSubmitAt ?? null
+}
+
 export function isAgentPane(paneId: string): boolean {
   return activities.has(paneId)
 }

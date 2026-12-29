@@ -10,7 +10,7 @@ export async function listLiveAgents(): Promise<LiveAgent[]> {
   const now = Date.now()
   return listTerminalRecords().flatMap(([paneId, record]): LiveAgent[] => {
     const typed = typedAgents.get(paneId)
-    const agentCommand = record.agentCommand ?? typed?.program ?? null
+    const agentCommand = typed?.program ?? record.agentCommand
     if (agentCommand === null || record.hasExited) {
       return []
     }

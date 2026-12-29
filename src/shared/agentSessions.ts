@@ -38,7 +38,7 @@ export function parseAgentSessionRules(value: unknown): AgentSessionRule[] {
   )
 }
 
-function bareProgram(command: string): string {
+export function bareProgram(command: string): string {
   const program = programOf(command).toLowerCase()
   const name = program.slice(Math.max(program.lastIndexOf('/'), program.lastIndexOf('\\')) + 1)
   const ending = PROGRAM_ENDINGS.find((candidate) => name.endsWith(candidate))
