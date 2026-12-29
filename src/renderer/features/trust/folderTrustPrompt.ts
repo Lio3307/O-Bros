@@ -6,10 +6,10 @@ const askedFolders = new Set<string>()
 
 function messageFor(risks: string[]): string {
   return [
-    'It has its own settings that can run programs on your computer as soon as O-BROS reads it:',
+    'It has its own settings that can run programs on your computer when O-BROS reads it or when you save a file:',
     ...risks.map((risk) => `• ${risk}`),
     '',
-    "Only trust a folder if you know where it came from. Until you do, O-BROS's Git panel and this folder's own language server stay off. Terminals and your agents are not changed."
+    "Only trust a folder if you know where it came from. Until you do, O-BROS's Git panel and this folder's own language server, code checker and formatter stay off. Terminals and your agents are not changed."
   ].join('\n')
 }
 

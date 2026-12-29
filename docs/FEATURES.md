@@ -96,8 +96,8 @@ On a Mac, `Cmd` is used instead of `Ctrl`. Change any of them in **Settings → 
 | Changes on disk | An open file follows changes made outside the editor, such as an agent editing it: the new text appears at once and the cursor and scroll stay. With unsaved edits, a bar offers **Reload** or **Keep mine** instead. |
 | Languages | Built in, with their own switch: JavaScript, TypeScript, JSON, CSS, HTML, Markdown, C/C++, Python, Rust, Go, Java, PHP, SQL, YAML, Svelte, Astro, environment and config files, plain text and logs. About 140 more from CodeMirror's language list (Vue, Shell, TOML, Dockerfile, Kotlin, Swift, Ruby, C#, Lua, PowerShell, Sass, Less and others) share one switch, **Every other language**. A file without a known name is recognized by its first line (`#!` names its interpreter; a file that starts with `<` opens as HTML). Parsers load only when a matching file opens. A language that is off opens as plain text. |
 | Code intelligence | Language servers give completions from the whole project and its packages, type information on hover, errors as you type, go to definition (`F12`, or `Ctrl+click` a name; `Cmd+click` on macOS), find references (`Shift+F12`) and parameter hints (`Ctrl+Shift+Space`). O-BROS finds the servers installed in the project (`node_modules/.bin`) or on the computer and starts the right one when you open a file: TypeScript/JavaScript, Python, Rust, Go, C/C++, Java, PHP, CSS, HTML, JSON, YAML, Markdown and SQL. Settings → Language servers shows which were found, how to install the others, lets you turn one off or give your own command, and lists the running ones with Stop. A server stops a minute after its last file closes. Its errors appear next to oxlint's. |
-| Linter | `oxlint` for JavaScript and TypeScript. Modes: Off, On save (default), As you type. Uses a `.oxlintrc.json` in your project if there is one. |
-| Formatter | `oxfmt` with `Shift+Alt+F` or on save. Supports JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML. |
+| Linter | The ESLint or `oxlint` your project uses, for JavaScript and TypeScript. It runs only when a `package.json` lists the tool, it is installed there and you trust the folder. Modes: Off, On save (default), As you type. |
+| Formatter | The Prettier or `oxfmt` your project uses, under the same conditions, with `Shift+Alt+F` or on save. Supports JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML. |
 | Auto save | Settings → Editor → Auto save. Saves after you stop typing for 200 ms, 500 ms, 1 s, 2 s, 5 s or any delay from 100 ms to 60 s. It never formats, so the cursor does not jump. Pending changes are saved when you leave the tab. |
 | Problems | The status bar shows error and warning counts for open files. Press it for a list; click a row to jump to that line. |
 | Quick open | `Ctrl+P`. With an empty box it lists recently opened files. |
@@ -249,7 +249,7 @@ Settings → About and updates shows the version and updates the installed app. 
 | Download | Fetches the new version. The running app is not changed. |
 | Restart and install | Closes o-bros, installs the update and opens it again by itself. If terminals are running something or files are unsaved, it tells you first. |
 | Releases page | Opens the releases on GitHub in your browser, for a manual download. |
-| Open log folder | Opens the folder holding `o-bros.log`, to attach to a bug report. |
+| Open log folder | Opens the folder holding `o-bros.log`, to attach to a bug report. When O-BROS stands still for more than a second, the log says for how long, how much memory was free and what it did last. |
 
 Updates never run by themselves, and are unavailable when you run from source.
 

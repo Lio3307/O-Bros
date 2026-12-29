@@ -205,7 +205,7 @@ Uninstalling leaves O-BROS's data folder in place, so your settings come back if
 ## Known limits
 
 - Usage numbers come from endpoints the providers do not document. They may change or stop working.
-- Formatting uses `oxfmt`, which is not yet 1.0, and supports JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML only.
+- Linting and formatting use the ESLint, oxlint, Prettier or oxfmt of the open project; O-BROS ships none. Formatting supports JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML only.
 - Resume starts `claude --resume` or `codex resume` in a terminal and relies on the CLI finding the session; if the project folder was moved or deleted, resume will not work.
 - Installers are not code-signed. macOS cannot auto-update an unsigned app (download manually). See [Development](docs/DEVELOPMENT.md).
 

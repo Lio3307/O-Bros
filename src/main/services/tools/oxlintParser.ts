@@ -38,6 +38,7 @@ export function parseOxlintReport(output: string): LintDiagnostic[] {
       continue
     }
     diagnostics.push({
+      source: 'oxlint',
       message: item.message,
       severity: toSeverity(item.severity),
       ruleCode: item.code ?? null,

@@ -10,6 +10,7 @@ describe('parseOxlintReport', () => {
   it('maps the first label of each diagnostic to a position', () => {
     const [first] = parseOxlintReport(REAL_REPORT)
     expect(first).toEqual({
+      source: 'oxlint',
       message: "Variable 'unused' is declared but never used. Unused variables should start with a '_'.",
       severity: 'warning',
       ruleCode: 'eslint(no-unused-vars)',

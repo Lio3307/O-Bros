@@ -28,7 +28,7 @@ import { customProviderEnvironment } from './customProviders/providerKeys'
 const OUTPUT_FLUSH_DELAY_MS = 8
 const INITIAL_COLUMNS = 80
 const INITIAL_ROWS = 24
-const ENDING_LIMIT_MS = 3000
+const ENDING_LIMIT_MS = 10_000
 
 const runningTerminals = new Map<string, Pick<IPty, 'pid' | 'write' | 'resize' | 'kill'>>()
 const typedBeforeStart = new Map<string, string>()

@@ -28,6 +28,7 @@ const programsByPane = new Map<string, string[]>()
 let lastScanAt = 0
 let scanning: Promise<void> | null = null
 let keyScanTimer: NodeJS.Timeout | null = null
+let wasKeyPressedWhileWaiting = false
 
 function recordSession(agent: TypedAgent, text: string, durationMs: number | null): void {
   void recordActivity({ kind: 'session', agentCommand: agent.program, folder: agent.cwd, text, detail: null, outcome: null, durationMs })
@@ -156,16 +157,28 @@ export function noteAgentSeen(paneId: string, program: string): void {
   recordSession(agent, 'started', null)
 }
 
-export function noteTerminalInputForAgents(data: string): void {
-  const mayStartOrStopAnAgent = KEYS_THAT_MAY_START_OR_STOP_AN_AGENT.some((key) => data.includes(key))
-  if (!mayStartOrStopAnAgent || keyScanTimer !== null) {
-    return
-  }
+function scanAfterKey(): void {
   const delay = Math.max(SCAN_AFTER_KEY_MS, lastScanAt + FRESH_ENOUGH_MS - Date.now())
   keyScanTimer = setTimeout(() => {
     keyScanTimer = null
-    void scanTypedAgents()
+    void scanTypedAgents().then(() => {
+      if (wasKeyPressedWhileWaiting && keyScanTimer === null) {
+        wasKeyPressedWhileWaiting = false
+        scanAfterKey()
+      }
+    })
   }, delay)
+}
+
+export function noteTerminalInputForAgents(data: string): void {
+  if (!KEYS_THAT_MAY_START_OR_STOP_AN_AGENT.some((key) => data.includes(key))) {
+    return
+  }
+  if (keyScanTimer === null) {
+    scanAfterKey()
+  } else {
+    wasKeyPressedWhileWaiting = true
+  }
 }
 
 export function startTypedAgentWatch(): void {

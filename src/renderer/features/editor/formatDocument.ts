@@ -1,13 +1,16 @@
 import type { EditorView } from '@codemirror/view'
 
-export type FormatOutcome = { kind: 'changed' } | { kind: 'unchanged' } | { kind: 'failed'; message: string }
+export type FormatOutcome = { kind: 'changed' } | { kind: 'unchanged' } | { kind: 'failed' } | { kind: 'unavailable'; folderToTrust: string | null }
 
 export async function formatDocument(view: EditorView, filePath: string): Promise<FormatOutcome> {
   const original = view.state.doc.toString()
   const result = await window.api.tools.format({ filePath, content: original })
 
+  if (!result.hasFormatter) {
+    return { kind: 'unavailable', folderToTrust: result.folderToTrust }
+  }
   if (result.formatted === null) {
-    return { kind: 'failed', message: result.errorMessage ?? 'Formatting failed.' }
+    return { kind: 'failed' }
   }
   if (result.formatted === original || view.state.doc.toString() !== original) {
     return { kind: 'unchanged' }

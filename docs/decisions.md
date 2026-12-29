@@ -629,3 +629,18 @@ History used to branch on agent names (`provider === 'opencode'`) in the main pr
 - **Choice:** every source implements `HistoryReader` (`src/main/services/sessions/historyReader.ts`): list candidates, read, search, and whether it owns a key. Transcript files (Claude, Codex, Pi, omp, Freebuff) share one reader built on `TranscriptFormat`, where each format declares its files, whether they only grow (`isAppendOnly`, used by the universal history) and whether O-BROS may delete them. OpenCode and Kilo share one database reader that understands both OpenCode table layouts. Each `SessionSummary` carries `abilities` (resume command from `agent-sessions.json`, can delete, can continue), and the renderer shows buttons from those instead of agent names.
 - **Evidence:** Kilo's layout and path from kilo.ai's session-history docs; Pi's from its session-format docs and README; omp's path and `--session` from cmux's oh-my-pi docs; Freebuff's from its source (`config-dir.ts`, `project-files.ts`, `types/chat.ts`). None of these four were installed when this was written, so they are covered by tests with fake data only.
 - **Risk:** a format change in one of these agents makes its rows disappear (readers fail quietly), not History fail. Reconsider a reader when a user reports missing conversations for that agent.
+
+## Linting and formatting use the project's own tools
+
+This replaces the bundled `oxlint` and `oxfmt`.
+
+- **Choice:** user-directed. O-BROS runs ESLint, oxlint, Prettier or oxfmt only when a `package.json` between the file and the project folder lists it, it is installed there, and the folder is trusted. It ships none. The tool's own script runs through Electron as Node, so no `.cmd` file and no shell is involved.
+- **Sacrifice:** projects without these tools get no linting or formatting. Errors from language servers still show.
+- **Risk:** ESLint can be slow to start on every save. Reconsider a long-lived process if users notice it.
+
+## Freezes are recorded before they are explained
+
+The user sees freezes of a few seconds, likely when coming back to O-BROS while memory is low and the app is installed on a USB hard disk. That was not proven.
+
+- **Choice:** a timer in the main process and one in the window write a line to the log when they stand still for more than a second. Little processor time during a long stop points to waiting for the disk or memory; a lot points to O-BROS itself.
+- **Limit:** stops longer than a minute count as the computer sleeping and are not written.

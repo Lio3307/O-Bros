@@ -1,25 +1,22 @@
 import { forceLinting, linter, type Diagnostic } from '@codemirror/lint'
-import type { Extension } from '@codemirror/state'
-import type { EditorView } from '@codemirror/view'
-import { isPathInside } from '../../../shared/paths'
+import { StateEffect, type Extension } from '@codemirror/state'
+import type { EditorView, ViewUpdate } from '@codemirror/view'
 import { useEditorSettingsStore } from '../../state/editorSettingsStore'
-import { useProjectsStore } from '../../state/projectsStore'
 import { lastToolDiagnostics, sharedLintGutter, withToolDiagnostics } from './diagnosticsBoard'
 import { toEditorDiagnostics, toolFailureDiagnostic } from './lintDiagnostics'
 
 const AS_YOU_TYPE_DELAY_MS = 800
 const viewsWaitingForSaveLint = new WeakSet<EditorView>()
+const lintRequested = StateEffect.define<null>()
 
-function projectRootFor(filePath: string): string | null {
-  const root = useProjectsStore.getState().roots.find((candidate) => isPathInside(filePath, candidate.path))
-  return root?.path ?? null
+function isLintRequested(update: ViewUpdate): boolean {
+  return update.transactions.some((transaction) => transaction.effects.some((effect) => effect.is(lintRequested)))
 }
 
 async function runLint(view: EditorView, filePath: string): Promise<Diagnostic[]> {
   const result = await window.api.tools.lint({
     filePath,
-    content: view.state.doc.toString(),
-    rootPath: projectRootFor(filePath)
+    content: view.state.doc.toString()
   })
   if (result.errorMessage !== null) {
     return [toolFailureDiagnostic()]
@@ -40,10 +37,11 @@ export function lintExtensionFor(filePath: string): Extension {
     return withToolDiagnostics(view, filePath, await runLint(view, filePath))
   }
 
-  return [linter(source, { delay: AS_YOU_TYPE_DELAY_MS }), sharedLintGutter]
+  return [linter(source, { delay: AS_YOU_TYPE_DELAY_MS, needsRefresh: isLintRequested }), sharedLintGutter]
 }
 
 export function lintNow(view: EditorView): void {
   viewsWaitingForSaveLint.add(view)
+  view.dispatch({ effects: lintRequested.of(null) })
   forceLinting(view)
 }

@@ -3,8 +3,6 @@ import type { Diagnostic } from '@codemirror/lint'
 import type { Text } from '@codemirror/state'
 import type { LintDiagnostic } from '../../../shared/types'
 
-const LINT_SOURCE_NAME = 'oxlint'
-
 function messageOf(diagnostic: LintDiagnostic): string {
   const parts = [diagnostic.message]
   if (diagnostic.ruleCode !== null) {
@@ -21,10 +19,10 @@ export function toEditorDiagnostics(document: Text, diagnostics: LintDiagnostic[
     const line = document.line(clamp(diagnostic.line, 1, document.lines))
     const from = clamp(line.from + diagnostic.column - 1, line.from, line.to)
     const to = clamp(from + diagnostic.length, from, document.length)
-    return { from, to, severity: diagnostic.severity, message: messageOf(diagnostic), source: LINT_SOURCE_NAME }
+    return { from, to, severity: diagnostic.severity, message: messageOf(diagnostic), source: diagnostic.source }
   })
 }
 
 export function toolFailureDiagnostic(): Diagnostic {
-  return { from: 0, to: 0, severity: 'info', message: 'The linter could not check this file.', source: LINT_SOURCE_NAME }
+  return { from: 0, to: 0, severity: 'info', message: 'The linter could not check this file.', source: 'linter' }
 }

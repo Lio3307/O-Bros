@@ -68,8 +68,9 @@ export function EditorSettingsPage() {
       </SettingsSection>
 
       <SettingsSection
-        title="Linter (oxlint)"
-        description="Checks JavaScript and TypeScript. Uses a .oxlintrc.json in your project folder when there is one."
+        title="Linter"
+        description="Checks JavaScript and TypeScript with the ESLint or oxlint your project uses."
+        details="It runs only when the package.json of your project lists the tool, the tool is installed there and you trust the folder. Other projects are left alone."
       >
         <SegmentedControl
           className="settings-segmented"
@@ -80,8 +81,9 @@ export function EditorSettingsPage() {
       </SettingsSection>
 
       <SettingsSection
-        title="Formatter (oxfmt)"
-        description="Format a file with Shift+Alt+F. Available for JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML."
+        title="Formatter"
+        description="Formats with the Prettier or oxfmt your project uses. Press Shift+Alt+F."
+        details="Available for JavaScript, TypeScript, JSON, CSS, HTML, Markdown and YAML, when the package.json of your project lists the tool, the tool is installed there and you trust the folder."
       >
         <ToggleRow isOn={settings.formatOnSave} onChange={settings.setFormatOnSave}>Format when saving (Ctrl+S)</ToggleRow>
       </SettingsSection>

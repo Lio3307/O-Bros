@@ -11,12 +11,15 @@ All notable changes to o-bros are listed here. The format follows [Keep a Change
 
 ### Changed
 
+- **O-BROS uses your project's own linter and formatter.** It checked every JavaScript and TypeScript file with a built-in oxlint, also in projects that never chose it. It now runs the ESLint, oxlint, Prettier or oxfmt listed in your project's package.json, once you trust the folder, and leaves other projects alone. The built-in copies are gone, which makes the app about 30 MB smaller.
+- **Freezes are written to the log.** When O-BROS stands still for more than a second, its log on your computer now says for how long, how much memory was free and what it did last.
 - **See which account a conversation or terminal uses.** With several Claude or Codex accounts, History rows, the tooltip of a tab and Continue in another agent show the account name.
 - **Only agents send notifications.** Plain terminals no longer do; a dot on the tab still shows that a long command ended. Notifications now say the terminal name and the full folder, also when several arrive together.
 - **Long code hints are shortened.** When you hover over a function or class in the editor, a long description from the language server now shows its first few lines and a **See more** link, instead of covering the screen.
 
 ### Fixed
 
+- **Saving always checks the file.** With the linter set to On save, a file was often not checked when you paused for about a second between typing and saving.
 - **The account you choose is kept and used everywhere.** The choice in Settings → Provider accounts was lost when O-BROS closed, and a plain terminal where you typed the agent yourself always used the default account. A terminal now also keeps its account when it is restored, and only comes back to conversations of that account.
 - **Go to definition opens files in your project on Windows.** Language servers write the drive letter in lower case (c:), and O-BROS refused the file as "outside your project folders". Folder checks now ignore letter case on Windows and macOS, where C: and c: are the same folder.
 - **The usage meter no longer vanishes without a reason.** When O-BROS could not read your plan usage and had no earlier numbers, for example because the usage service was busy, the meter disappeared from the status bar. It now shows **Usage —** with the reason on hover and in its popup, and tries again on its next check.

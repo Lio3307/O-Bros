@@ -26,6 +26,7 @@ import { registerWotIpc } from './ipc/wotIpc'
 import { registerSettingsBackupIpc } from './ipc/settingsBackupIpc'
 import { killAllTerminals, stopStartingTerminals, waitForTerminalsToEnd } from './services/ptyManager'
 import { unwatchAllFiles } from './services/fileWatcher'
+import { startFreezeRecorder } from './services/logging/freezeRecorder'
 import { writeLog } from './services/logging/logFile'
 import { setBridgeTarget } from './services/wot/rendererBridge'
 import { startTypedAgentWatch } from './services/activity/typedAgents'
@@ -84,6 +85,7 @@ app.whenReady().then(() => {
   openMainWindow()
   startTypedAgentWatch()
   startUniversalHistory()
+  startFreezeRecorder()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

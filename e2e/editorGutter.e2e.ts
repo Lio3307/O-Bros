@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './launchApp'
+import { installProjectTool, listProjectTools, reloadAndTrust } from './projectToolSetup'
 
 const SHOTS = process.env.APPEARANCE_SHOTS
 const LONG_VALUE = 'sha512-'.padEnd(400, 'x')
@@ -91,10 +92,18 @@ const QUIET_SERVER = {
   'typescript-language-server': '#!/bin/sh\nexec node "$(dirname "$0")/quiet-server.cjs"\n'
 }
 
+const LINTER_WITH_40_PROBLEMS = `
+const messages = Array.from({ length: 40 }, (_, index) => ({ ruleId: 'no-unused-vars', severity: 1, message: 'f' + index + ' is defined but never used.', line: 1, column: 1, endLine: 1, endColumn: 9 }))
+process.stdin.resume().on('end', () => console.log(JSON.stringify([{ messages }])))
+`
+
 test('the problem list of a line with many problems fits on screen, scrolls, and stays still while hovered', async () => {
   app = await launchApp({ binFiles: QUIET_SERVER })
   const manyUnused = Array.from({ length: 40 }, (_, index) => `function f${index}(e){}`).join(';')
   await writeFile(join(app.projectFolder, 'bundle.js'), `(function(){${manyUnused}})()\n`, 'utf8')
+  await installProjectTool(app, 'eslint', LINTER_WITH_40_PROBLEMS)
+  await listProjectTools(app, ['eslint'])
+  await reloadAndTrust(app)
   await selectProject(app)
   await quickOpen(app, 'bundle.js')
   const marker = app.window.locator('.cm-lint-marker').first()

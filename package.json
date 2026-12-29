@@ -25,9 +25,7 @@
     "@lydell/node-pty": "^1.1.0",
     "@replit/codemirror-indentation-markers": "6.5.3",
     "@replit/codemirror-vim": "^6.4.0",
-    "electron-updater": "^6.8.9",
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.89.0"
+    "electron-updater": "^6.8.9"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -65,6 +63,7 @@
     "electron-builder": "^26.15.3",
     "electron-vite": "^6.0.0",
     "lucide-react": "^1.61.0",
+    "oxlint": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

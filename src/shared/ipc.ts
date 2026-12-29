@@ -230,6 +230,7 @@ export const IpcChannel = {
   appCloseRequested: 'app:closeRequested',
   appCloseHeard: 'app:closeHeard',
   appLog: 'app:log',
+  appFreeze: 'app:freeze',
   appOpenLogFolder: 'app:openLogFolder',
   appHandlerError: 'app:handlerError',
   storageReport: 'storage:report',
@@ -463,6 +464,7 @@ export interface DesktopApi {
     restart(): Promise<void>
     onCloseRequested(listener: () => void): () => void
     log(level: 'error' | 'warning' | 'info', message: string): void
+    reportFreeze(stoppedMs: number, sinceReturnMs: number | null): void
     openLogFolder(): Promise<void>
     onHandlerError(listener: (message: string) => void): () => void
   }

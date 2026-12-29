@@ -186,6 +186,7 @@ const api: DesktopApi = {
         listener()
       }),
     log: (level, message) => ipcRenderer.send(IpcChannel.appLog, level, message),
+    reportFreeze: (stoppedMs, sinceReturnMs) => ipcRenderer.send(IpcChannel.appFreeze, stoppedMs, sinceReturnMs),
     openLogFolder: () => ipcRenderer.invoke(IpcChannel.appOpenLogFolder),
     onHandlerError: (listener) => subscribe<string>(IpcChannel.appHandlerError, listener)
   },

@@ -22,7 +22,7 @@ flowchart TB
         direction LR
         MP["ptyManager<br/>terminals"]
         MG["git services"]
-        MF["files · oxlint · oxfmt"]
+        MF["files · project linter · formatter"]
         MA["accounts and usage"]
         MW["wot server"]
         ML["language servers"]
@@ -291,7 +291,7 @@ flowchart LR
 | `src/main/services/languageServers` | Starting and stopping language servers for the editor. |
 | `src/main/services/customProviders` | Encrypted provider keys and Test connection. |
 | `src/main/services/resources` | Process table, resource snapshot, listening ports, background process detection. |
-| `src/main/services/tools` | Running the bundled `oxlint` and `oxfmt` command-line tools. |
+| `src/main/services/tools` | Finding and running the ESLint, oxlint, Prettier or oxfmt that the open project uses. |
 | `src/main/services/updater` | Checking GitHub for a new version. |
 | `src/main/pathGuard.ts` | Refuses any file path outside the folders you added. |
 | `src/main/closeGuard.ts` | Holds a window close until the renderer confirms. |

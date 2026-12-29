@@ -1,12 +1,8 @@
-import { app } from 'electron'
 import { spawn } from 'node:child_process'
-import { join } from 'node:path'
-
-export type BundledTool = 'oxlint' | 'oxfmt'
+import type { ProjectTool } from './projectTools'
 
 export interface ToolRun {
   args: string[]
-  workingDirectory: string
   stdin?: string
 }
 
@@ -16,16 +12,12 @@ export interface ToolOutput {
   exitCode: number
 }
 
-const TOOL_TIMEOUT_MS = 15_000
+const TOOL_TIMEOUT_MS = 30_000
 
-function toolScriptPath(tool: BundledTool): string {
-  return join(app.getAppPath(), 'node_modules', tool, 'bin', tool)
-}
-
-export function runBundledTool(tool: BundledTool, run: ToolRun): Promise<ToolOutput> {
+export function runProjectTool(tool: ProjectTool, run: ToolRun): Promise<ToolOutput> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [toolScriptPath(tool), ...run.args], {
-      cwd: run.workingDirectory,
+    const child = spawn(process.execPath, [tool.scriptPath, ...run.args], {
+      cwd: tool.folder,
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
       windowsHide: true
     })
@@ -34,7 +26,7 @@ export function runBundledTool(tool: BundledTool, run: ToolRun): Promise<ToolOut
     const errorChunks: Buffer[] = []
     const timeout = setTimeout(() => {
       child.kill()
-      reject(new Error(`${tool} took longer than ${TOOL_TIMEOUT_MS / 1000} seconds and was stopped.`))
+      reject(new Error(`${tool.name} took longer than ${TOOL_TIMEOUT_MS / 1000} seconds and was stopped.`))
     }, TOOL_TIMEOUT_MS)
 
     child.stdout.on('data', (chunk: Buffer) => outputChunks.push(chunk))
@@ -52,6 +44,7 @@ export function runBundledTool(tool: BundledTool, run: ToolRun): Promise<ToolOut
       })
     })
 
+    child.stdin.on('error', () => undefined)
     if (run.stdin !== undefined) {
       child.stdin.write(run.stdin)
     }

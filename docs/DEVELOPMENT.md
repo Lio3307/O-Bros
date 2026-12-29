@@ -104,10 +104,10 @@ Settings → About and updates has **Check for updates**, then **Download**. A d
 
 ### Things to know
 
-- **No asar.** `asar: false` keeps `oxlint`, `oxfmt` and `node-pty` as real files so they can be started by path. The cost is a larger folder with many small files.
+- **No asar.** `asar: false` keeps `node-pty` as real files so it can be started by path. The cost is a larger folder with many small files.
 - **Not signed.** Windows shows a SmartScreen warning for an unsigned installer, and macOS refuses to auto-update an unsigned app and shows a Gatekeeper warning. Signing needs a certificate (Windows) or an Apple Developer account (macOS). Until then macOS users can still download the dmg manually.
 - **Icon.** All platforms use `resources/logo.png`. A transparent version would look better in the taskbar and dock.
-- **Dependencies.** Only `@lydell/node-pty`, `oxlint`, `oxfmt` and `electron-updater` are runtime dependencies. Everything the interface uses is bundled by Vite, so it sits in `devDependencies` and does not enlarge the installer.
+- **Dependencies.** Only `@lydell/node-pty` and `electron-updater` are needed at run time besides bundled code; `oxlint` only checks this repository. Everything the interface uses is bundled by Vite, so it sits in `devDependencies` and does not enlarge the installer.
 - **Audit.** `npm audit` reports moderate findings inside the `electron-builder` tool chain (`sprintf-js` through `global-agent`). They are build-time only and are not shipped in the app.
 
 ## Repository map

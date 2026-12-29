@@ -3,6 +3,7 @@ import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { IpcChannel } from '../../shared/ipc'
 import { devServerUrl } from '../runMode'
 import { isTrustedSender } from './trustedSender'
+import { noteRequest } from '../services/logging/freezeRecorder'
 import { writeLog } from '../services/logging/logFile'
 
 function isFromOBros(channel: string, event: IpcMainEvent | IpcMainInvokeEvent): boolean {
@@ -31,6 +32,7 @@ export function reportHandlerErrors(): void {
       if (!isFromOBros(channel, event)) {
         throw new Error('This request did not come from the O-BROS window.')
       }
+      noteRequest(channel)
       try {
         return await listener(event, ...args)
       } catch (error) {

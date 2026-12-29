@@ -1,6 +1,7 @@
 export type LintSeverity = 'error' | 'warning'
 
 export interface LintDiagnostic {
+  source: string
   message: string
   severity: LintSeverity
   ruleCode: string | null
@@ -13,7 +14,6 @@ export interface LintDiagnostic {
 export interface LintRequest {
   filePath: string
   content: string
-  rootPath: string | null
 }
 
 export interface LintResult {
@@ -27,6 +27,8 @@ export interface FormatRequest {
 }
 
 export interface FormatResult {
+  hasFormatter: boolean
+  folderToTrust: string | null
   formatted: string | null
   errorMessage: string | null
 }

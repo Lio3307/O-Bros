@@ -7,6 +7,7 @@ const document = Text.of(['const unused = 1', 'debugger'])
 
 function diagnostic(changes: Partial<LintDiagnostic>): LintDiagnostic {
   return {
+    source: 'eslint',
     message: 'Problem',
     severity: 'warning',
     ruleCode: null,
